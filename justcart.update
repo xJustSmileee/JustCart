@@ -1,11 +1,11 @@
-V10IFP9ut64UjPOmjD/YNz9k0qhGUkPOwyeN08IV23KlPIPEJVnqpySlMVzGATuyjfr8vqqAQJrVLMYRyPHW+Evqnx+Lx0QuBs6Y8XuyzMKBsO47r5a7yBukrJo/47/q3bU/dipkQg7Dv57QFy2Y/e14ybeRqWsVNVVFTZpKcBi3Pja7osYXG6qFYW00UiAqcMs7745ATzM2JLWCPqp3QT1mr7yMmPn5sb6e60IuPJLF2YVkTlWHtig4mdo+qM16Mw6ugBTDC0ACR6hJhHVHNwKfiojF8awuL9MI8XE9NI178hQKzWTwsPtCkH7jYi55VkoJCiSaKTHuyMvCOFI0OdChecowqyCXHTha+Tnwg4Ptmut9W1wBMcbfb6bqVea5G5ldOm3s24TCsX2KBabzQ17MjN87oQTSq+H4tQ3KhC8gQEcIUnHqO6daSyk0PnmIyPJycuXadYi7XtMQAVC4gNm/ZSj8CsFW0pjqRlpPz1xVf0bpMfV44/KL613Nn1SS7bgubar2vfD+kTaBPnXKI6SMNfzEuXh03d8QEsDlSwdT030nHHKN5hvhx/HF6pxBiGzeIaK2BarATdd+fPK94Ifc7fUen+bk05OYjzZXWzZCagazIR71GHv9zdd+AVAovYSIBGE3Tlt3DfR25gBET0dJ5vEquKCu+t8B9WiVmXM=
+rieag3krciAPAWcQdQDCxrSgOObx9ltaLF/hEq+xfFyBZdu7ffI3WzSF2exv7RLTwRimLEWLzYyyE8Q2TJ4u8wPIG44k1YGyrxY4StEzeiyU4xZLpGhD1tZOjP2btFYbBzWcfAoefwCJnAhLgFHD4NPP5wCktgnZVDmogi1WOtn5oItW0aVhW6QrOij0h2i3zJ/wQnfYjfB7zHpfBjrXd3K/NqxJpNIH07AGCGFARKZ1AAeKVuoKCVafLVq+fkTHvgtZ84WzlEY0OIZaw4t0HRHwFfZfIBELwkdZfG5fhPvrnOUdrwYXFvDjVoFQFU9by1EmSoLTmdvuOy866x1wAuQ/3qIK8JzEvnT1iV8Z9bd9+vFvgfOElUDiEiLZt+URcTQSMYFoiIkGH5pU1dCB6ahO0qdo0p8VLZVo2vBN6pqhtJesjGj6ihaWbuYc6PdHT2oPCZF3w9EeaNo8jkwtwrdGl0DvwAsw8/5u7/Ya5PbW72/nEBRYPSbMskcYc9NylTT9qIG9kG8E7PdcdNcHj7Q3DAY0PMlSoRS2buLKCTDCTTcJ5/VSLH0Wo7goA+5v175wJIPQ3mxg9LwbFVDpBapElf0wmivQEwodK6pbtuXrx4XW8SDuTzu0byM0N63ZrszJgQAwRfTONB5j6Y44h9VA7WHq0u5nWgWdJi7BEew=
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
-<meta name="app-version" content="1.1.11">
+<meta name="app-version" content="1.1.12">
 <meta name="app-native" content="1">
 <title>JustCart</title>
 <style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
@@ -1165,7 +1165,7 @@ function bonLaden(zeilen) {
 const BON_TAUSCH = {0: '8963', 1: '74', 2: '7', 3: '895', 4: '19', 5: '6893', 6: '580', 7: '12', 8: '03695', 9: '08534'};
 /** Zeilen eines Bons -> {k: Laden oder '', l: [{n, p, kg, w, f, s}], summe, stimmt}. p = Preis je Stück in Cent, f = wirkt verlesen, s = über die Summe berichtigt */
 function bonZerlegen(zeilen) {
-  const k = bonLaden(zeilen), l = []; let vor = null, name = '', rest = 0, summe = 0, sicher = false;
+  const k = bonLaden(zeilen), l = []; let vor = null, name = '', rest = 0, summe = 0, sicher = false, ohne = [], allein = [];
   const geld = s => Math.round(parseFloat(s.replace(/\s/g, '').replace(',', '.')) * 100);
   const Z = zeilen.map(z => z.replace(/[|_~»«„“"]/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
   for (let i = 0; i < Z.length; i++) {
@@ -1184,28 +1184,36 @@ function bonZerlegen(zeilen) {
       else if (l1 && !name && Math.abs(l1.roh - ganz) <= 1) Object.assign(l1, s, {u: false}); // gehört zur Zeile darüber
       else if (name && end) l.push({n: name, ...s, roh: end.p}); // Name stand allein darüber
       else vor = s;
-      name = ''; continue;
+      if (name) allein.pop(); name = ''; continue;
     }
-    const r = bonPreis(z); if (!r) { name = /[a-zäöüß]{3}/i.test(z) && !BON_NICHT.test(z) && z.length < 45 ? z : ''; continue; }
+    const r = bonPreis(z); if (!r) { name = /[a-zäöüß]{3}/i.test(z) && !BON_NICHT.test(z) && z.length < 45 ? z : ''; if (name) allein.push([l.length, name]); continue; }
     let n = z.slice(0, r.i).trim(), p = r.p;
     if (p <= 0 || BON_NICHT.test(n)) { if (BON_ZAEHLT.test(n) || (p < 0 && l.length)) rest += BON_MINUS.test(n) ? -Math.abs(p) : p; vor = null; name = ''; continue; }
     let mal = n.match(/\s(\d{1,3}[.,]\d{2})\s*(?:€|EUR)?\s*[x×*]\s*(\d{1,2})$/i); if (!mal) { mal = n.match(/\s(\d{1,2})\s*[x×*]\s*(\d{1,3}[.,]\d{2})$/i); if (mal && mal[1] * geld(mal[2]) !== p) mal = null; } // „6x1,5l“ ist eine Packungsgröße
     const roh = p; let kg = false, q = 1, u = r.u; // Lidl: „Milch 0,99 x 2   1,98 A“
     if (mal) { n = n.slice(0, mal.index).trim(); const [a, b] = /[.,]/.test(mal[1]) ? [mal[1], mal[2]] : [mal[2], mal[1]]; p = geld(a); q = +b; if (p * q !== roh) u = true; } else if (vor && Math.abs(vor.p * vor.q - roh) <= 1) { p = vor.p; kg = vor.kg; q = vor.q; } else if (vor) u = true; // Menge passt nicht zum Preis: dazwischen fehlt eine Zeile
-    vor = null; if (!/[a-zäöüß]{3}/i.test(n) && name) n = name; name = '';
-    n = n.replace(/^\d{4,}\s+/, '').replace(/^[^a-zäöüß0-9]+/i, '').replace(/[\s.,:*=-]+$/, '');
-    if (!/[a-zäöüß]{3}/i.test(n)) { rest += roh; continue; }
+    vor = null; if (!/[a-zäöüß]{3}/i.test(n) && name) { n = name; allein.pop(); } name = '';
+    if (k === 'edeka' || k === 'markt') n = n.replace(/^(?:G\s?[&68G]{1,2}\s?[G6]|GG|G6|66)(?=\s)/, 'G&G'); n = n.replace(/^\d{4,}\s+/, '').replace(/^[^a-zäöüß0-9]+/i, '').replace(/[\s.,:*=-]+$/, '');
+    if (!/[a-zäöüß]{3}/i.test(n)) { rest += roh; ohne.push({i: l.length, p: roh}); continue; }
     l.push({n: n.slice(0, 60), p, kg, roh, q, u});
   }
   for (const x of l) { const w = WAREN[x.w = wareRaten(x.n)], r = !w ? 0 : !x.kg ? w.r : w.e === 'g' ? w.r / w.m * 1000 : 0; x.f = !!x.u || (!!r && (x.p > r * (x.kg ? 5 : 4) || x.p < r / 5)) || x.p > 15000; }
-  const stand = () => l.reduce((s, x) => s + x.roh, rest); let stimmt = !!summe && stand() === summe;
+  // Bei geknicktem Papier rutschen Preise eine Zeile weiter: Eine Ware steht ohne Preis da, weiter unten ein Preis ohne Ware. Die Summe merkt das nicht.
+  const leer = x => !x.w && !/[a-zäöüß]{4}/i.test(x.n); let rutsch = false;
+  for (const [i, n] of allein) {
+    if (!wareRaten(n)) continue; let j = l.findIndex((x, y) => y >= i && leer(x)); const o = ohne.find(o => o.i > i && (j < 0 || o.i <= j)); if (o) { l.splice(o.i, 0, {n: '', p: o.p, roh: o.p, kg: false, q: 1}); rest -= o.p; j = o.i; }
+    if (j < 0) continue; rutsch = true; const namen = [n, ...l.slice(i, j).map(x => x.n)]; if (l.slice(i, j + 1).every(x => x.q === 1)) namen.forEach((n, y) => { l[i + y].n = n; }); // zurückschieben
+    for (let y = i; y <= j; y++) l[y].u = true; break;
+  }
+  for (const x of l) { x.w = wareRaten(x.n); if (rutsch && x.u) x.f = true; }
+  const stand = () => l.reduce((s, x) => s + x.roh, rest); let stimmt = !!summe && !rutsch && stand() === summe;
   // Genau eine Ziffer verlesen? Dann verrät die Summe, welche. Nur wenn es genau eine Möglichkeit gibt.
-  if (summe && !stimmt && l.length) {
+    if (summe && !stimmt && !rutsch && l.length) {
     const fehlt = summe - stand(), wege = l.flatMap(x => { const t = String(x.roh).padStart(3, '0'); return [...t].flatMap((c, i) => [...BON_TAUSCH[c]].map(d => +(t.slice(0, i) + d + t.slice(i + 1)))).filter(v => v > 0 && v - x.roh === fehlt).map(v => ({x, v})); }), verd = wege.filter(w => w.x.f), w = verd.length === 1 ? verd[0] : sicher && !verd.length && wege.length === 1 ? wege[0] : null;
     if (w && (w.x.q === 1 || w.x.kg || Number.isInteger(w.v / w.x.q))) { w.x.roh = w.v; if (!w.x.kg) w.x.p = w.v / w.x.q; w.x.f = false; w.x.s = 1; stimmt = true; }
   }
   if (stimmt) for (const x of l) if (x.kg ? Math.abs(x.p * x.q - x.roh) <= 1 : x.p * x.q === x.roh) x.f = false;
-  return {k, summe, stimmt, l: l.map(({n, p, kg, w, f, s}) => ({n, p, kg: !!kg, w, f, ...(s ? {s: 1} : {})}))};
+  return {k, summe, stimmt, rutsch, fehlt: stimmt || rutsch ? 0 : summe - stand(), l: l.map(({n, p, kg, w, f, s, roh}) => ({n, p, roh, kg: !!kg, w, f, ...(s ? {s: 1} : {})}))};
 }
 /** Übliche Abkürzungen auf Bons (nach „falten“) */
 const BON_LANG = [[/\b(?:dt|ital|span|holl|niederl|frz|franz|hkl|kl|sb)\. ?/g, ''], [/\bhae?hn?(?:ch)?\. ?-?/g, 'haehnchen'], [/\bgefl\. ?/g, 'gefluegel'], [/\bjog(?:h|hu|hur)?\. ?/g, 'joghurt '], [/\bkart\. ?/g, 'kartoffel'], [/\bschok?\. ?/g, 'schoko'], [/\b(?:vollk|vk)\. ?/g, 'vollkorn'], [/\bgem\. ?(?=hack|rind)/g, 'gemischtes '], [/\bhackfl\b\.? ?/g, 'hackfleisch '], [/\bschw\. ?/g, 'schweine'], [/\bri\. ?/g, 'rinder'], [/\berdb\. ?/g, 'erdbeer'], [/\bvollm\. ?/g, 'vollmilch'], [/\bfr\. ?/g, 'frische '], [/\blakt?\.? ?-?fr\.? ?/g, 'laktosefreie '], [/\bmin(?:eral)?\.? ?w(?:asser)?\b\.?/g, 'mineralwasser'], [/\bo-?saft/g, 'orangensaft'], [/\ba-?saft/g, 'apfelsaft'], [/\btoil?\.? ?-?pap(?:ier)?\b\.?/g, 'toilettenpapier'], [/\bwc-?papier/g, 'toilettenpapier'], [/\bkue?chent\w*/g, 'kuechentuecher'], [/\bmoz+\.? ?|\bmozar\w*|\bmozz?ar\b/g, 'mozzarella '], [/\bfrischk\. ?/g, 'frischkaese '], [/\bspueh?lm\. ?/g, 'spuelmittel '], [/\bwaschm\. ?/g, 'waschmittel '], [/\bbutt\. ?/g, 'butter '], [/\bbroe?t(?:ch)?\. ?/g, 'broetchen '], [/\bzwieb\. ?/g, 'zwiebeln '], [/\btom\. ?/g, 'tomaten '], [/\bpapr\. ?/g, 'paprika '], [/\bban\. ?/g, 'bananen '], [/\bger\. ?(?=gouda|kaes|emment|mozz)/g, 'geriebener '], [/\bspagh\w*\.?/g, 'spaghetti '], [/\bbod(?:en)?h(?:altung)?\b\.?|\bfreil(?:and)?\b\.?/g, 'eier '], [/\bspeiseq\w*|\bmagerq\w*/g, 'magerquark '], [/\bs\. ?sahne/g, 'saure sahne'], [/\bweichsp\. ?/g, 'weichspueler '], [/\bthunf\. ?/g, 'thunfisch ']];
@@ -1226,13 +1234,18 @@ let ocrDa = null;
 function skript(u) { return new Promise((ok, nein) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = () => { e.remove(); nein(new Error('laden')); }; document.head.append(e); }); }
 function ocrLaden() { return ocrDa || (ocrDa = Promise.all(['leser', 'kern', 'deutsch'].map(n => skript('ocr/' + n + '.js'))).catch(e => { ocrDa = null; throw e; })); }
 /** Papier vor dunklem Hintergrund suchen: Ausschnitt {x, y, w, h, rand} oder null. rand(y) = linker und rechter Papierrand dieser Zeile */
-function papierFinden(b) {
+function papierFinden(b, schatten) {
   const s = Math.min(1, 300 / Math.max(b.width, b.height)), w = Math.round(b.width * s), h = Math.round(b.height * s), c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', {willReadFrequently: true}); x.filter = 'blur(2px)'; x.drawImage(b, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h), z = new Array(256).fill(0);
   for (let i = 0; i < g.length; i++) { g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; z[g[i]]++; }
   let sum = 0; z.forEach((n, i) => sum += n * i); let nU = 0, sU = 0, best = 0, t = 0, mU = 0, mO = 0;
   for (let i = 0; i < 256; i++) { nU += z[i]; sU += z[i] * i; const nO = g.length - nU; if (!nU || !nO) continue; const a = sU / nU, o = (sum - sU) / nO, v = nU * nO * (a - o) ** 2; if (v > best) { best = v; t = i; mU = a; mO = o; } }
   if (mO - mU < 45) return null;
+  if (schatten) { // Liegt ein Teil des Papiers im Schatten, trennt eine zweite Schwelle ihn vom Tisch
+    let n = 0, su = 0, a = 0, sa = 0, be = 0, t2 = 0, d1 = 0, d2 = 1; for (let i = 0; i <= t; i++) { n += z[i]; su += z[i] * i; }
+    for (let i = 0; i < t; i++) { a += z[i]; sa += z[i] * i; const o = n - a; if (!a || !o) continue; const x1 = sa / a, x2 = (su - sa) / o, q = a * o * (x1 - x2) ** 2; if (q > be) { be = q; t2 = i; d1 = x1; d2 = x2; } }
+    if (d2 < d1 * 1.5) return null; t = t2;
+  }
   // Größte zusammenhängende helle Fläche
   const m = new Uint8Array(w * h), st = []; let gr = null;
   for (let i = 0; i < g.length; i++) { if (m[i] || g[i] <= t) continue; let n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; st.push(i); m[i] = 1; while (st.length) { const j = st.pop(), px = j % w, py = (j - px) / w; n++; if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; for (const [k, ok] of [[j - 1, px > 0], [j + 1, px < w - 1], [j - w, py > 0], [j + w, py < h - 1]]) if (ok && !m[k] && g[k] > t) { m[k] = 1; st.push(k); } } if (!gr || n > gr.n) gr = {i, n, x0, x1, y0, y1}; }
@@ -1241,11 +1254,46 @@ function papierFinden(b) {
   const rand = y => { const j = Math.max(0, Math.min(h - 1, Math.round(y * s))); return li[j] < 0 ? [1, 0] : [(li[j] + 1) / s, re[j] / s]; };
   const r = 0, X = Math.max(0, gr.x0 - r) / s, Y = Math.max(0, gr.y0 - r) / s; return {x: X, y: Y, w: Math.min(b.width - X, (bw + 2 * r) / s), h: Math.min(b.height - Y, (bh + 2 * r) / s), rand};
 }
+/** Gewellte Bons gerade ziehen: Streifen für Streifen messen, wie weit die Zeilen nach oben oder unten rutschen. Ändert v, gibt die größte Verschiebung zurück */
+function glaetten(v, w, h) {
+  const S = 40, sb = w / S, bh = Math.min(h, Math.round(w * .5)), nb = Math.max(1, Math.round(h / bh * 1.5)), zeile = Math.max(6, Math.round(w / 90)), felder = [];
+  for (let b = 0; b < nb; b++) {
+    const y0 = nb < 2 ? 0 : Math.round(b * (h - bh) / (nb - 1)), pr = [], tinte = [];
+    for (let s = 0; s < S; s++) {
+      const p = new Float32Array(bh), xa = Math.floor(s * sb), xe = Math.floor((s + 1) * sb); let t = 0;
+      for (let y = 0; y < bh; y++) { let k = 0; const o = (y0 + y) * w; for (let x = xa; x < xe; x += 2) { const q = v[o + x]; if (q < .75) k += 1 - q; } p[y] = Math.min(k, sb * .25); t += p[y]; }
+      const g = new Float32Array(bh); for (let y = 2; y < bh - 2; y++) g[y] = (p[y - 2] + 2 * p[y - 1] + 3 * p[y] + 2 * p[y + 1] + p[y + 2]) / 9; pr.push(g); tinte.push(t);
+    }
+    const viel = [...tinte].sort((a, b) => b - a)[Math.floor(S / 4)] || 1, start = tinte.reduce((m, t, i) => Math.abs(i - S * .3) < S * .2 && t > tinte[m] ? i : m, Math.round(S * .3)), v0 = new Float32Array(S);
+    for (const r of [1, -1]) {
+      const ref = Float32Array.from(pr[start]); let d = 0, steig = 0;
+      for (let s = start + r; s >= 0 && s < S; s += r) {
+        const soll = d + steig; if (tinte[s] < viel * .12) { d = soll; steig *= .97; v0[s] = d; continue; }
+        let best = -1, bd = soll; for (let e = -zeile; e <= zeile; e++) { const q = Math.round(soll) + e; let k = 0; for (let y = Math.max(0, -q); y < bh && y + q < bh; y++) k += ref[y] * pr[s][y + q]; k *= 1 - Math.abs(e) / zeile * .25; if (k > best) { best = k; bd = q; } }
+        steig = steig * .5 + (bd - d) * .5; d = bd; v0[s] = d; const q = Math.round(d); for (let y = 0; y < bh; y++) ref[y] = ref[y] * .8 + (y + q >= 0 && y + q < bh ? pr[s][y + q] : 0);
+      }
+    }
+    // Lohnt es sich? Gerade Zeilen geben ein schärferes Zeilenmuster.
+    const schaerfe = f => { const z = new Float32Array(bh); for (let s = 0; s < S; s++) { const q = f ? Math.round(v0[s]) : 0; for (let y = 0; y < bh; y++) if (y + q >= 0 && y + q < bh) z[y] += pr[s][y + q]; } let k = 0; for (const a of z) k += a * a; return k; };
+    if (schaerfe(1) < schaerfe(0) * 1.08) v0.fill(0);
+    felder.push({m: y0 + bh / 2, d: v0.map((_, i) => (v0[Math.max(0, i - 1)] + v0[i] * 2 + v0[Math.min(S - 1, i + 1)]) / 4)});
+  }
+  const max = Math.max(...felder.flatMap(f => [...f.d].map(Math.abs))); if (max < 3) return 0;
+  const alt = Float32Array.from(v);
+  for (let y = 0, j = 0; y < h; y++) {
+    while (j < nb - 2 && y > felder[j + 1].m) j++; const A = felder[j], B = felder[Math.min(nb - 1, j + 1)], t = A === B ? 0 : Math.min(1, Math.max(0, (y - A.m) / (B.m - A.m)));
+    for (let x = 0; x < w; x++) {
+      const f = Math.min(S - 1, Math.max(0, x / sb - .5)), i = Math.floor(f), k = Math.min(S - 1, i + 1), u = f - i, d = (A.d[i] * (1 - u) + A.d[k] * u) * (1 - t) + (B.d[i] * (1 - u) + B.d[k] * u) * t, q = y + d, a = Math.floor(q), c = q - a;
+      v[y * w + x] = a < 0 || a + 1 >= h ? 1 : alt[a * w + x] * (1 - c) + alt[(a + 1) * w + x] * c;
+    }
+  }
+  return max;
+}
 /** Zuschneiden, Schatten ausgleichen, auf eine gut lesbare Größe bringen.  male(hart): mit hart wird blasse Schrift kräftiger */
-async function fotoVorbereiten(datei) {
+async function fotoVorbereiten(datei, ganz) {
   const b = new Image(), u = URL.createObjectURL(datei);
   try { await new Promise((ok, nein) => { b.onload = ok; b.onerror = () => nein(new Error('bild')); b.src = u; }); } finally { URL.revokeObjectURL(u); }
-  const a = papierFinden(b) || {x: 0, y: 0, w: b.width, h: b.height};
+  const pa = papierFinden(b, ganz), a = pa || {x: 0, y: 0, w: b.width, h: b.height};
   const f = Math.min(2.5, 1500 / Math.min(a.w, a.h), Math.sqrt(6.5e6 / (a.w * a.h))), w = Math.round(a.w * f), h = Math.round(a.h * f), c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(b, a.x, a.y, a.w, a.h, 0, 0, w, h);
   const bild = x.getImageData(0, 0, w, h), d = bild.data, n = w * h, g = new Uint8ClampedArray(n); for (let i = 0; i < n; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
@@ -1267,14 +1315,23 @@ async function fotoVorbereiten(datei) {
       v[i] = xx >= L[yy] && xx < R[yy] ? Math.min(1, g[i] / hg) : 1; vz[Math.floor(v[i] * 255)]++;
     }
   }
+  const wellig = glaetten(v, w, h);
   const g2 = new Float32Array(v); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; g2[i] = (v[i] * 4 + (v[i - 1] + v[i + 1] + v[i - w] + v[i + w]) * 2 + v[i - w - 1] + v[i - w + 1] + v[i + w - 1] + v[i + w + 1]) / 16; }
   // Wie dunkel ist die Schrift? Die dunkelsten 3 % gelten als schwarz, so wird auch blasser Thermodruck kräftig.
   let r = n * .03, s = 0; while (s < 255 && (r -= vz[s]) > 0) s++; const schwarz = Math.min(.75, s / 255);
   const male = hart => { const o = hart ? schwarz : 0, e = hart ? .93 : 1.04; for (let i = 0; i < n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = Math.max(0, Math.min(255, ((hart ? g2 : v)[i] - o) / (e - o) * 255)); d[i * 4 + 3] = 255; } x.putImageData(bild, 0, 0); return c; };
-  return {male, blass: schwarz > .5};
+  return {male, blass: schwarz > .5, wellig, schnitt: !!pa};
 }
-/** Wie gut ist ein Leseversuch? Eine aufgehende Summe schlägt alles. */
-const bonGuete = r => (r.stimmt ? 1000 : 0) + r.l.length * 2 - r.l.filter(x => x.f).length * 1.5 + r.l.filter(x => x.w).length * .5 + (r.k ? 1 : 0);
+/** Geht die Summe nicht auf, hilft vielleicht ein anderer Leseversuch: Preise dort übernehmen, wenn genau ein Tausch die Summe trifft */
+function bonMischen(best, alle) {
+  const kurz = n => falten(n).replace(/[^a-z0-9]/g, '').slice(0, 7), fehlt = best.fehlt, tausch = new Map(); if (!best.summe || !fehlt) return best;
+  for (const r of alle) if (r !== best) for (const y of r.l) { const x = best.l.filter(x => kurz(x.n) === kurz(y.n)); if (x.length === 1 && x[0].roh !== y.roh) tausch.set(best.l.indexOf(x[0]) + '|' + y.roh, {i: best.l.indexOf(x[0]), y}); }
+  const t = [...tausch.values()].slice(0, 30), d = a => a.y.roh - best.l[a.i].roh, wege = t.filter(a => d(a) === fehlt).map(a => [a]);
+  if (!wege.length) t.forEach((a, i) => t.slice(i + 1).forEach(b => { if (a.i !== b.i && d(a) + d(b) === fehlt) wege.push([a, b]); }));
+  if (wege.length !== 1) return best; const l = best.l.slice(); for (const {i, y} of wege[0]) l[i] = {...y, n: l[i].n, w: l[i].w || y.w, f: false, s: 1}; return {...best, l, stimmt: true, fehlt: 0};
+}
+/** Wie gut ist ein Leseversuch? Eine aufgehende Summe schlägt alles, aber nur wenn auch der Kopf des Bons lesbar war. */
+const bonGuete = r => (r.stimmt ? r.k && r.l.length > 1 ? 1000 : 6 : 0) + r.l.length * 2 - r.l.filter(x => x.f).length * 1.5 + r.l.filter(x => x.w).length * .5 + (r.k ? 1 : 0);
 async function bonLesen(datei, stand) {
   stand(0); await ocrLaden();
   const blob = URL.createObjectURL(new Blob(['self.fetch=async()=>({ok:true,arrayBuffer:async()=>Uint8Array.from(atob("', OCR_DEUTSCH, '"),c=>c.charCodeAt(0)).buffer});\n', OCR_KERN], {type: 'text/javascript'})); let w = null, lauf = 0;
@@ -1282,14 +1339,18 @@ async function bonLesen(datei, stand) {
     let kaputt; const fehler = new Promise((_, n) => { kaputt = n; setTimeout(() => n(new Error('start')), 60000); }); fehler.catch(() => {});
     // Die Sprachdaten stecken im Arbeitsprogramm selbst, „fetch“ gibt dort nur sie zurück. So geht nichts ins Internet.
     w = await Promise.race([Tesseract.createWorker('deu', 1, {errorHandler: () => kaputt(new Error('start')), workerPath: blob, workerBlobURL: false, corePath: 'kern.js', cacheMethod: 'none', logger: m => { if (m.status === 'recognizing text') stand(lauf + (1 - lauf) * m.progress * .6); }}), fehler]);
-    const foto = await fotoVorbereiten(datei);
-    let best = null, k = ''; const ende = Date.now() + 75000;
-    // Bis zu vier Versuche mit anderer Bildaufbereitung. Schluss, sobald die Summe aufgeht. 6 = ein Textblock, 4 = eine Spalte
-    for (const [art, hart] of foto.blass ? [['6', 1], ['4', 1], ['6', 0], ['4', 0]] : [['6', 0], ['6', 1], ['4', 0], ['4', 1]]) {
+    const foto = await fotoVorbereiten(datei); let voll = null;
+    let best = null, k = ''; const ende = Date.now() + 75000, alle = [];
+    // Mehrere Versuche mit anderer Bildaufbereitung. Schluss, sobald Summe und Laden erkannt sind. 6 = ein Textblock, 4 = eine Spalte
+    const wege = foto.blass ? [['6', 1], ['4', 1], ['6', 0], ['4', 0]] : [['6', 0], ['6', 1], ['4', 0], ['4', 1]];
+    if (foto.schnitt) wege.splice(2, 0, ['6', 0, 1], ['4', 1, 1]); // ohne Zuschneiden: Im Schatten sieht das Papier aus wie der Tisch
+    for (const [art, hart, ganz] of wege) {
+      if (ganz && !voll) voll = await fotoVorbereiten(datei, true);
       await w.setParameters({tessedit_pageseg_mode: art, preserve_interword_spaces: '1', user_defined_dpi: '300'});
-      const {data} = await w.recognize(foto.male(hart), {rotateAuto: true}, {text: true}), r = bonZerlegen(data.text.split('\n')); lauf += (1 - lauf) * .6; k = k || r.k;
-      if (!best || bonGuete(r) > bonGuete(best)) best = r; if (best.stimmt || Date.now() > ende) break;
+      const {data} = await w.recognize((ganz ? voll : foto).male(hart), {rotateAuto: true}, {text: true}), r = bonZerlegen(data.text.split('\n')); lauf += (1 - lauf) * .6; k = k || r.k; alle.push(r);
+      if (!best || bonGuete(r) > bonGuete(best)) best = r; if ((best.stimmt && best.k && best.l.length > 1) || Date.now() > ende) break;
     }
+    if (!best.stimmt) best = bonMischen(best, alle);
     return {...best, k: best.k || k};
   } finally { if (w) w.terminate(); URL.revokeObjectURL(blob); }
 }

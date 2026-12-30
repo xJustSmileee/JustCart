@@ -103,4 +103,9 @@ X.preiseSetzen({a: {l: [{k: 'nord', n: 'Spaghetti', b: 'CUCINA', p: 59, m: 500, 
 for (const [w, n, b, m, e, p, ja] of [['hack', 'Hackfleisch gemischt zum Braten', 'ja!', 500, 'g', 449, 1], ['schinken', 'Delikatess Bierschinken', 'ja!', 150, 'g', 119, 0], ['cherrytomate', 'Cherry Rispentomate', '', 350, 'g', 399, 1], ['olivenoel', 'Raps & Olivenöl', 'Bertolli', 750, 'ml', 499, 0]]) { X.preiseSetzen({a: {l: [{k: 'rewe', n, b, m, e, p}]}}); assert.equal(X.treffer({w, q: 1}).length, ja, n); }
 assert.ok(!/\bsparen|ab \d+ stück/i.test(l('../daten/online.json')));
 new vm.Script('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js', 'app.js'].map(l).join('\n')); // die ganze Seite muss sich lesen lassen
+// Geknickter Bon: Preise eine Zeile verrutscht. Die Summe stimmt trotzdem, die App muss es selbst merken und zurückschieben
+for (const zeilen of [['PENNY', 'EUR', 'TOASTBROT', 'KETCHUP 0,99 B', 'HAFERFLOCKEN 1,59 B', 'EE 0,69 B', 'SUMME 3,27', 'Karte 3,27'], ['EDEKA', 'EUR', 'TOASTBROT 0,99 B', 'KETCHUP', 'HAFERFLOCKEN 1,59 B', '0,69 B', 'SALATGURKE 0,69 B', 'SUMME 3,96', 'Karte 3,96']]) {
+  const r = X.bonZerlegen(zeilen); assert.equal(r.stimmt, false); assert.deepEqual([...r.l].slice(0, 3).map(x => [x.w, x.p]), [['toast', 99], ['ketchup', 159], ['haferflocken', 69]]); assert.ok(r.l[1].f && r.l[2].f);
+}
+{ const r = X.bonZerlegen(['EDEKA', 'EUR', 'G66G ZUCKER 1KG 0,89 B', 'SUMME 0,89']); assert.equal(r.l[0].n, 'G&G ZUCKER 1KG'); }
 console.log('Alle Tests bestanden');
