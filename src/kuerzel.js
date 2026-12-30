@@ -3,6 +3,17 @@
    Geprüft wird der Name ohne Umlaute, Punkte und Zahlen. Je Zeile: Ware ~ passt. Der erste Treffer zählt, darum steht Genaueres oben. */
 const KEINE_WARE = /\b(?:tabak|volumentabak|huelsen|marlboro|zigarett\w*|power (?:red|gold)|rover red|west original|trage\w*|mehrwegtasche|penny tasche|beutel o g|leggings|socken|wasserkocher|magenta\w*|guthaben|augentropf\w*|beleg|blumen(?!k)\w*|rosen|strauss|zeitschrift|zeitung|tulpen)\b|\bks st\b/;
 const KUERZEL = `
+granatapfel ~ granata
+gluehwein ~ gluehw
+kakaodrink ~ schokodr
+leberwurst ~ pommers
+schinken ~ lachs ?sch
+granola ~ schoko\\w* ?(?:gran|knus)
+gouda ~ goud
+lebkuchen ~ lebk|spekul
+flammkuchen ~ flamm
+bratensauce ~ \\bfix sp
+fruchtquark ~ frucht ?qua
 kraeutertee ~ kirpa|\\byogi
 eis ~ ben ?(?:&|n)? ?jer|la pista\\w* ?eis
 pfannengericht ~ you ?cook|burrit|kaisersch|eierpf|apfelkue|\\bbowl
@@ -19,7 +30,7 @@ bohnendose ~ brechb|geb bohn
 pizza ~ pizz|piccol|wagner|risto|steinof|\\bst pi|marghe
 tortellini ~ tortell|torte(?:l|\\b)
 milchreis ~ milchr
-alkoholfreibier ~ (?:alk\\w* ?fr|af|0 0|fun|alkfr)\\b
+alkoholfreibier ~ \\b(?:alk\\w* ?fr|af|0 0|fun|alkfr)\\b
 pistazien ~ pistaz
 cashews ~ cash
 spuelmittel ~ spuel?m|\\bpril\\b|\\bfairy|spueli
@@ -34,7 +45,7 @@ taschentuch ~ \\btaschent|\\btatue?\\b|\\btempo\\b
 salzstangen ~ pretzel|bretzel|\\bsalzbre|\\bsalzst|salzgeb|\\bcracker|pufuletti|backstaebchen
 backmischung ~ pancak|panca\\b|schuettel|backmisch|muffin ?mi
 cerealien ~ nestle? cho|nesquik|\\bcini ?mi|\\bchoco? ?(?:krisp|pops|chip|flak|cereal)|\\blion cer|\\btrio\\b
-proteinpudding ~ (?:prot\\w*|\\bhp\\b|h prot) (?:\\w+ )?(?:pud|des|mou|gries)|pud\\w* (?:prot|hp\\b)
+proteinpudding ~ (?:prot\\w*?|\\bhp|h prot) ?(?:\\w+ )?(?:pud|des|mou|gries)|pud\\w* (?:prot|hp\\b)
 proteindrink ~ prot\\w* (?:\\w+ )?(?:drink|shake|milchg)|molkeprot|skyr drink
 salzstangen ~ laugengeb
 laugenbrezel ~ laug\\w* ?(?:bre|sta)
@@ -74,7 +85,7 @@ bergkaese ~ \\bberg ?k|\\bgruy|almkaese
 gouda ~ goud|\\bgonda|maasd|\\bconda
 schmelzkaese ~ schmelz|toast ?sch|scheibletten|sandw\\w* ?sch
 veganerkaese ~ veg\\w* (?:\\w+ )?(?:scheib|kae|sch(?:ei)?b)
-parmesan ~ parm|grana|\\bpadan
+parmesan ~ parm|grana(?!t)|\\bpadan
 blauschimmel ~ blausch|gorgonz|roquef|cambo
 ziegenkaese ~ zieg
 halloumi ~ hallou|grillk(?:ae|\\b)
@@ -105,12 +116,12 @@ bratwurst ~ brat ?w|rostbr|\\bnuernb\\w* (?:ro|br)
 weisswurst ~ weissw
 leberwurst ~ leb(?:er)? ?w
 mettwurst ~ mett|teew
-lyoner ~ lyon|fleischw|mortad|bierw|\\bjagdw
-gefluegelaufschnitt ~ (?:haeh?n|pute?n?|gefl|hauchf)\\w* ?-?(?:br\\w*)? ?(?:aufs|auf\\b|hauch|schink|sch)|hauchfein|filetroul|\\bgefl\\w* ?pap
+lyoner ~ schinkenwurst|lyon|fleischw|mortad|bierw|\\bjagdw
+gefluegelaufschnitt ~ (?:haeh?n|pute?n?|gefl|hauchf)\\w* ?-?(?:br\\w*)? ?(?:aufs|auf\\b|hauch|schi)|hauchfein|filetroul|\\bgefl\\w* ?pap
 cabanossi ~ caban|bifi|snack ?sal|minisal|landjae|schinkensp\\w*
 salami ~ salam|\\bsal\\b|milano|chorizo|fuet
 bacon ~ bacon|fruehst\\w* ?speck
-speck ~ speck|schink\\w* ?w(?:u|ue)rf
+speck ~ speck|schink\\w*? ?w(?:ue?)?(?:rf\\w*|\\b)
 rohschinken ~ (?:roh|land|bauern|schwarzw|serr|parma|nuss)\\w* ?schi?n?k?|serrano|lachssch|prosciu
 schinken ~ schinke?n?\\b|kochsch|koch ?schi|herz\\w* schw? ?sch
 kasseler ~ kassel
@@ -138,7 +149,7 @@ thunfisch ~ thunf|\\btuna
 seelachs ~ seela|kabelj|\\bseehe
 leberkaese ~ leber ?k|fleischk
 fleischsalat ~ (?:fleisch|kart\\w*|nudel|eier|gefl|krab|gurk|kraut|farm|karot\\w*|puszta)\\w* ?-?sala?t?
-salat ~ salat|eisb|roma|kopfs|feld ?s|herz\\w* rom
+salat ~ salat|eisb|\\broma(?! ?(?:to|ri))|kopfs|feld ?s|herz\\w* rom
 rapsoel ~ raps
 sonnenblumenoel ~ sonn\\w* ?(?:bl\\w*)? ?oel
 olivenoel ~ oliv\\w* ?oe|\\bnativ
@@ -224,7 +235,7 @@ colazero ~ (?:cola|pepsi|coke)\\w* (?:\\w+ )?(?:zer|ze\\b|light|max|o ?z)
 cola ~ \\bcola|coca|pepsi|spezi|\\bcoke
 energy ~ energ|red ?bull|monst|rockst|\\bhell en|booster|effect
 tonic ~ tonic|\\bton\\b|bitter ?l|schweppes|schwep|ginger
-eistee ~ eist|ice ?t|teeget|\\bdurstl|arizona|lipton i
+eistee ~ \\beist|ice ?t|teeget|\\bdurstl|arizona|lipton i
 apfelschorle ~ (?:apf\\w*|apfels) ?scho|schorle
 osaft ~ o ?-?saft|ora?n?g?e?n? ?-?saft|orange [im]\\b|amecke|hohes ?c|valen\\w*
 multisaft ~ multi|\\bact\\b
@@ -297,7 +308,7 @@ babypflege ~ babyt|penaten
 feuchttuch ~ feucht ?t
 babybrei ~ team ?d|hipp|alete|babyb|bebiv
 katzenstreu ~ streu\\b
-katzenfutter ~ whisk|felix|katzenf|sheba|gourmet
+katzenfutter ~ whiska|whisk\\b|felix|katzenf|sheba|gourmet
 hundefutter ~ cesar|hundef|pedig|frolic
 tiersnack ~ dreamies|kaus|leckerl
 paprikapulver ~ paprika ?(?:ed|pu|ge)
@@ -315,8 +326,8 @@ zwiebel ~ zwieb
 knoblauch ~ knobl
 suesskartoffel ~ suessk
 kartoffel ~ kart(?:of\\w*|\\b)(?! ?c)|erdaepf
-cherrytomate ~ (?:cher|kirsch|cock|rispe?n? ?ch|dattel|roma|snack|mini)\\w* ?-?tom
-tomate ~ tomat|\\btom\\b|rispen
+cherrytomate ~ (?:cher|kirsch|cock|rispe?n? ?ch|dattel|roma|snack|mini)\\w* ?-?(?:(?:roma|rispen?) ?)?(?:tom|risp)
+tomate ~ tomat|\\btom\\b|rispen|roma ?ri
 gurke ~ gurk
 paprika ~ papri|spitzp
 moehre ~ moehr|karot|\\bmoe\\b|penny s wurz
@@ -330,7 +341,7 @@ aubergine ~ auber
 radieschen ~ radie
 sellerie ~ seller
 spinat ~ spinat
-rucola ~ ruc
+rucola ~ \\bruc
 heidelbeere ~ heidelb|blaub
 himbeere ~ himb
 erdbeere ~ erdb
@@ -361,7 +372,7 @@ rasierklingen ~ klingen
 proteinpulver ~ whey
 skyr ~ skyr`.trim().split('\n').map(z => { const [w, r] = z.split(' ~ '); return {w, r: new RegExp(r)}; });
 /** „MillionaersBarMandel250g“ -> „millionaers bar mandel“ */
-const kurzText = n => falten(String(n).replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').replace(/([A-Za-zäöüß])(\d)/g, '$1 $2')).replace(/\b\d+(?:[.,]\d+)?\s?(?:x\s?\d+(?:[.,]\d+)?\s?)?(?:kg|g|ml|cl|l|er|st|gr|bl|%)?(?![a-z0-9])/g, ' ').replace(/[^a-z0-9&]+/g, ' ').replace(/^(?:g ?& ?g|gg|klc|k classic|kveg|kpur|ja|gl|bio) /, '').replace(/&/g, ' ').replace(/\s+/g, ' ').trim();
+const kurzText = n => falten(String(n).replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').replace(/([A-Za-zäöüß])(\d)/g, '$1 $2')).replace(/\b\d+(?:[.,]\d+)?\s?(?:x\s?\d+(?:[.,]\d+)?\s?)?(?:kg|g|ml|cl|l|er|st|gr|bl|%)?(?![a-z0-9])/g, ' ').replace(/[^a-z0-9&]+/g, ' ').replace(/^(?:g ?& ?g|gg|wuerz ?& ?co|klc|k classic|kveg|kpur|ja|gl|bio) /, '').replace(/&/g, ' ').replace(/\s+/g, ' ').trim();
 /** Vergleich mit allen bekannten Produkten: abgekürzte Wörter passen auf Wortanfänge („PRETZ“ -> „Pretzels“). Liefert [{w, g}], das Beste zuerst, g = Sicherheit 0 bis 1 */
 let kVer = null, kVon = null;
 function kVerzeichnis() {
@@ -384,7 +395,21 @@ function wareVergleich(n, k = '', p = 0) {
 /** Ware zu einem Bon-Namen: gelernt -> Regeln -> Kürzel -> Produktvergleich. '' = unbekannt */
 function wareSuchen(n, k, p, gelernt) {
   const g = gelernt && gelernt(n, k); if (g) return g; const t = kurzText(n); if (KEINE_WARE.test(t)) return ''; const r = wareRaten(n); if (r) return r;
-  const z = KUERZEL.find(x => x.r.test(t)); if (z) return z.w; const v = wareVergleich(n, k, p)[0]; return v && v.g >= .8 ? v.w : '';
+  const z = KUERZEL.find(x => x.r.test(t)); if (z) return z.w; const v = wareVergleich(n, k, p)[0]; return v && v.g >= (/[a-z]{8}/.test(t) ? .6 : .8) ? v.w : '';
 }
 /** Bis zu drei Vorschläge, wenn die Zuordnung nicht passt */
 const wareVorschlaege = (n, k, p, ohne) => [...new Set([wareRaten(n), ...KUERZEL.filter(x => x.r.test(kurzText(n))).map(x => x.w), ...wareVergleich(n, k, p).filter(x => x.g >= .1).map(x => x.w)])].filter(w => w && w !== ohne).slice(0, 3);
+/* ---------- Laden erraten, wenn sein Name nicht lesbar ist ----------
+   Erst zählen Eigenmarken, die es nur in einem Laden gibt, dann Artikel mit genau dem bekannten Preis. */
+const EIGENMARKEN = {penny: /\bpenny\b|happy ?end|naturgut|san fabio|best moments|butcher ?s|\bmuehlenhof|food for future/, rewe: /\brewe\b|\bja ?!|beste wahl|feine welt|w\.? ?brandenb/, edeka: /\bg ?& ?g\b|gut ?& ?g(?:ue|u)nst|\bedeka\b/, kauf: /\bklc\b|k[ -]?classic|\bkbio\b|\bkpur\b|\bkveg\b|k-?take it|\bk[.-](?=[a-z])/, lidl: /milbona|dulano|freeway|saskia|\bcien\b|\bw5\b|combino|vemondo|alesto|solevita|chef select|formil/, nord: /milsani|trader joe|\briver\b|almare|tandil|lacura|gut drei eichen|moser roth|kokett|lyttos|meine metzgerei/, netto: /\bgl[ .]|gutes land|clarkys|bio ?bio|viva vital|mondo ital|beste ernte|\bbe (?=[a-z])|\bpriva\b|korn ?muehle|\bkw (?=[a-z])|\bbo[ -](?=[a-z])/};
+function ladenRaten(l, preise = P) {
+  const g = {}, z = {}; const plus = (k, n) => { g[k] = (g[k] || 0) + n; z[k] = (z[k] || 0) + 1; };
+  const nachPreis = new Map(); for (const x of preise) { const p = x.p || x.x; if (!p || x.r) continue; const a = nachPreis.get(p); if (a) a.push(x); else nachPreis.set(p, [x]); }
+  for (const x of l) {
+    const f = falten(x.n); for (const k in EIGENMARKEN) if (EIGENMARKEN[k].test(f)) plus(k, 3);
+    const w = kurzText(x.n).split(' ').filter(t => t.length > 3); if (!w.length) continue; const da = new Set();
+    for (const y of nachPreis.get(x.p) || []) if (!da.has(y.k) && w.filter(t => y.f.split(/[^a-z0-9]+/).some(s => s.startsWith(t))).length >= Math.max(1, w.length * .6)) da.add(y.k);
+    for (const k of da) plus(k, 1.5 / da.size);
+  }
+  const r = Object.entries(g).sort((a, b) => b[1] - a[1]); return r.length && r[0][1] >= 3 && z[r[0][0]] > 1 && r[0][1] >= 1.6 * (r[1] ? r[1][1] : 0) ? r[0][0] : '';
+}

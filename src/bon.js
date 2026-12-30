@@ -197,6 +197,24 @@ function bonMischen(best, alle) {
 }
 /** Wie gut ist ein Leseversuch? Eine aufgehende Summe schlägt alles, aber nur wenn auch der Kopf des Bons lesbar war. */
 const bonGuete = r => (r.stimmt ? r.k && r.l.length > 1 ? 1000 : 6 : 0) + r.l.length * 2 - r.l.filter(x => x.f).length * 1.5 + r.l.filter(x => x.w).length * .5 + (r.k ? 1 : 0);
+/** Kopf des Bons ohne Schattenausgleich, auch als Negativ: Der Ausgleich macht farbige Logos (gelb auf rot) unsichtbar */
+async function kopfBilder(datei) {
+  const b = new Image(), u = URL.createObjectURL(datei); try { await new Promise((ok, nein) => { b.onload = ok; b.onerror = () => nein(new Error('bild')); b.src = u; }); } finally { URL.revokeObjectURL(u); }
+  const hoch = Math.min(b.height, Math.max(b.width * 1.1, b.height * .25));
+  // Farbige Flächen einzeln: Was sich von der häufigsten Farbe der Fläche abhebt, ist die Schrift
+  const W = 1000, F = W / b.width, H = Math.round(hoch * F), C = document.createElement('canvas'); C.width = W; C.height = H; const X = C.getContext('2d', {willReadFrequently: true}); X.drawImage(b, 0, 0, b.width, hoch, 0, 0, W, H);
+  const D = X.getImageData(0, 0, W, H).data, bunt = i => Math.max(D[i], D[i + 1], D[i + 2]) - Math.min(D[i], D[i + 1], D[i + 2]) > 90, band = []; let auf = null;
+  for (let y = 0; y <= H; y++) { let n = 0, l = W, r = 0; if (y < H) for (let x = 0; x < W; x += 2) if (bunt((y * W + x) * 4)) { n++; if (x < l) l = x; if (x > r) r = x; } if (n > W * .03) { auf ||= {y, l, r, n: 0}; auf.l = Math.min(auf.l, l); auf.r = Math.max(auf.r, r); auf.n += n; auf.e = y; } else if (auf) { if (auf.e - auf.y > 25) band.push(auf); auf = null; } }
+  const flaechen = band.sort((a, b) => b.n - a.n).slice(0, 3).map(a => () => {
+    const w = a.r - a.l + 1, h = a.e - a.y + 1, z = new Map(); for (let y = a.y; y <= a.e; y += 3) for (let x = a.l; x <= a.r; x += 3) { const i = (y * W + x) * 4, k = (D[i] >> 4) << 8 | (D[i + 1] >> 4) << 4 | D[i + 2] >> 4; z.set(k, (z.get(k) || 0) + 1); }
+    const k = [...z].sort((a, b) => b[1] - a[1])[0][0], G = [(k >> 8) * 16 + 8, (k >> 4 & 15) * 16 + 8, (k & 15) * 16 + 8], c = document.createElement('canvas'), R = 30; c.width = w + 2 * R; c.height = h + 2 * R; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    const g = x.createImageData(w, h); for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) { const i = ((a.y + y) * W + a.l + q) * 4, j = (y * w + q) * 4, d = Math.hypot(D[i] - G[0], D[i + 1] - G[1], D[i + 2] - G[2]); g.data[j] = g.data[j + 1] = g.data[j + 2] = Math.max(0, 255 - Math.max(0, d - 40) * 2.5); g.data[j + 3] = 255; } x.putImageData(g, R, R); return c;
+  });
+  return flaechen.concat([[1000, 1], [1000, 0]].map(([w, neg]) => () => {
+    const f = w / b.width, h = Math.round(hoch * f), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, b.width, hoch, 0, 0, w, h);
+    const g = x.getImageData(0, 0, w, h), d = g.data; for (let i = 0; i < d.length; i += 4) { const q = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; d[i] = d[i + 1] = d[i + 2] = neg ? 255 - q : q; } x.putImageData(g, 0, 0); return c;
+  }));
+}
 async function bonLesen(datei, stand) {
   stand(0); await ocrLaden();
   const blob = URL.createObjectURL(new Blob(['self.fetch=async()=>({ok:true,arrayBuffer:async()=>Uint8Array.from(atob("', OCR_DEUTSCH, '"),c=>c.charCodeAt(0)).buffer});\n', OCR_KERN], {type: 'text/javascript'})); let w = null, lauf = 0;
@@ -205,6 +223,9 @@ async function bonLesen(datei, stand) {
     // Die Sprachdaten stecken im Arbeitsprogramm selbst, „fetch“ gibt dort nur sie zurück. So geht nichts ins Internet.
     w = await Promise.race([Tesseract.createWorker('deu', 1, {errorHandler: () => kaputt(new Error('start')), workerPath: blob, workerBlobURL: false, corePath: 'kern.js', cacheMethod: 'none', logger: m => { if (m.status === 'recognizing text') stand(lauf + (1 - lauf) * m.progress * .6); }}), fehler]);
     const foto = await fotoVorbereiten(datei); let voll = null;
+    let gelesen = null; const kopf = () => gelesen ||= (async () => {
+      for (const bild of await kopfBilder(datei)) { await w.setParameters({tessedit_pageseg_mode: '11'}); const {data} = await w.recognize(bild(), {}, {text: true}), z = data.text.split('\n').filter(z => z.trim()); const t = bonLaden(z.slice(0, 12)); if (t) return t; } return '';
+    })();
     let best = null, k = ''; const ende = Date.now() + 75000, alle = [];
     // Mehrere Versuche mit anderer Bildaufbereitung. Schluss, sobald Summe und Laden erkannt sind. 6 = ein Textblock, 4 = eine Spalte
     const wege = foto.blass ? [['6', 1], ['4', 1], ['6', 0], ['4', 0]] : [['6', 0], ['6', 1], ['4', 0], ['4', 1]];
@@ -214,8 +235,11 @@ async function bonLesen(datei, stand) {
       await w.setParameters({tessedit_pageseg_mode: art, preserve_interword_spaces: '1', user_defined_dpi: '300'});
       const {data} = await w.recognize((ganz ? voll : foto).male(hart), {rotateAuto: true}, {text: true}), r = bonZerlegen(data.text.split('\n')); lauf += (1 - lauf) * .6; k = k || r.k; alle.push(r);
       if (!best || bonGuete(r) > bonGuete(best)) best = r; if ((best.stimmt && best.k && best.l.length > 1) || Date.now() > ende) break;
+      if (r.stimmt && r.l.length > 1 && !k && (k = await kopf())) { best = r; break; } // Artikel sicher, nur das Logo fehlte
     }
     if (!best.stimmt) best = bonMischen(best, alle);
-    return {...best, k: best.k || k, d: best.d || (alle.find(r => r.d) || {}).d || ''};
+    k = best.k || k;
+    if (!k) k = await kopf();
+    return {...best, k, d: best.d || (alle.find(r => r.d) || {}).d || ''};
   } finally { if (w) w.terminate(); URL.revokeObjectURL(blob); }
 }

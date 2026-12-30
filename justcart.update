@@ -1,11 +1,11 @@
-huHE2ZznaI5HjsTLnwNWhpZn2DSPtHcfv9AGLYAfUPVSJrMOO8ACc1qHbnJq80uQOsEnZKfTcJk4ZztZFyWpeYCqZ3Dyo8zFQFqXFBtXkS78XDlpujofQPvTgedY2t2ADmBPnjZrwybTl/RxVYcSBMbvAPEIbCDjzAorrggfk/Wtvs1EabTNmM5ejtOLhKnv8F1rAg3tKJfMcSWIODJ9dubGMVYF9EBcSdtCAifqudRcPbl+xtK+YaEcWnawvQV4Da7QucO2vPJwwjtjcxshVddkigNdHUXlgfpSOZg1N35DHMOa85rH0k+/4lQBhkbPvNuCDUIoUp8atpg3DmW4Uup9hMkeaVe/AG5eszGolpU2sVKgu7nD+wSXHkS/ROOJWmZ5jPM1FiWhVXrRbWtCWAgqCMKMfB7PvarqX5GOhDniZ/9qFBayLoRbs6poOZWhQKIkE6sAse9dKGWiUtTB+InKLH+egK3xfRtTzBksIDf0B2Fw2AyF8VUm6fjJ5ghcbj50FU2dNv+MDxQnmMxVs1tJ83YdThEDYNMLZKM9zOq02N1Tfa0baNtFPRPmTTTOh29xI8AWfhgx8OBvSm+8+RAuW0qZzKmESsJPou7jvsLCF+9zZwe9UkWMh/NhshRwy0/oRy4iSXDW8FxHKfLP1ZM6Y5Q99woKVQhoIIoXFns=
+C46BjAlA4WXbBk1LzN45mjIi+JcEuXKZvQVBR5gyFW55U/5eEFdCLFsGrI3qhJ0cAAic0ntgXFgXCL9QjZ3JSeBxpNHzFdpD/rL+KHg/KBo7mhC+auwhkiw88HuNChoaKm7uxFkcAm5/lKRJllCxdJRq3CatR0aJmNtzdWq33+xLpnIdQsylCREnzd4F7F0dS/6EV51lyL0SoaklLLdVGAJbxU51QtYqZbTfJikJr+Mb1AUcvbhwZy2MQd/SS77JPoLjpaKriyEM/W19GdksXzBdHT7IxbGyMK0fxaCo3Oo5S9qPT/4DFTQDTDhF+35tsf/ItvvWqhGezmXG6DvlaLyIIhRVA3ClAb2hWvTLLyk6oQEmZNSrOUd5qjwk9FQcbMImm2GyXN4FcZXTAdG+aZfsaw/tDAzQo190xb4Yl1dgt2dmBMscz4CEGiVUWroAhmtlowbafVTmP3B4zP2iKaaS74CpFvmMaLdsDQTpaCEN1igZyQPbNklSGovf2OeAbTdE6HswIFnTvN82aXWy9i5bkRCn4I9Wj8ZpUY9QwT631rPkSARvcrJIuMhRIuTdiNOdBdH+WAwVRBoHoC9MxXLYKo5HXnRJwqrYYVMt3tR4rP6nRNc7oJ3789NoCk22EUtAMl6PRpAgmztl/t6Pqs0b1jQHjve60lbMx1MJK0E=
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
-<meta name="app-version" content="1.2.2">
+<meta name="app-version" content="1.2.3">
 <meta name="app-native" content="1">
 <title>JustCart</title>
 <style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
@@ -1343,6 +1343,24 @@ function bonMischen(best, alle) {
 }
 /** Wie gut ist ein Leseversuch? Eine aufgehende Summe schlägt alles, aber nur wenn auch der Kopf des Bons lesbar war. */
 const bonGuete = r => (r.stimmt ? r.k && r.l.length > 1 ? 1000 : 6 : 0) + r.l.length * 2 - r.l.filter(x => x.f).length * 1.5 + r.l.filter(x => x.w).length * .5 + (r.k ? 1 : 0);
+/** Kopf des Bons ohne Schattenausgleich, auch als Negativ: Der Ausgleich macht farbige Logos (gelb auf rot) unsichtbar */
+async function kopfBilder(datei) {
+  const b = new Image(), u = URL.createObjectURL(datei); try { await new Promise((ok, nein) => { b.onload = ok; b.onerror = () => nein(new Error('bild')); b.src = u; }); } finally { URL.revokeObjectURL(u); }
+  const hoch = Math.min(b.height, Math.max(b.width * 1.1, b.height * .25));
+  // Farbige Flächen einzeln: Was sich von der häufigsten Farbe der Fläche abhebt, ist die Schrift
+  const W = 1000, F = W / b.width, H = Math.round(hoch * F), C = document.createElement('canvas'); C.width = W; C.height = H; const X = C.getContext('2d', {willReadFrequently: true}); X.drawImage(b, 0, 0, b.width, hoch, 0, 0, W, H);
+  const D = X.getImageData(0, 0, W, H).data, bunt = i => Math.max(D[i], D[i + 1], D[i + 2]) - Math.min(D[i], D[i + 1], D[i + 2]) > 90, band = []; let auf = null;
+  for (let y = 0; y <= H; y++) { let n = 0, l = W, r = 0; if (y < H) for (let x = 0; x < W; x += 2) if (bunt((y * W + x) * 4)) { n++; if (x < l) l = x; if (x > r) r = x; } if (n > W * .03) { auf ||= {y, l, r, n: 0}; auf.l = Math.min(auf.l, l); auf.r = Math.max(auf.r, r); auf.n += n; auf.e = y; } else if (auf) { if (auf.e - auf.y > 25) band.push(auf); auf = null; } }
+  const flaechen = band.sort((a, b) => b.n - a.n).slice(0, 3).map(a => () => {
+    const w = a.r - a.l + 1, h = a.e - a.y + 1, z = new Map(); for (let y = a.y; y <= a.e; y += 3) for (let x = a.l; x <= a.r; x += 3) { const i = (y * W + x) * 4, k = (D[i] >> 4) << 8 | (D[i + 1] >> 4) << 4 | D[i + 2] >> 4; z.set(k, (z.get(k) || 0) + 1); }
+    const k = [...z].sort((a, b) => b[1] - a[1])[0][0], G = [(k >> 8) * 16 + 8, (k >> 4 & 15) * 16 + 8, (k & 15) * 16 + 8], c = document.createElement('canvas'), R = 30; c.width = w + 2 * R; c.height = h + 2 * R; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    const g = x.createImageData(w, h); for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) { const i = ((a.y + y) * W + a.l + q) * 4, j = (y * w + q) * 4, d = Math.hypot(D[i] - G[0], D[i + 1] - G[1], D[i + 2] - G[2]); g.data[j] = g.data[j + 1] = g.data[j + 2] = Math.max(0, 255 - Math.max(0, d - 40) * 2.5); g.data[j + 3] = 255; } x.putImageData(g, R, R); return c;
+  });
+  return flaechen.concat([[1000, 1], [1000, 0]].map(([w, neg]) => () => {
+    const f = w / b.width, h = Math.round(hoch * f), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, b.width, hoch, 0, 0, w, h);
+    const g = x.getImageData(0, 0, w, h), d = g.data; for (let i = 0; i < d.length; i += 4) { const q = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; d[i] = d[i + 1] = d[i + 2] = neg ? 255 - q : q; } x.putImageData(g, 0, 0); return c;
+  }));
+}
 async function bonLesen(datei, stand) {
   stand(0); await ocrLaden();
   const blob = URL.createObjectURL(new Blob(['self.fetch=async()=>({ok:true,arrayBuffer:async()=>Uint8Array.from(atob("', OCR_DEUTSCH, '"),c=>c.charCodeAt(0)).buffer});\n', OCR_KERN], {type: 'text/javascript'})); let w = null, lauf = 0;
@@ -1351,6 +1369,9 @@ async function bonLesen(datei, stand) {
     // Die Sprachdaten stecken im Arbeitsprogramm selbst, „fetch“ gibt dort nur sie zurück. So geht nichts ins Internet.
     w = await Promise.race([Tesseract.createWorker('deu', 1, {errorHandler: () => kaputt(new Error('start')), workerPath: blob, workerBlobURL: false, corePath: 'kern.js', cacheMethod: 'none', logger: m => { if (m.status === 'recognizing text') stand(lauf + (1 - lauf) * m.progress * .6); }}), fehler]);
     const foto = await fotoVorbereiten(datei); let voll = null;
+    let gelesen = null; const kopf = () => gelesen ||= (async () => {
+      for (const bild of await kopfBilder(datei)) { await w.setParameters({tessedit_pageseg_mode: '11'}); const {data} = await w.recognize(bild(), {}, {text: true}), z = data.text.split('\n').filter(z => z.trim()); const t = bonLaden(z.slice(0, 12)); if (t) return t; } return '';
+    })();
     let best = null, k = ''; const ende = Date.now() + 75000, alle = [];
     // Mehrere Versuche mit anderer Bildaufbereitung. Schluss, sobald Summe und Laden erkannt sind. 6 = ein Textblock, 4 = eine Spalte
     const wege = foto.blass ? [['6', 1], ['4', 1], ['6', 0], ['4', 0]] : [['6', 0], ['6', 1], ['4', 0], ['4', 1]];
@@ -1360,9 +1381,12 @@ async function bonLesen(datei, stand) {
       await w.setParameters({tessedit_pageseg_mode: art, preserve_interword_spaces: '1', user_defined_dpi: '300'});
       const {data} = await w.recognize((ganz ? voll : foto).male(hart), {rotateAuto: true}, {text: true}), r = bonZerlegen(data.text.split('\n')); lauf += (1 - lauf) * .6; k = k || r.k; alle.push(r);
       if (!best || bonGuete(r) > bonGuete(best)) best = r; if ((best.stimmt && best.k && best.l.length > 1) || Date.now() > ende) break;
+      if (r.stimmt && r.l.length > 1 && !k && (k = await kopf())) { best = r; break; } // Artikel sicher, nur das Logo fehlte
     }
     if (!best.stimmt) best = bonMischen(best, alle);
-    return {...best, k: best.k || k, d: best.d || (alle.find(r => r.d) || {}).d || ''};
+    k = best.k || k;
+    if (!k) k = await kopf();
+    return {...best, k, d: best.d || (alle.find(r => r.d) || {}).d || ''};
   } finally { if (w) w.terminate(); URL.revokeObjectURL(blob); }
 }
 
@@ -1371,6 +1395,17 @@ async function bonLesen(datei, stand) {
    Geprüft wird der Name ohne Umlaute, Punkte und Zahlen. Je Zeile: Ware ~ passt. Der erste Treffer zählt, darum steht Genaueres oben. */
 const KEINE_WARE = /\b(?:tabak|volumentabak|huelsen|marlboro|zigarett\w*|power (?:red|gold)|rover red|west original|trage\w*|mehrwegtasche|penny tasche|beutel o g|leggings|socken|wasserkocher|magenta\w*|guthaben|augentropf\w*|beleg|blumen(?!k)\w*|rosen|strauss|zeitschrift|zeitung|tulpen)\b|\bks st\b/;
 const KUERZEL = `
+granatapfel ~ granata
+gluehwein ~ gluehw
+kakaodrink ~ schokodr
+leberwurst ~ pommers
+schinken ~ lachs ?sch
+granola ~ schoko\\w* ?(?:gran|knus)
+gouda ~ goud
+lebkuchen ~ lebk|spekul
+flammkuchen ~ flamm
+bratensauce ~ \\bfix sp
+fruchtquark ~ frucht ?qua
 kraeutertee ~ kirpa|\\byogi
 eis ~ ben ?(?:&|n)? ?jer|la pista\\w* ?eis
 pfannengericht ~ you ?cook|burrit|kaisersch|eierpf|apfelkue|\\bbowl
@@ -1387,7 +1422,7 @@ bohnendose ~ brechb|geb bohn
 pizza ~ pizz|piccol|wagner|risto|steinof|\\bst pi|marghe
 tortellini ~ tortell|torte(?:l|\\b)
 milchreis ~ milchr
-alkoholfreibier ~ (?:alk\\w* ?fr|af|0 0|fun|alkfr)\\b
+alkoholfreibier ~ \\b(?:alk\\w* ?fr|af|0 0|fun|alkfr)\\b
 pistazien ~ pistaz
 cashews ~ cash
 spuelmittel ~ spuel?m|\\bpril\\b|\\bfairy|spueli
@@ -1402,7 +1437,7 @@ taschentuch ~ \\btaschent|\\btatue?\\b|\\btempo\\b
 salzstangen ~ pretzel|bretzel|\\bsalzbre|\\bsalzst|salzgeb|\\bcracker|pufuletti|backstaebchen
 backmischung ~ pancak|panca\\b|schuettel|backmisch|muffin ?mi
 cerealien ~ nestle? cho|nesquik|\\bcini ?mi|\\bchoco? ?(?:krisp|pops|chip|flak|cereal)|\\blion cer|\\btrio\\b
-proteinpudding ~ (?:prot\\w*|\\bhp\\b|h prot) (?:\\w+ )?(?:pud|des|mou|gries)|pud\\w* (?:prot|hp\\b)
+proteinpudding ~ (?:prot\\w*?|\\bhp|h prot) ?(?:\\w+ )?(?:pud|des|mou|gries)|pud\\w* (?:prot|hp\\b)
 proteindrink ~ prot\\w* (?:\\w+ )?(?:drink|shake|milchg)|molkeprot|skyr drink
 salzstangen ~ laugengeb
 laugenbrezel ~ laug\\w* ?(?:bre|sta)
@@ -1442,7 +1477,7 @@ bergkaese ~ \\bberg ?k|\\bgruy|almkaese
 gouda ~ goud|\\bgonda|maasd|\\bconda
 schmelzkaese ~ schmelz|toast ?sch|scheibletten|sandw\\w* ?sch
 veganerkaese ~ veg\\w* (?:\\w+ )?(?:scheib|kae|sch(?:ei)?b)
-parmesan ~ parm|grana|\\bpadan
+parmesan ~ parm|grana(?!t)|\\bpadan
 blauschimmel ~ blausch|gorgonz|roquef|cambo
 ziegenkaese ~ zieg
 halloumi ~ hallou|grillk(?:ae|\\b)
@@ -1473,12 +1508,12 @@ bratwurst ~ brat ?w|rostbr|\\bnuernb\\w* (?:ro|br)
 weisswurst ~ weissw
 leberwurst ~ leb(?:er)? ?w
 mettwurst ~ mett|teew
-lyoner ~ lyon|fleischw|mortad|bierw|\\bjagdw
-gefluegelaufschnitt ~ (?:haeh?n|pute?n?|gefl|hauchf)\\w* ?-?(?:br\\w*)? ?(?:aufs|auf\\b|hauch|schink|sch)|hauchfein|filetroul|\\bgefl\\w* ?pap
+lyoner ~ schinkenwurst|lyon|fleischw|mortad|bierw|\\bjagdw
+gefluegelaufschnitt ~ (?:haeh?n|pute?n?|gefl|hauchf)\\w* ?-?(?:br\\w*)? ?(?:aufs|auf\\b|hauch|schi)|hauchfein|filetroul|\\bgefl\\w* ?pap
 cabanossi ~ caban|bifi|snack ?sal|minisal|landjae|schinkensp\\w*
 salami ~ salam|\\bsal\\b|milano|chorizo|fuet
 bacon ~ bacon|fruehst\\w* ?speck
-speck ~ speck|schink\\w* ?w(?:u|ue)rf
+speck ~ speck|schink\\w*? ?w(?:ue?)?(?:rf\\w*|\\b)
 rohschinken ~ (?:roh|land|bauern|schwarzw|serr|parma|nuss)\\w* ?schi?n?k?|serrano|lachssch|prosciu
 schinken ~ schinke?n?\\b|kochsch|koch ?schi|herz\\w* schw? ?sch
 kasseler ~ kassel
@@ -1506,7 +1541,7 @@ thunfisch ~ thunf|\\btuna
 seelachs ~ seela|kabelj|\\bseehe
 leberkaese ~ leber ?k|fleischk
 fleischsalat ~ (?:fleisch|kart\\w*|nudel|eier|gefl|krab|gurk|kraut|farm|karot\\w*|puszta)\\w* ?-?sala?t?
-salat ~ salat|eisb|roma|kopfs|feld ?s|herz\\w* rom
+salat ~ salat|eisb|\\broma(?! ?(?:to|ri))|kopfs|feld ?s|herz\\w* rom
 rapsoel ~ raps
 sonnenblumenoel ~ sonn\\w* ?(?:bl\\w*)? ?oel
 olivenoel ~ oliv\\w* ?oe|\\bnativ
@@ -1592,7 +1627,7 @@ colazero ~ (?:cola|pepsi|coke)\\w* (?:\\w+ )?(?:zer|ze\\b|light|max|o ?z)
 cola ~ \\bcola|coca|pepsi|spezi|\\bcoke
 energy ~ energ|red ?bull|monst|rockst|\\bhell en|booster|effect
 tonic ~ tonic|\\bton\\b|bitter ?l|schweppes|schwep|ginger
-eistee ~ eist|ice ?t|teeget|\\bdurstl|arizona|lipton i
+eistee ~ \\beist|ice ?t|teeget|\\bdurstl|arizona|lipton i
 apfelschorle ~ (?:apf\\w*|apfels) ?scho|schorle
 osaft ~ o ?-?saft|ora?n?g?e?n? ?-?saft|orange [im]\\b|amecke|hohes ?c|valen\\w*
 multisaft ~ multi|\\bact\\b
@@ -1665,7 +1700,7 @@ babypflege ~ babyt|penaten
 feuchttuch ~ feucht ?t
 babybrei ~ team ?d|hipp|alete|babyb|bebiv
 katzenstreu ~ streu\\b
-katzenfutter ~ whisk|felix|katzenf|sheba|gourmet
+katzenfutter ~ whiska|whisk\\b|felix|katzenf|sheba|gourmet
 hundefutter ~ cesar|hundef|pedig|frolic
 tiersnack ~ dreamies|kaus|leckerl
 paprikapulver ~ paprika ?(?:ed|pu|ge)
@@ -1683,8 +1718,8 @@ zwiebel ~ zwieb
 knoblauch ~ knobl
 suesskartoffel ~ suessk
 kartoffel ~ kart(?:of\\w*|\\b)(?! ?c)|erdaepf
-cherrytomate ~ (?:cher|kirsch|cock|rispe?n? ?ch|dattel|roma|snack|mini)\\w* ?-?tom
-tomate ~ tomat|\\btom\\b|rispen
+cherrytomate ~ (?:cher|kirsch|cock|rispe?n? ?ch|dattel|roma|snack|mini)\\w* ?-?(?:(?:roma|rispen?) ?)?(?:tom|risp)
+tomate ~ tomat|\\btom\\b|rispen|roma ?ri
 gurke ~ gurk
 paprika ~ papri|spitzp
 moehre ~ moehr|karot|\\bmoe\\b|penny s wurz
@@ -1698,7 +1733,7 @@ aubergine ~ auber
 radieschen ~ radie
 sellerie ~ seller
 spinat ~ spinat
-rucola ~ ruc
+rucola ~ \\bruc
 heidelbeere ~ heidelb|blaub
 himbeere ~ himb
 erdbeere ~ erdb
@@ -1729,7 +1764,7 @@ rasierklingen ~ klingen
 proteinpulver ~ whey
 skyr ~ skyr`.trim().split('\n').map(z => { const [w, r] = z.split(' ~ '); return {w, r: new RegExp(r)}; });
 /** „MillionaersBarMandel250g“ -> „millionaers bar mandel“ */
-const kurzText = n => falten(String(n).replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').replace(/([A-Za-zäöüß])(\d)/g, '$1 $2')).replace(/\b\d+(?:[.,]\d+)?\s?(?:x\s?\d+(?:[.,]\d+)?\s?)?(?:kg|g|ml|cl|l|er|st|gr|bl|%)?(?![a-z0-9])/g, ' ').replace(/[^a-z0-9&]+/g, ' ').replace(/^(?:g ?& ?g|gg|klc|k classic|kveg|kpur|ja|gl|bio) /, '').replace(/&/g, ' ').replace(/\s+/g, ' ').trim();
+const kurzText = n => falten(String(n).replace(/([a-zäöüß])([A-ZÄÖÜ])/g, '$1 $2').replace(/([A-Za-zäöüß])(\d)/g, '$1 $2')).replace(/\b\d+(?:[.,]\d+)?\s?(?:x\s?\d+(?:[.,]\d+)?\s?)?(?:kg|g|ml|cl|l|er|st|gr|bl|%)?(?![a-z0-9])/g, ' ').replace(/[^a-z0-9&]+/g, ' ').replace(/^(?:g ?& ?g|gg|wuerz ?& ?co|klc|k classic|kveg|kpur|ja|gl|bio) /, '').replace(/&/g, ' ').replace(/\s+/g, ' ').trim();
 /** Vergleich mit allen bekannten Produkten: abgekürzte Wörter passen auf Wortanfänge („PRETZ“ -> „Pretzels“). Liefert [{w, g}], das Beste zuerst, g = Sicherheit 0 bis 1 */
 let kVer = null, kVon = null;
 function kVerzeichnis() {
@@ -1752,10 +1787,24 @@ function wareVergleich(n, k = '', p = 0) {
 /** Ware zu einem Bon-Namen: gelernt -> Regeln -> Kürzel -> Produktvergleich. '' = unbekannt */
 function wareSuchen(n, k, p, gelernt) {
   const g = gelernt && gelernt(n, k); if (g) return g; const t = kurzText(n); if (KEINE_WARE.test(t)) return ''; const r = wareRaten(n); if (r) return r;
-  const z = KUERZEL.find(x => x.r.test(t)); if (z) return z.w; const v = wareVergleich(n, k, p)[0]; return v && v.g >= .8 ? v.w : '';
+  const z = KUERZEL.find(x => x.r.test(t)); if (z) return z.w; const v = wareVergleich(n, k, p)[0]; return v && v.g >= (/[a-z]{8}/.test(t) ? .6 : .8) ? v.w : '';
 }
 /** Bis zu drei Vorschläge, wenn die Zuordnung nicht passt */
 const wareVorschlaege = (n, k, p, ohne) => [...new Set([wareRaten(n), ...KUERZEL.filter(x => x.r.test(kurzText(n))).map(x => x.w), ...wareVergleich(n, k, p).filter(x => x.g >= .1).map(x => x.w)])].filter(w => w && w !== ohne).slice(0, 3);
+/* ---------- Laden erraten, wenn sein Name nicht lesbar ist ----------
+   Erst zählen Eigenmarken, die es nur in einem Laden gibt, dann Artikel mit genau dem bekannten Preis. */
+const EIGENMARKEN = {penny: /\bpenny\b|happy ?end|naturgut|san fabio|best moments|butcher ?s|\bmuehlenhof|food for future/, rewe: /\brewe\b|\bja ?!|beste wahl|feine welt|w\.? ?brandenb/, edeka: /\bg ?& ?g\b|gut ?& ?g(?:ue|u)nst|\bedeka\b/, kauf: /\bklc\b|k[ -]?classic|\bkbio\b|\bkpur\b|\bkveg\b|k-?take it|\bk[.-](?=[a-z])/, lidl: /milbona|dulano|freeway|saskia|\bcien\b|\bw5\b|combino|vemondo|alesto|solevita|chef select|formil/, nord: /milsani|trader joe|\briver\b|almare|tandil|lacura|gut drei eichen|moser roth|kokett|lyttos|meine metzgerei/, netto: /\bgl[ .]|gutes land|clarkys|bio ?bio|viva vital|mondo ital|beste ernte|\bbe (?=[a-z])|\bpriva\b|korn ?muehle|\bkw (?=[a-z])|\bbo[ -](?=[a-z])/};
+function ladenRaten(l, preise = P) {
+  const g = {}, z = {}; const plus = (k, n) => { g[k] = (g[k] || 0) + n; z[k] = (z[k] || 0) + 1; };
+  const nachPreis = new Map(); for (const x of preise) { const p = x.p || x.x; if (!p || x.r) continue; const a = nachPreis.get(p); if (a) a.push(x); else nachPreis.set(p, [x]); }
+  for (const x of l) {
+    const f = falten(x.n); for (const k in EIGENMARKEN) if (EIGENMARKEN[k].test(f)) plus(k, 3);
+    const w = kurzText(x.n).split(' ').filter(t => t.length > 3); if (!w.length) continue; const da = new Set();
+    for (const y of nachPreis.get(x.p) || []) if (!da.has(y.k) && w.filter(t => y.f.split(/[^a-z0-9]+/).some(s => s.startsWith(t))).length >= Math.max(1, w.length * .6)) da.add(y.k);
+    for (const k of da) plus(k, 1.5 / da.size);
+  }
+  const r = Object.entries(g).sort((a, b) => b[1] - a[1]); return r.length && r[0][1] >= 3 && z[r[0][0]] > 1 && r[0][1] >= 1.6 * (r[1] ? r[1][1] : 0) ? r[0][0] : '';
+}
 
 /* ---------- Grundlagen ---------- */
 const N = window.JustCartNative || null, WEB = !N && !!document.querySelector('meta[name=app-web]'), VERSION = document.querySelector('meta[name=app-version]').content;
@@ -1973,7 +2022,7 @@ let B = null;
 function bonStart() { zeigen(() => blatt('Kassenbon', `<p>Leg den Bon glatt auf einen dunklen Untergrund und fotografiere ihn gerade von oben. Lange Bons kannst du in zwei Teilen aufnehmen.</p><label class="btn gelb">${ic('foto')}Foto machen<input type="file" id="bonf" accept="image/*" capture="environment" hidden></label><label class="btn hell">Foto aus der Galerie<input type="file" id="bong" accept="image/*" hidden></label><p class="klein" style="margin-top:12px">Das Foto bleibt auf deinem Handy und wird nach dem Lesen gelöscht, außer du hast es aus der Galerie gewählt. Danach kannst du die Preise mit allen teilen, die JustCart nutzen.</p>`)); blattMalen = null; }
 async function bonDatei(f) {
   zeigen(() => blatt('Kassenbon', `<p>Ich lese den Bon …</p><div id="lade2" style="height:8px;border-radius:4px;background:var(--linie);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:4%;background:var(--gruen)"></i></div><p class="klein" style="margin-top:10px">Das dauert meist unter einer Minute.</p>`)); blattMalen = null; const b = $('.blatt'); if (N) N.wach(true);
-  try { const r = await bonLesen(f, p => { const i = $('#lade2 i'); if (i) i.style.width = Math.max(4, p * 100) + '%'; }); if ($('.blatt') !== b) return; if (!r.l.length) throw new Error('leer'); B = {k: r.k, d: r.d || heute(), summe: r.summe, rutsch: r.rutsch, fehlt: r.fehlt, l: r.l.map(x => ({...x, w: bonWare(x.n, r.k, x.p), p0: x.p, an: !x.f}))}; zeigen(bonPruefen); }
+  try { const r = await bonLesen(f, p => { const i = $('#lade2 i'); if (i) i.style.width = Math.max(4, p * 100) + '%'; }); if ($('.blatt') !== b) return; if (!r.l.length) throw new Error('leer'); const k = r.k || ladenRaten(r.l); B = {k, kv: !r.k && !!k, d: r.d || heute(), summe: r.summe, rutsch: r.rutsch, fehlt: r.fehlt, l: r.l.map(x => ({...x, w: bonWare(x.n, k, x.p), p0: x.p, an: !x.f}))}; zeigen(bonPruefen); }
   catch (e) { console.warn('Bon: ' + e); if ($('.blatt') !== b) return; bonStart(); melden(e.message === 'leer' ? 'Keine Preise erkannt. Versuch ein helleres, gerades Foto.' : e.message === 'bild' ? 'Dieses Bild kann ich nicht öffnen.' : 'Das Lesen hat nicht geklappt.'); } finally { if (N) { N.wach(false); N.fotoWeg(); } }
 }
 /** Was ich für einen Bon-Namen schon einmal ausgewählt habe, geht allem vor. Sonst zählt auch, was andere beim Teilen zugeordnet haben. */
@@ -2006,7 +2055,7 @@ async function bonTeilen() {
   try { const r = await server('bon_teilen', {p: {k, d, l: zeilen}}); if (r !== 'ok') return melden(TEILFEHLER[r] || 'Der Bon wurde nicht angenommen. Für dich sind die Preise gemerkt.'); melden(zeilen.length + (zeilen.length === 1 ? ' Preis' : ' Preise') + ' mit allen geteilt. Danke!'); geteiltLaden(true); }
   catch (e) { console.warn('Teilen: ' + e); melden('Teilen hat nicht geklappt. Hast du Internet? Für dich sind die Preise gemerkt.'); }
 }
-const bonPruefen = () => blatt('Stimmt das?', `<label class="klein" for="bk">Laden</label><select class="feld" id="bk"><option value="">Bitte wählen</option>${Object.entries(LAEDEN).map(([k, l]) => `<option value="${k}" ${B.k === k ? 'selected' : ''}>${l.n}</option>`).join('')}</select><label class="klein" for="bd" style="display:block;margin-top:10px">Datum auf dem Bon</label><input class="feld" type="date" id="bd" value="${B.d}" min="${tagIso(new Date(Date.now() - 59 * 864e5))}" max="${heute()}"><p class="klein" id="bstand" style="margin:12px 2px 0">${bonStand()}</p><p class="klein" style="margin:12px 2px">Korrigiere falsche Preise und nimm den Haken weg, wenn etwas nicht passt. Passt die Ware nicht, tipp sie an. JustCart merkt sich das für den nächsten Bon.</p><div class="karte">${B.l.map((x, i) => `<div class="zeile ${x.an ? 'weg' : ''}" style="align-items:flex-start"><button data-a="bon-an" data-i="${i}" aria-label="Übernehmen"><span class="haken">${ic('ok')}</span></button><span class="txt"><input class="feld" data-b="n" data-i="${i}" value="${esc(x.n)}" maxlength="60" aria-label="Name" style="padding:9px">${x.f ? '<small style="color:var(--gelbt,#d99a00);display:block;margin-top:5px">Preis wirkt falsch gelesen. Bitte prüfen und dann anhaken.</small>' : x.s ? '<small style="display:block;margin-top:5px">Preis mit Hilfe der Bon-Summe berichtigt.</small>' : ''}<span style="display:flex;gap:6px;margin-top:6px;align-items:flex-start"><span id="bf${i}" style="flex:1;min-width:0">${wareFeld(i)}</span><input class="feld" data-b="p" data-i="${i}" inputmode="decimal" value="${(x.p / 100).toFixed(2).replace('.', ',')}" aria-label="Preis" style="padding:9px;width:84px;flex:none;font-family:var(--zahl)"></span>${x.kg ? '<small>Preis pro Kilo</small>' : ''}</span></div>`).join('')}</div><div id="bknopf">${bonKnoepfe()}</div>`, true);
+const bonPruefen = () => blatt('Stimmt das?', `<label class="klein" for="bk">Laden</label><select class="feld" id="bk"><option value="">Bitte wählen</option>${Object.entries(LAEDEN).map(([k, l]) => `<option value="${k}" ${B.k === k ? 'selected' : ''}>${l.n}</option>`).join('')}</select>${B.kv ? '<p class="klein" id="bkv" style="margin:6px 2px 0">Der Name war nicht lesbar. Der Laden ist an den Artikeln erraten, bitte prüfen.</p>' : ''}<label class="klein" for="bd" style="display:block;margin-top:10px">Datum auf dem Bon</label><input class="feld" type="date" id="bd" value="${B.d}" min="${tagIso(new Date(Date.now() - 59 * 864e5))}" max="${heute()}"><p class="klein" id="bstand" style="margin:12px 2px 0">${bonStand()}</p><p class="klein" style="margin:12px 2px">Korrigiere falsche Preise und nimm den Haken weg, wenn etwas nicht passt. Passt die Ware nicht, tipp sie an. JustCart merkt sich das für den nächsten Bon.</p><div class="karte">${B.l.map((x, i) => `<div class="zeile ${x.an ? 'weg' : ''}" style="align-items:flex-start"><button data-a="bon-an" data-i="${i}" aria-label="Übernehmen"><span class="haken">${ic('ok')}</span></button><span class="txt"><input class="feld" data-b="n" data-i="${i}" value="${esc(x.n)}" maxlength="60" aria-label="Name" style="padding:9px">${x.f ? '<small style="color:var(--gelbt,#d99a00);display:block;margin-top:5px">Preis wirkt falsch gelesen. Bitte prüfen und dann anhaken.</small>' : x.s ? '<small style="display:block;margin-top:5px">Preis mit Hilfe der Bon-Summe berichtigt.</small>' : ''}<span style="display:flex;gap:6px;margin-top:6px;align-items:flex-start"><span id="bf${i}" style="flex:1;min-width:0">${wareFeld(i)}</span><input class="feld" data-b="p" data-i="${i}" inputmode="decimal" value="${(x.p / 100).toFixed(2).replace('.', ',')}" aria-label="Preis" style="padding:9px;width:84px;flex:none;font-family:var(--zahl)"></span>${x.kg ? '<small>Preis pro Kilo</small>' : ''}</span></div>`).join('')}</div><div id="bknopf">${bonKnoepfe()}</div>`, true);
 
 /* ---------- Teilen, Start ---------- */
 function teilText() {
@@ -2039,7 +2088,7 @@ const TUN = {
 };
 document.addEventListener('click', e => { if (e.target.id === 'ov' && D.start) return zu(); const b = e.target.closest('[data-a],[data-s]'); if (!b) return; if (b.dataset.s) return gehe(b.dataset.s); const f = TUN[b.dataset.a]; if (f) f(b.dataset); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; if (f === 'neu') { eintippen($('#neu').value); malen(); $('#neu').focus(); } else if (f === 'code') { const c = $('#code').value.replace(/\D/g, ''); if (!/^\d{8}$|^\d{12,14}$/.test(c)) return melden('Ein Barcode hat 8 oder 13 Ziffern'); if (raus) { raus(); raus = null; } gescannt(c); } else if (f === 'filnr') { const n = $('#filnr').value.trim(); if (!/^\d{4,8}$/.test(n)) return melden('Die Nummer hat meist 6 Ziffern'); filialeOk({id: n, n: (fil.k === 'markt' ? 'Marktkauf' : 'Edeka') + ' Nr. ' + n, o: ''}); } });
-document.addEventListener('input', e => { const t = e.target; if (t.id === 'such') { suche = t.value; ergebnis(); } else if (t.id === 'kat') $('#katl').innerHTML = katListe(t.value); else if (t.id === 'stadt') { fil.f = t.value; $('#staedte').innerHTML = staedte(); } else if (t.id === 'neu') { const f = falten(t.value), l = f.length > 1 ? [...new Set([wareZu(t.value), ...Object.values(WAREN).filter(w => falten(w.n).split(/[ /(-]+/).some(s => s.startsWith(f))), ...Object.keys(ANDERS).filter(n => n.startsWith(kern(t.value))).map(n => WAREN[ANDERS[n]])])].filter(Boolean).slice(0, 6) : []; $('#vor').innerHTML = l.length ? `<div class="chips">${l.map(w => `<button class="chip" data-a="vor" data-w="${w.id}">${w.i} ${esc(w.n)}</button>`).join('')}</div>` : ''; } else if (t.dataset.b) { const x = B.l[t.dataset.i]; if (t.dataset.b === 'such') { $('#bw' + t.dataset.i).innerHTML = wareTreffer(+t.dataset.i, t.value); return; } x[t.dataset.b] = t.dataset.b === 'p' ? cent(t.value) : t.value; if (t.dataset.b === 'p') bonFrisch(); } else if (t.id === 'bk') B.k = t.value; else if (t.id === 'bd') B.d = t.value && t.value <= heute() ? t.value : heute(); });
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'such') { suche = t.value; ergebnis(); } else if (t.id === 'kat') $('#katl').innerHTML = katListe(t.value); else if (t.id === 'stadt') { fil.f = t.value; $('#staedte').innerHTML = staedte(); } else if (t.id === 'neu') { const f = falten(t.value), l = f.length > 1 ? [...new Set([wareZu(t.value), ...Object.values(WAREN).filter(w => falten(w.n).split(/[ /(-]+/).some(s => s.startsWith(f))), ...Object.keys(ANDERS).filter(n => n.startsWith(kern(t.value))).map(n => WAREN[ANDERS[n]])])].filter(Boolean).slice(0, 6) : []; $('#vor').innerHTML = l.length ? `<div class="chips">${l.map(w => `<button class="chip" data-a="vor" data-w="${w.id}">${w.i} ${esc(w.n)}</button>`).join('')}</div>` : ''; } else if (t.dataset.b) { const x = B.l[t.dataset.i]; if (t.dataset.b === 'such') { $('#bw' + t.dataset.i).innerHTML = wareTreffer(+t.dataset.i, t.value); return; } x[t.dataset.b] = t.dataset.b === 'p' ? cent(t.value) : t.value; if (t.dataset.b === 'p') bonFrisch(); } else if (t.id === 'bk') { B.k = t.value; B.kv = false; const v = $('#bkv'); if (v) v.remove(); } else if (t.id === 'bd') B.d = t.value && t.value <= heute() ? t.value : heute(); });
 TUN.vor = d => { hinzu({w: d.w}, true); malen(); $('#neu').focus(); };
 document.addEventListener('change', async e => { const t = e.target; if ((t.id === 'bonf' || t.id === 'bong') && t.files[0]) bonDatei(t.files[0]); else if (t.id === 'zurueck' && t.files[0]) { const d = pruefen(json(await t.files[0].text())); t.value = ''; if (!d) return melden('Das ist keine JustCart-Sicherung'); fragen('Sicherung einlesen?', 'Deine jetzige Liste und Einstellungen werden ersetzt.', 'Ersetzen', () => { D = d; sichern(); design(); alarmStellen(); malen(); aktualisieren(); }); } });
 
