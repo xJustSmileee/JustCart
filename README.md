@@ -4,6 +4,8 @@ Einkaufslisten-App für Android: Artikel aufschreiben oder anklicken, und JustCa
 
 **Installieren:** Unter [Releases](https://github.com/xJustSmileee/JustCart/releases/latest) die Datei `JustCart.apk` aufs Handy laden und antippen. Danach holt sich die App neue Versionen der Oberfläche selbst.
 
+**Webapp:** https://xjustsmileee.github.io/JustCart/ läuft in jedem Browser, auch am iPhone und PC. Dort gibt es keinen Preisalarm und keine Filialwahl.
+
 ## Woher die Preise kommen
 
 | Laden | Quelle |
@@ -14,7 +16,7 @@ Einkaufslisten-App für Android: Artikel aufschreiben oder anklicken, und JustCa
 | Lidl | Teil des Sortiments auf lidl.de, dazu gemeldete Preise |
 | Netto | nur gemeldete Preise |
 
-Gemeldete Preise stammen von [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, Lizenz ODbL). Das Handy lädt alles direkt bei der Quelle, hier im Repo liegen keine Preise. Fehlende Preise werden geschätzt und mit „ca.“ gezeigt. Preise können je Filiale abweichen. JustCart gehört zu keinem dieser Läden.
+Gemeldete Preise stammen von [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, Lizenz ODbL). Die Android-App lädt alles direkt bei der Quelle. Für die Webapp holt GitHub die Preise zweimal am Tag (`.github/workflows/webapp.yml`), weil Browser die Ladenseiten nicht lesen dürfen. Fehlende Preise werden geschätzt und mit „ca.“ gezeigt. Preise können je Filiale abweichen. JustCart gehört zu keinem dieser Läden.
 
 Liste, eigene Preise und Kassenbon-Fotos bleiben auf dem Gerät.
 

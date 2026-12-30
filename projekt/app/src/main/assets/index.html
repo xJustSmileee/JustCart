@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
-<meta name="app-version" content="1.0.2">
+<meta name="app-version" content="1.0.3">
 <meta name="app-native" content="1">
 <title>JustCart</title>
 <style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
@@ -533,7 +533,7 @@ async function bonLesen(datei, stand) {
 }
 
 /* ---------- Grundlagen ---------- */
-const N = window.JustCartNative || null, VERSION = document.querySelector('meta[name=app-version]').content;
+const N = window.JustCartNative || null, WEB = !N && !!document.querySelector('meta[name=app-web]'), VERSION = document.querySelector('meta[name=app-version]').content;
 const $ = (s, o = document) => o.querySelector(s), esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const euro = c => (c / 100).toFixed(2).replace('.', ',') + ' €', heute = () => tagIso(new Date());
 const datum = d => d ? d.slice(8, 10).replace(/^0/, '') + '.' + d.slice(5, 7).replace(/^0/, '') + '.' : '';
@@ -558,13 +558,20 @@ function bester(a) { let b = null; for (const k of D.laeden) { const q = besterP
 /* ---------- Preise holen ---------- */
 const warte = {}; let nr = 0;
 window.jcAntwort = (id, status) => { const w = warte[id]; if (!w) return; delete warte[id]; clearTimeout(w.z); status === 200 ? w.ok(N.abholen(id)) : w.nein(new Error('HTTP ' + status)); };
-const holen = u => N ? new Promise((ok, nein) => { const id = 'h' + (++nr); warte[id] = {ok, nein, z: setTimeout(() => { delete warte[id]; nein(new Error('zeit')); }, 60000)}; N.holen(id, u); }) : fetch('/holen?u=' + encodeURIComponent(u)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+const holen = u => N ? new Promise((ok, nein) => { const id = 'h' + (++nr); warte[id] = {ok, nein, z: setTimeout(() => { delete warte[id]; nein(new Error('zeit')); }, 60000)}; N.holen(id, u); }) : fetch(WEB ? u : '/holen?u=' + encodeURIComponent(u)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
 const kennung = q => q === 'edeka' || q === 'markt' ? (D[q] || {}).id || '' : '';
 const noetig = q => QUELLEN[q].l.some(k => D.laeden.includes(k)) && !(QUELLEN[q].braucht && !QUELLEN[q].braucht(D));
 const altQ = q => { const s = Q[q]; if (!s || s.i !== kennung(q)) return true; const z = new Date(s.z), j = new Date(); return Date.now() - s.z > QUELLEN[q].std * 36e5 || (QUELLEN[q].std < 24 && z.getDate() !== j.getDate()) || s.v !== VERSION; };
 let laeuft = false; const status = {};
+/** Webapp: Browser dürfen die Ladenseiten nicht lesen, darum holt GitHub die Preise zweimal am Tag (src/preise.mjs) */
+let webZeit = 0;
+async function webLaden(alles) {
+  if (!alles && Date.now() - webZeit < 36e5) return; laeuft = true; const b = $('#lade'); if (b) { b.hidden = false; b.firstChild.style.width = '50%'; } let ok = false;
+  try { const r = await fetch('preise.json', {cache: 'no-cache'}); if (!r.ok) throw new Error('HTTP ' + r.status); const n = await r.json(); for (const q of Object.keys(QUELLEN)) { delete status[q]; if (n[q] && Array.isArray(n[q].l)) Q[q] = {z: n[q].z, l: n[q].l}; else { delete Q[q]; status[q] = 'fehlt'; } } webZeit = Date.now(); ok = true; lager.schreib('preise', JSON.stringify(Q)); } catch (e) { console.warn('Preise: ' + e); }
+  preiseSetzen(Q); laeuft = false; if (b) b.hidden = true; malen(); if (blattMalen) blattMalen(); if (!ok) melden('Keine neuen Preise bekommen. Hast du Internet?');
+}
 async function aktualisieren(alles) {
-  if (laeuft) return; const l = Object.keys(QUELLEN).filter(q => noetig(q) && (alles || altQ(q))); if (!l.length) return;
+  if (laeuft) return; if (WEB) return webLaden(alles); const l = Object.keys(QUELLEN).filter(q => noetig(q) && (alles || altQ(q))); if (!l.length) return;
   laeuft = true; const teil = {}, b = $('#lade'); if (b) b.hidden = false;
   const zeig = () => { if (b) b.firstChild.style.width = Math.max(5, l.reduce((s, q) => s + (teil[q] || 0), 0) / l.length * 100) + '%'; }; zeig();
   await Promise.all(l.map(async q => { const i = kennung(q); try { const p = await quelleLesen(q, D, holen, s => { teil[q] = s; zeig(); }); p.forEach(x => delete x.f); Q[q] = {z: Date.now(), i, v: VERSION, l: p}; delete status[q]; } catch (e) { status[q] = e.message; } teil[q] = 1; zeig(); }));
@@ -611,13 +618,13 @@ const SEITE = {
   preise: () => `<div class="such"><input class="feld" id="such" type="search" placeholder="Artikel oder Marke suchen" value="${esc(suche)}" autocomplete="off" aria-label="Preise suchen"><button class="rund" data-a="scan" aria-label="Barcode scannen">${ic('scan')}</button></div><div class="chips"><button class="chip" data-a="filter" data-k="" aria-pressed="${!filter}">Alle</button>${D.laeden.map(k => `<button class="chip" data-a="filter" data-k="${k}" aria-pressed="${filter === k}">${LAEDEN[k].n}</button>`).join('')}</div><div id="erg"></div>`,
   mehr() {
     const z = (a, i, t, u, r = '') => `<button class="zeile" data-a="${a}">${ic(i)}<span class="txt"><b>${t}</b><small>${u}</small></span>${r}</button>`, sch = (a, k, an, t, u) => `<button class="zeile" role="switch" aria-checked="${an}" data-a="${a}" data-k="${k}"><span class="txt">${t}<small>${u}</small></span><span class="schalt"></span></button>`;
-    const U = {sued: 'Normalpreise und Angebote', nord: 'Angebote', penny: 'Angebote', kauf: 'Angebote', lidl: 'Teil des Sortiments, dazu gemeldete Preise', netto: 'Nur gemeldete Preise. Ein Kassenbon-Foto hilft hier am meisten.', edeka: D.edeka ? esc(D.edeka.n) : 'Nur bundesweite Angebote', markt: D.markt ? esc(D.markt.n) : 'Bitte Filiale wählen, sonst wird nur geschätzt'};
-    return `<div class="karte">${z('bon', 'foto', 'Kassenbon fotografieren', 'Echte Preise aus deinem Einkauf merken')}${z('eigene', 'bon', 'Meine Preise', D.eigene.length ? D.eigene.length + ' gemerkt' : 'Noch keine')}${z('alarme', 'glocke', 'Preisalarm', D.alarm.length ? D.alarm.length + ' Artikel beobachtet' : 'Bescheid bekommen, wenn etwas im Angebot ist')}</div>
+    const U = {sued: 'Normalpreise und Angebote', nord: 'Angebote', penny: 'Angebote', kauf: 'Angebote', lidl: 'Teil des Sortiments, dazu gemeldete Preise', netto: 'Nur gemeldete Preise. Ein Kassenbon-Foto hilft hier am meisten.', edeka: D.edeka && !WEB ? esc(D.edeka.n) : 'Nur bundesweite Angebote', markt: WEB ? 'Hier geschätzt. Echte Angebote zeigt die Android-App.' : D.markt ? esc(D.markt.n) : 'Bitte Filiale wählen, sonst wird nur geschätzt'};
+    return `<div class="karte">${z('bon', 'foto', 'Kassenbon fotografieren', 'Echte Preise aus deinem Einkauf merken')}${z('eigene', 'bon', 'Meine Preise', D.eigene.length ? D.eigene.length + ' gemerkt' : 'Noch keine')}${WEB ? '' : z('alarme', 'glocke', 'Preisalarm', D.alarm.length ? D.alarm.length + ' Artikel beobachtet' : 'Bescheid bekommen, wenn etwas im Angebot ist')}</div>
     <h2>Meine Läden</h2><div class="karte">${Object.keys(LAEDEN).map(k => sch('laden-an', k, D.laeden.includes(k), schild(k), U[k])).join('')}</div>
-    <div class="karte" style="margin-top:12px">${z('filiale-edeka', 'lupe', 'Edeka-Filiale wählen', 'Dann siehst du alle Angebote deiner Filiale')}${z('filiale-markt', 'lupe', 'Marktkauf-Filiale wählen', 'Nötig für echte Marktkauf-Preise')}</div>
+    ${WEB ? '' : `<div class="karte" style="margin-top:12px">${z('filiale-edeka', 'lupe', 'Edeka-Filiale wählen', 'Dann siehst du alle Angebote deiner Filiale')}${z('filiale-markt', 'lupe', 'Marktkauf-Filiale wählen', 'Nötig für echte Marktkauf-Preise')}</div>`}
     <h2>Rechnen</h2><div class="karte">${sch('app', '', D.app, '<b>App- und Kartenpreise mitrechnen</b>', 'Preise, die nur mit Penny App, Edeka App oder Kaufland Card gelten')}</div>
     <h2>Aussehen</h2><div class="wahl">${[['auto', 'Wie Handy'], ['hell', 'Hell'], ['dunkel', 'Dunkel']].map(([d, t]) => `<button data-a="design" data-k="${d}" aria-pressed="${D.design === d}">${t}</button>`).join('')}</div>
-    <h2>Daten</h2><div class="karte">${z('neu-laden', 'neu', 'Preise neu laden', quellenText())}${z('sichern', 'teil', 'Sicherung speichern', 'Liste, eigene Preise und Einstellungen')}<label class="zeile">${ic('neu')}<span class="txt"><b>Sicherung einlesen</b><small>Ersetzt die jetzigen Daten</small></span><input type="file" id="zurueck" accept=".json,application/json" hidden></label>${z('update', 'neu', 'Nach App-Update suchen', 'Version ' + VERSION)}</div>
+    <h2>Daten</h2><div class="karte">${z('neu-laden', 'neu', 'Preise neu laden', quellenText())}${z('sichern', 'teil', 'Sicherung speichern', 'Liste, eigene Preise und Einstellungen')}<label class="zeile">${ic('neu')}<span class="txt"><b>Sicherung einlesen</b><small>Ersetzt die jetzigen Daten</small></span><input type="file" id="zurueck" accept=".json,application/json" hidden></label>${WEB ? `<a class="zeile" style="color:inherit;text-decoration:none" href="https://github.com/xJustSmileee/JustCart/releases/latest" target="_blank" rel="noopener">${ic('teil')}<span class="txt"><b>Android-App laden</b><small>Mit Preisalarm und deiner Edeka- oder Marktkauf-Filiale. Webapp-Version ${VERSION}</small></span></a>` : z('update', 'neu', 'Nach App-Update suchen', 'Version ' + VERSION)}</div>
     <div class="hin">Preise können je Filiale abweichen. Fehlende Preise schätzt JustCart aus den Normalpreisen der anderen Läden und zeigt sie mit „ca.“ an.</div><p class="klein">Quellen: Angebotsseiten von Penny, ALDI Nord, ALDI Süd, Kaufland, Lidl und Edeka. Gemeldete Preise: Open Prices von Open Food Facts, Lizenz ODbL. JustCart gehört zu keinem dieser Läden.</p>`;
   }
 };
@@ -667,7 +674,7 @@ function artikel(a) {
   const bald = treffer(a).filter(x => x.v > o.tag && D.laeden.includes(x.k) && zuzahlen(x, o.app)).sort((x, y) => x.p - y.p).slice(0, 3), erst = r.findIndex(x => x.b && !x.b.ca);
   blatt(nameVon(a), `<p class="klein">${a.w ? 'Für ' + groesse(WAREN[a.w].m * a.q, WAREN[a.w].e) : a.q > 1 ? a.q + ' Packungen' : ''}</p><div class="karte" style="margin-top:8px">${r.map(({k, b}, i) => { const x = b && !b.ca && b.x, st = b && b.stattdessen; return `<div class="zeile"><span class="txt">${schild(k)} ${i === erst ? '<span class="spar klein" style="display:inline">am günstigsten</span>' : ''}<small style="margin-top:4px">${x ? `${b.st > 1 ? b.st + ' × ' : ''}${esc(produkt(x))}${x.m && !falten(x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.m, x.e) : ''}<br>${x.eigen ? 'Dein Preis vom ' + datum(x.d) : x.d ? 'Gemeldet am ' + datum(x.d) : x.a ? 'Angebot' + (x.t ? ' bis ' + datum(x.t) : '') : 'Normalpreis'}${!x.p || (D.app && x.x && x.x < x.p) ? ', nur mit App oder Karte' : ''}` : st ? `Geschätzt. Im Angebot: ${esc(produkt(st.x))} für ${euro(st.p)}` : b ? 'Geschätzt' : 'Kein Preis bekannt'}</small></span><span class="preis ${b && b.ca ? 'ca' : ''}"><span class="${x && x.a ? 'schild' : ''}">${b ? (b.ca ? 'ca. ' : '') + euro(b.p) : '–'}</span></span></div>`; }).join('')}</div>
   ${bald.length ? `<h2>Bald im Angebot</h2><div class="karte">${bald.map(karteX).join('')}</div>` : ''}
-  <button class="btn gelb" data-a="drauf">${ic('plus')}${auf ? 'Noch einmal auf die Liste (' + auf.q + ' drauf)' : 'Auf die Liste'}</button><button class="btn hell" data-a="alarm-um">${ic('glocke')}${al ? 'Preisalarm ausschalten' : 'Bei Angebot Bescheid sagen'}</button><button class="btn hell" data-a="preis-neu">${ic('bon')}Preis selbst eintragen</button>${auf ? `<button class="btn hell rot" data-a="weg">${ic('muell')}Von der Liste nehmen</button>` : ''}`); jetzt = a;
+  <button class="btn gelb" data-a="drauf">${ic('plus')}${auf ? 'Noch einmal auf die Liste (' + auf.q + ' drauf)' : 'Auf die Liste'}</button>${WEB ? '' : `<button class="btn hell" data-a="alarm-um">${ic('glocke')}${al ? 'Preisalarm ausschalten' : 'Bei Angebot Bescheid sagen'}</button>`}<button class="btn hell" data-a="preis-neu">${ic('bon')}Preis selbst eintragen</button>${auf ? `<button class="btn hell rot" data-a="weg">${ic('muell')}Von der Liste nehmen</button>` : ''}`); jetzt = a;
 }
 let jetzt = null;
 function preisNeu(a) { jetzt = a; blatt('Preis eintragen', `<p>${esc(nameVon(a))}</p><label class="klein" for="pk">Laden</label><select class="feld" id="pk">${D.laeden.map(k => `<option value="${k}">${LAEDEN[k].n}</option>`).join('')}</select><label class="klein" for="pp">Preis pro Packung in Euro</label><input class="feld" id="pp" inputmode="decimal" placeholder="1,29">${a.w && WAREN[a.w].e !== 'st' ? `<label class="klein" for="pm">Inhalt der Packung in ${WAREN[a.w].e}</label><input class="feld" id="pm" inputmode="numeric" value="${WAREN[a.w].m}">` : ''}<button class="btn" data-a="preis-ok">Speichern</button>`); }
@@ -746,7 +753,7 @@ const TUN = {
   'bon-an': d => { B.l[d.i].an = !B.l[d.i].an; nochmal(); }, 'bon-ok': () => { if (!B.k) return melden('Bitte den Laden auswählen'); const l = B.l.filter(x => x.an && x.p > 0 && x.n.trim()); if (!l.length) return melden('Es ist nichts ausgewählt'); l.reverse().forEach(x => eigenerPreis({k: B.k, w: x.w || undefined, t: x.w ? undefined : x.n, n: x.n, p: x.p, m: x.kg ? 1000 : 0, e: x.kg ? 'g' : ''})); sichern(); zu(); melden(l.length + (l.length === 1 ? ' Preis' : ' Preise') + ' gemerkt'); },
   teilen: async () => { const t = teilText(); if (!offen().length || !t) return melden('Es ist alles abgehakt'); if (N) N.teilen(t); else if (navigator.share) navigator.share({text: t}).catch(() => {}); else { await navigator.clipboard.writeText(t); melden('Kopiert'); } },
   'neu-laden': () => { if (laeuft) return melden('Läuft schon'); aktualisieren(true); malen(); }, sichern: () => { const n = `JustCart-${heute()}.json`, t = JSON.stringify(D); if (N) melden(N.sichern(n, t) ? 'Gespeichert unter Dokumente/JustCart' : 'Speichern hat nicht geklappt'); else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = n; a.click(); } },
-  update: () => { if (N) { melden('Ich schaue nach …'); N.updateSuchen(); } else melden('Updates gibt es nur in der App'); }, los: () => { D.start = true; sichern(); $('#ov').innerHTML = ''; blattMalen = null; malen(); aktualisieren(); if (D.laeden.includes('markt') || D.laeden.includes('edeka')) melden('Tipp: Unter „Mehr“ kannst du deine Edeka- und Marktkauf-Filiale wählen'); }
+  update: () => { if (N) { melden('Ich schaue nach …'); N.updateSuchen(); } else melden('Updates gibt es nur in der App'); }, los: () => { D.start = true; sichern(); $('#ov').innerHTML = ''; blattMalen = null; malen(); aktualisieren(); if (!WEB && (D.laeden.includes('markt') || D.laeden.includes('edeka'))) melden('Tipp: Unter „Mehr“ kannst du deine Edeka- und Marktkauf-Filiale wählen'); }
 };
 document.addEventListener('click', e => { if (e.target.id === 'ov' && D.start) return zu(); const b = e.target.closest('[data-a],[data-s]'); if (!b) return; if (b.dataset.s) return gehe(b.dataset.s); const f = TUN[b.dataset.a]; if (f) f(b.dataset); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; if (f === 'neu') { eintippen($('#neu').value); malen(); $('#neu').focus(); } else if (f === 'code') { const c = $('#code').value.replace(/\D/g, ''); if (!/^\d{8}$|^\d{12,14}$/.test(c)) return melden('Ein Barcode hat 8 oder 13 Ziffern'); if (raus) { raus(); raus = null; } gescannt(c); } else if (f === 'filnr') { const n = $('#filnr').value.trim(); if (!/^\d{4,8}$/.test(n)) return melden('Die Nummer hat meist 6 Ziffern'); filialeOk({id: n, n: (fil.k === 'markt' ? 'Marktkauf' : 'Edeka') + ' Nr. ' + n, o: ''}); } });
@@ -769,7 +776,7 @@ async function alarmLauf() {
 const ALARM = !!N && /[?&]alarm/.test(location.search);
 preiseSetzen(Q);
 if (ALARM) alarmLauf(); else {
-  design(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', design); malen(); if (!D.start) zeigen(willkommen); else aktualisieren(); if (N) N.alarm(D.alarm.length > 0);
+  design(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', design); malen(); if (!D.start) zeigen(willkommen); else aktualisieren(); if (N) N.alarm(D.alarm.length > 0); if (WEB && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
   document.addEventListener('visibilitychange', () => { if (!document.hidden && D.start) aktualisieren(); });
 }
 </script>

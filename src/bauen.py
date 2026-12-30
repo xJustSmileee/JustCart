@@ -25,6 +25,15 @@ schreib(A / 'ocr/LIZENZEN.txt', lies('ocr/LIZENZEN.txt'))
 (A / 'zxing').mkdir(exist_ok=True)
 for n in ('zxing.js', 'LIZENZ.txt'): shutil.copyfile(S / 'zxing' / n, A / 'zxing' / n)
 
+# Webapp: dieselbe Seite, dazu Symbole und Offline-Speicher. Die Preise kommen aus src/preise.mjs
+W = R / 'web'
+kopf = '<meta name="app-web" content="1"><meta name="robots" content="noindex"><meta name="theme-color" content="#10162A"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">\n'
+w = h.replace("blob: data:\">", "blob: data:; connect-src 'self' https://world.openfoodfacts.org\">", 1).replace('<title>', kopf + '<title>', 1)
+assert 'connect-src' in w and 'app-web"' in w
+schreib(W / 'index.html', w)
+for o in ('ocr', 'zxing'): shutil.copytree(A / o, W / o, dirs_exist_ok=True)
+for f in (S / 'web').iterdir(): shutil.copyfile(f, W / f.name)
+
 # Unterschrift mit demselben Schlüssel wie die APK
 k = Path('C:/AndroidTools/JustCart-Schluessel')
 if (k / 'keystore.properties').exists():
