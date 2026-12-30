@@ -38,7 +38,7 @@ export function einrechnen(bestand, funde) {
   for (const {s, l} of [...gruppe.values()].sort((a, b) => a.l[0].t < b.l[0].t ? -1 : 1)) {
     const f = l[0], fest = l.some(x => x.fest), ps = l.map(x => x.p).filter(Boolean), p = ps.length ? haupt(ps) : 0, xs = l.map(x => x.x).filter(Boolean), x = xs.length ? haupt(xs) : 0, ss = l.map(x => x.s).filter(Boolean), alt = fest ? p : ss.length ? haupt(ss) : 0;
     let z = m.get(s); if (!z) { z = [f.k, f.n, f.b, f.m, f.e, 0, '', '', 0, 0, 0, '', 0]; m.set(s, z); }
-    if (!fest && f.t >= z[7]) { if (!z[7] || f.v > z[7]) z[9]++; z[5] = p; z[6] = f.v; z[7] = f.t; z[12] = x; } else if (!fest && f.t < z[6]) z[9]++;
+    if (!fest && f.t >= z[7]) { const gleich = z[7] && f.v <= z[7]; if (!gleich) z[9]++; if (p || !gleich || z[5] <= x) z[5] = p; /* gleiche Woche, Webseite nennt nur den App-Preis: Preis ohne App behalten */ z[6] = f.v; z[7] = f.t; z[12] = x; } else if (!fest && f.t < z[6]) z[9]++;
     if (!fest && p && (!z[8] || p < z[8])) z[8] = p;
     if (alt && f.v >= z[11]) { z[10] = alt; z[11] = f.v; }
   }

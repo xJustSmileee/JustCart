@@ -21,4 +21,7 @@ assert.equal(kennung('penny/kw52_2026_penny_prospekt_1451270.pdf'), kennung('pen
 // Bestand: gleiche Woche zählt einmal, neue Woche zählt weiter, tiefster Preis bleibt
 { const f = (t, p, s = 0) => ({k: 'penny', n: 'Bio Reibekäse', b: 'NATURGUT', m: 150, e: 'g', p, x: 0, v: t, t, s}); let l = einrechnen([], [f('2026-11-07', 119), f('2026-11-07', 119), f('2026-12-05', 129, 159)]); assert.equal(l.length, 1); assert.deepEqual([l[0][5], l[0][8], l[0][9], l[0][10]], [129, 119, 2, 159]); l = einrechnen(l, [f('2026-12-05', 129)]); assert.equal(l[0][9], 2); }
 assert.equal(auswerten('netto', 'kw53_2026_netto_x.pdf', [T(netto)])[0].t, '2027-01-02');
+// Danach meldet die Webseite für dieselbe Woche nur den App-Preis: der Preis ohne App bleibt, in einer neuen Woche nicht
+{ const f = (v, t, p, x = 0) => ({k: 'penny', n: 'Schokolade', b: 'MILKA', m: 90, e: 'g', p, x, v, t, s: 0}), l = einrechnen(einrechnen([], [f('2026-12-28', '2027-01-02', 95)]), [f('2026-12-28', '2027-01-02', 0, 75)]);
+  assert.deepEqual([l[0][5], l[0][12], l[0][9]], [95, 75, 1]); assert.deepEqual((z => [z[5], z[12], z[9]])(einrechnen(l, [f('2027-01-04', '2027-01-09', 0, 69)])[0]), [0, 69, 2]); }
 console.log('Prospekt-Leser: alle Tests bestanden');
