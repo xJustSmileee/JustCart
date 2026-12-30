@@ -1,18 +1,23 @@
 /* ---------- Preisvergleich ---------- */
 let P = [];            // alle geladenen Preise
+const VOLL = new Set(); // Läden, deren ganzes Sortiment bekannt ist
 const merk = new Map(); // Artikel -> passende Preise
 /** Neue Preise übernehmen. quellen = {name: {z, l}} */
 function preiseSetzen(quellen) {
-  P = []; merk.clear();
-  for (const q of Object.values(quellen)) for (const x of q.l) { x.f = falten(x.b + ' ' + x.n); P.push(x); }
+  P = []; merk.clear(); VOLL.clear(); const fest = {};
+  for (const q of Object.values(quellen)) for (const x of q.l) { x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); P.push(x); if (!x.a && !x.d) fest[x.k] = (fest[x.k] || 0) + 1; }
+  for (const k in fest) if (fest[k] > 400) VOLL.add(k);
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
 const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander
 const TEIL = /^([a-z]{3,}?)-?(brot|broetchen|toast|milch|drink|kaese|joghurt|quark|pudding|riegel|saft|schorle|butter|wurst|schinken|salat|suppe|eintopf|sauce|sosse|pizza|tee|papier|nudeln?|pasta|schokolade|creme|chips|keks|muesli|flocken|bohnen?|mehl|zucker|oel|essig|pulver|shampoo|seife|reiniger|filet|steak|schnitzel|burger|kuchen|eis|wein|bier|wasser|gemuese|beeren?)$/;
 const GLEICH = [['eiweiss', 'protein'], ['milch', 'drink'], ['sauce', 'sosse'], ['nudel', 'nudeln', 'pasta'], ['koerner', 'saaten', 'mehrkorn'], ['brokkoli', 'broccoli'], ['karott', 'moehre'], ['vegetarisch', 'vegan'], ['creme', 'mus'], ['joghurt', 'jogurt', 'ghurt'], ['tk', 'tiefkuehl'], ['laktosefrei', 'lactosefrei', 'minus l'], ['ohne zucker', 'zuckerfrei', 'zero']];
+const BEIWERK = /\b\d[\d.,]*\s?-?(?:kg|g|ml|l|st|stueck|er)?\b|\b(?:bio|xxl|xl|natur|classic|original|gemahlen|gerebelt|getrocknet|entsteint|geschrotet|geroestet|gesalzen|ungesalzen|und|mit stein|frisch|frische|tiefgefroren|packung|beutel|mild)\b/g;
 /** Textsuche: ganze Wörter zuerst („milka“ soll nicht „Milkana“ finden), sonst auch Wortteile */
 function textSuche(t, l) {
   const q = woerter(t); if (!q.length) return []; const r = q.map(w => new RegExp('(?<![a-z0-9])' + w.replace(/[.+]/g, '\\$&') + '(en|er|n|s|e)?(?![a-z0-9])')), g = l.filter(x => r.every(r => r.test(x.f)));
+  // Heißt ein Produkt genau so („Zimt“, „Bio-Zimt 40 g“), zählen nur solche und nicht etwa „Milchreis Zimt“
+  const genau = g.filter(x => x.h && woerter(x.h.replace(BEIWERK, ' ')).every(w => q.includes(w))); if (genau.length) return genau;
   if (g.length) return g; const h = l.filter(x => q.every(w => x.f.includes(w))); if (h.length) return h;
   // Letzter Versuch: zusammengesetzte Wörter trennen und Gleichbedeutendes zulassen („Dinkelnudeln“ -> dinkel + nudel)
   const z = falten(t).split(/[\s,-]+/).filter(w => w.length > 1).flatMap(w => { const m = w.match(TEIL); return m ? [m[1].replace(/(?<!s)s$/, ''), m[2]] : [w]; }).map(w => GLEICH.find(g => g.includes(w)) || [woerter(w)[0] || w]);
@@ -22,7 +27,7 @@ function textSuche(t, l) {
 function treffer(a) {
   const s = a.w ? 'w' + a.w : a.c ? 'c' + a.c : 't' + falten(a.t); let l = merk.get(s); if (l) return l;
   if (a.w) {
-    const w = WAREN[a.w]; l = P.filter(x => (!x.g || ERLAUBT[w.g].includes(x.g)) && w.ja.test(x.f) && !(w.nein && w.nein.test(x.f)) && !(w.g === 'og' && OG_NEIN.test(x.f)));
+    const w = WAREN[a.w]; l = P.filter(x => passt(w, x.f, x.g, x.h));
     if (['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
     const klein = /^(bier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
     // Unplausibles raus: Grundpreis weit weg vom Üblichen heißt fast immer, dass es ein anderes Produkt ist
@@ -63,8 +68,8 @@ function preiseIn(a, k, o) {
 /** Bester Preis in einem Laden: {p, st, x} echt, {p, ca} geschätzt oder null. `stattdessen` = teureres echtes Angebot */
 function besterPreis(a, k, o) {
   const [b] = preiseIn(a, k, o), ca = schaetzung(a); if (!b) return ca ? {p: ca, ca: 1} : null;
-  // Zeigt der Laden nur ein teureres Markenangebot, hat er trotzdem die einfache Variante im Regal (von ALDI Süd ist das ganze Sortiment bekannt)
-  if (a.w && k !== 'sued' && b.x.a && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
+  // Zeigt der Laden nur ein teureres Markenangebot, hat er trotzdem die einfache Variante im Regal (außer wenn das ganze Sortiment bekannt ist)
+  if (a.w && !VOLL.has(k) && b.x.a && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
   return b;
 }
 /** Grundpreis einer Packung in Cent: {w, e: 'kg' | 'l' | 'st'}, null wenn die Packungsgröße fehlt oder unsinnig klein ist */

@@ -11,7 +11,8 @@ Einkaufslisten-App für Android: Artikel aufschreiben oder anklicken, und JustCa
 | Laden | Quelle |
 |---|---|
 | ALDI Süd | Sortiment und Angebote der Webseite |
-| ALDI Nord, Penny, Kaufland | Angebotsseiten |
+| ALDI Nord | Ganzes Sortiment mit Normalpreisen und Angeboten |
+| Penny, Kaufland, Norma | Angebotsseiten |
 | Edeka, Marktkauf | Angebote der gewählten Filiale auf edeka.de |
 | Lidl | Teil des Sortiments auf lidl.de, dazu gemeldete Preise |
 | Netto | nur gemeldete Preise |

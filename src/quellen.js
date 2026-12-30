@@ -2,7 +2,8 @@
    {k Laden, n Name, b Marke, m Menge, e g|ml|st, p Cent, a Angebot, v ab, t bis, s alter Preis, x nur mit App/Karte: Cent, c Barcode, d gemeldet am} */
 const LAEDEN = {
   lidl: {n: 'Lidl', f: '#0050AA', t: '#FFF000'}, penny: {n: 'Penny', f: '#CD1414', t: '#fff'}, sued: {n: 'ALDI Süd', f: '#001E5F', t: '#6BD6F5'}, nord: {n: 'ALDI Nord', f: '#1D3C8F', t: '#fff'},
-  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'}
+  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'},
+  norma: {n: 'Norma', f: '#B5121B', t: '#FFE600'}
 };
 const tagIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 /** Nächster Wochentag ab heute (0 = Sonntag) */
@@ -41,7 +42,29 @@ const nextDaten = h => { const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s
 
 const SUED_GRUPPE = {tiefkuehlung: 'tk', 'fleisch-fisch': 'fl', wurst: 'fl', 'milchprodukte': 'mi', kaese: 'mi', backwaren: 'br', suessigkeiten: 'sn', getraenke: 'ge', saucen: 'vo', konserven: 'vo', nudeln: 'vo', backzutaten: 'vo', drogerie: 'dr', haushalts: 'ha', tierbedarf: 'ti', babyartikel: 'ti'};
 
+/** Sortimentsseiten von ALDI Nord und die Warengruppe dahinter ('' = ungeprüft) */
+const NORD_SEITEN = {'obst-gemuese': 'og', 'backwaren-aufstriche-cerealien': 'br', 'snacks-suessigkeiten': 'sn', 'eis-kuchen-desserts': '', milchprodukte: 'mi', 'fleisch-wurst': 'fl', 'fisch-meeresfruechte': 'fl', vorraete: '', fertiggerichte: '', 'getraenke-heissgetraenke': 'ge', 'alkoholische-getraenke': 'ge', 'kosmetik-pflege': 'dr', babybedarf: 'ti', haushalt: 'ha', 'tierbedarf-tierfutter': 'ti'};
+const NORD_GRUPPE = {'tk-obst-gemuese': 'tk', 'tiefkuehlfisch-dosenfisch': '', 'waffeleis-stieleis': 'tk', 'eisbecher-toppings': '', tiefkuehlpizza: 'tk', nudeln: 'vo', reis: 'vo', 'mehl-zucker': 'vo', gemuesekonserven: 'vo', obstkonserven: 'vo', 'gewuerze-kraeuter': 'vo', 'fett-oele-essig': 'vo', 'dips-saucen-dressings': 'vo', eier: 'mi'};
+const tagSek = z => z ? tagIso(new Date(z * 1000)) : '';
+
 const LESER = {
+  norddauer(h) {
+    const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); if (!m) throw new Error('format');
+    const pp = JSON.parse(m[1]).props.pageProps, st = typeof pp.algoliaState === 'string' ? JSON.parse(pp.algoliaState) : pp.algoliaState; if (!st || !st.initialResults) return []; // Übersichtsseite
+    const [, ober = '', unter = ''] = String((pp.page || {})['@path'] || '').match(/sortiment\/([^/]+)\/([^/]+)/) || [], g = unter in NORD_GRUPPE ? NORD_GRUPPE[unter] : NORD_SEITEN[ober] || '', bald = Date.now() / 1000 + 60 * 86400;
+    return Object.values(st.initialResults).flatMap(x => (x.results || [])[0] ? x.results[0].hits : []).map(i => {
+      const q = i.currentPrice; if (!q || !q.priceValue || i.isRecall) return null; const kurz = q.validUntil && q.validUntil < bald, sp = q.strikePrice && cent(q.strikePrice.strikePriceValue), bp = (q.basePrice || [])[0];
+      return satz('nord', i.name, i.brandName, [i.salesUnit, bp ? `1 ${bp.basePriceScale} = ${bp.basePriceValue}` : ''].join(' '), cent(q.priceValue), {a: sp && kurz ? 1 : 0, s: sp, v: tagSek(q.validFrom) > tagIso(new Date()) ? tagSek(q.validFrom) : '', t: kurz ? tagSek(q.validUntil) : '', g});
+    });
+  },
+  norma(h, u = '') {
+    const d = u.match(/,-(\d\d)\.(\d\d)\.(\d\d)\//), v = d ? `20${d[3]}-${d[2]}-${d[1]}` : '', f = (a, re) => klar((a.match(re) || [])[1]);
+    if (!v) return []; const t = naechster(6, new Date(v + 'T12:00'));
+    return (h.match(/<article[\s\S]*?<\/article>/g) || []).map(a => {
+      const inh = f(a, /txt-inh">([\s\S]*?)<\/li/).replace(/zzgl.*$/i, '').replace(/^z\.\s?B\..*?(?=je )/i, ''), n = f(a, /headline">([\s\S]*?)<\/h3/); if (!/\d\s?(?:g|kg|l|ml|cl|stück|blatt|rollen)\b/i.test(inh) || /vogel|futterkette|streufutter|halbkokos/i.test(n)) return null;
+      return satz('norma', n, f(a, /supplier">([^<]*)/), inh, cent(f(a, /wrapper-price"><span aria-label="([^"]*)/)), {a: 1, v, t, s: cent(f(a, /wrapper-uvp">([^<]*)/).replace(/^\D+/, ''))});
+    });
+  },
   penny(h) {
     const l = [];
     for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -106,9 +129,10 @@ const LESER = {
   },
   /** Open Prices: von Freiwilligen gemeldete Regalpreise (Lizenz ODbL) */
   offen(j) {
-    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi süd': 'sued', 'aldi nord': 'nord', marktkauf: 'markt'};
+    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi süd': 'sued', 'aldi nord': 'nord', marktkauf: 'markt', norma: 'norma'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
     return JSON.parse(j).items.map(i => {
       const o = i.location || {}, k = WER[String(o.osm_brand || o.osm_name || '').toLowerCase()], w = i.product; if (!k || !w || !w.product_name || i.duplicate_of) return null;
+      if (i.date < alt && !/netto|lidl|edeka|markt|penny/.test(k)) return null; // ältere Meldungen nur bei Läden, die selbst wenig veröffentlichen
       const p = i.price_is_discounted ? i.price_without_discount : i.price;
       const s = satz(k, w.product_name, String(w.brands || '').split(',')[0], '', cent(p), {c: w.code, d: i.date});
       const e = {g: 'g', ml: 'ml', kg: 'g', l: 'ml'}[String(w.product_quantity_unit || 'g').toLowerCase()];
@@ -119,25 +143,29 @@ const LESER = {
 };
 /** Welche Adressen gehören zu einer Quelle? `weiter` liefert bei mehrseitigen Quellen die übrigen Seiten. */
 const QUELLEN = {
+  norddauer: {std: 168, gross: 1, l: ['nord', 'lidl', 'penny', 'sued', 'netto', 'kauf', 'edeka', 'markt', 'norma'], u: () => Object.keys(NORD_SEITEN).map(x => `https://www.aldi-nord.de/sortiment/${x}.html`),
+    weiter: (h, u) => { const o = u.match(/sortiment\/([^.]+)/)[1]; return [...new Set([...h.matchAll(new RegExp('"path":"(/sortiment/' + o + '/[a-z0-9-]+)"', 'g')), ...h.matchAll(new RegExp('\\\\"path\\\\":\\\\"(/sortiment/' + o + '/[a-z0-9-]+)\\\\"', 'g'))].map(m => m[1]))].filter(x => !/tragetaschen|editionsweine/.test(x)).map(x => `https://www.aldi-nord.de${x}.html`); }},
+  norma: {std: 12, l: ['norma'], u: () => ['https://www.norma-online.de/de/angebote/'],
+    weiter: h => [...new Set([...h.matchAll(/href="(\/de\/angebote\/ab-[^"?]*-t-\d+\/)"/g)].map(m => m[1]))].filter(x => !/startschuss|vogelfutter|kfz|heimwerker|style|stylish|wohlfuehlen|licht|naechte/.test(x)).slice(0, 40).map(x => 'https://www.norma-online.de' + x)},
   penny: {std: 12, l: ['penny'], u: () => ['https://www.penny.de/angebote']},
   nord: {std: 12, l: ['nord'], u: () => ['https://www.aldi-nord.de/angebote.html']},
   kauf: {std: 12, l: ['kauf'], u: () => ['https://filiale.kaufland.de/angebote/uebersicht.html']},
   edeka: {std: 12, l: ['edeka'], u: e => [e.edeka && /^\d{4,8}$/.test(e.edeka.id) ? `https://www.edeka.de/maerkte/${e.edeka.id}/angebote/` : 'https://www.edeka.de/angebote/']},
   markt: {std: 12, l: ['markt'], braucht: e => e.markt && /^\d{4,8}$/.test(e.markt.id), u: e => [`https://www.edeka.de/maerkte/${e.markt.id}/angebote/`]},
   lidl: {std: 24, l: ['lidl'], u: () => ['suesswaren-snacks/h10096205', 'alkoholfreies/h10067585', 'bier/h10067586', 'beauty-koerperpflege/h10067563', 'tiernahrung/h10071025'].map(x => 'https://www.lidl.de/h/' + x)},
-  sued: {std: 48, l: ['sued', 'nord', 'lidl', 'penny', 'netto', 'kauf', 'edeka', 'markt'], u: () => ['https://api.aldi-sued.de/v3/product-search?currency=EUR&serviceType=walk-in&limit=60&offset=0'],
+  sued: {std: 48, l: ['sued', 'nord', 'lidl', 'penny', 'netto', 'kauf', 'edeka', 'markt', 'norma'], u: () => ['https://api.aldi-sued.de/v3/product-search?currency=EUR&serviceType=walk-in&limit=60&offset=0'],
     weiter: j => { const n = Math.min(6000, JSON.parse(j).meta.pagination.totalCount), l = []; for (let o = 60; o < n; o += 60) l.push('https://api.aldi-sued.de/v3/product-search?currency=EUR&serviceType=walk-in&limit=60&offset=' + o); return l; }},
-  offen: {std: 168, l: Object.keys(LAEDEN), u: () => { const d = new Date(); d.setDate(d.getDate() - 150); return ['https://prices.openfoodfacts.org/api/v1/prices?currency=EUR&location__osm_address_country_code=DE&order_by=-date&size=100&date__gte=' + tagIso(d) + '&page=1']; },
-    weiter: (j, u) => { const n = Math.min(60, JSON.parse(j).pages), l = []; for (let s = 2; s <= n; s++) l.push(u.replace(/page=1$/, 'page=' + s)); return l; }}
+  offen: {std: 168, l: Object.keys(LAEDEN), u: () => { const d = new Date(); d.setDate(d.getDate() - 365); return ['https://prices.openfoodfacts.org/api/v1/prices?currency=EUR&location__osm_address_country_code=DE&order_by=-date&size=100&date__gte=' + tagIso(d) + '&page=1']; },
+    weiter: (j, u) => { const n = Math.min(100, JSON.parse(j).pages), l = []; for (let s = 2; s <= n; s++) l.push(u.replace(/page=1$/, 'page=' + s)); return l; }}
 };
 /** Lädt eine Quelle. holen(url) -> Text */
 async function quelleLesen(q, einst, holen, stand = () => {}) {
   const Q = QUELLEN[q], erste = Q.u(einst), l = []; let fertig = 0, fehler = 0, gesamt = erste.length;
-  const eine = async u => { const t = await holen(u); const r = LESER[q](t); l.push(...r); stand(++fertig / gesamt); return t; };
+  const eine = async u => { const t = await holen(u); const r = q === 'norma' ? LESER.norma(t, u) : LESER[q](t); l.push(...r); stand(++fertig / gesamt); return t; };
   const kopf = await Promise.allSettled(erste.map(eine)); fehler += kopf.filter(x => x.status === 'rejected').length;
   if (fehler === erste.length) throw kopf[0].reason;
-  if (Q.weiter && kopf[0].status === 'fulfilled') {
-    const rest = Q.weiter(kopf[0].value, erste[0]); gesamt += rest.length; let i = 0;
+  if (Q.weiter) {
+    const rest = [...new Set(kopf.flatMap((k, i) => k.status === 'fulfilled' ? Q.weiter(k.value, erste[i]) : []))]; gesamt += rest.length; let i = 0;
     await Promise.all([0, 1, 2, 3].map(async () => { while (i < rest.length) { const u = rest[i++]; try { await eine(u); } catch (e) { fehler++; } } }));
     if (fehler > gesamt / 3) throw new Error('unvollständig');
   }
