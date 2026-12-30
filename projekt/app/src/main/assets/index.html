@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
-<meta name="app-version" content="1.1.2">
+<meta name="app-version" content="1.1.3">
 <meta name="app-native" content="1">
 <title>JustCart</title>
 <style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
@@ -293,7 +293,8 @@ ingwer|Ingwer|🫚|og|250|g|99 ~ ^(bio |speise)?-?ingwer$ ~ tee|shot|saft|keks
 toast|Toastbrot|🍞|br|500|g|79 ~ (butter|vollkorn|weizen|american|super|sandwich|mehrkorn|dreikorn|golden|buttermilch)[ -]?toast|toastbrot|^toast\\b ~ kaese|schmelz|toaster|broetchen|schinken|hawaii|geschmack
 brot|Brot (geschnitten)|🍞|br|500|g|129 ~ (misch|vollkorn|roggen|bauern|mehrkorn|korn|dinkel|krusten|schwarz|land|sonnenblumen|kuerbiskern|weizen|saaten|haus)[a-z-]*brot\\b|pumpernickel ~ knaecke|back|aufstrich|abend|broetchen|toast|messer|mischung|chips|butter|eiweiss|protein|haehnchen|sandwich|nuss|huhn
 broetchen|Brötchen zum Aufbacken|🥖|br|450|g|79 ~ (aufback|weizen|baguette|bauern|mehrkorn|roggen|laugen|ofen|krusten|kaiser|sonntags|knack|frische)[ a-z-]*(broetchen|semmeln|brezeln) ~ milch|burger|mett|hot|rosinen|schoko|frikadelle|toast
-nudeln|Nudeln|🍝|vo|500|g|79 ~ spaghetti\\b|penne\\b|fusilli|\\bnudeln\\b|farfalle|spirelli|rigatoni|makkaroni|bandnudeln|\\bpasta\\b ~ sauce|gericht|bolognese|carbonara|instant|sugo|salat|auflauf|mac|suppe|pfanne|snack|asia|mie|gefuellt|linsen|kichererbsen|reis|cup|frisch|pesto|gericht|\\bmit\\b|glasnudel|tiefk|schoko|konjak|gebraten|zucchini|creme|\\bin\\b|geschirr|topf|teller
+nudeln|Nudeln|🍝|vo|500|g|79 ~ spaghetti\\b|penne\\b|fusilli|\\bnudeln\\b|farfalle|spirelli|rigatoni|makkaroni|bandnudeln|\\bpasta\\b ~ sauce|gericht|bolognese|carbonara|instant|sugo|salat|auflauf|mac|suppe|pfanne|snack|asia|mie|gefuellt|linsen|kichererbsen|reis|cup|frisch|pesto|gericht|\\bmit\\b|glasnudel|tiefk|schoko|konjak|gebraten|zucchini|creme|\\bin\\b|geschirr|topf|teller|speisezeit
+spaghetti|Spaghetti|🍝|vo|500|g|79 ~ spaghetti(?:ni)?\\b|spagetti\\b ~ sauce|sosse|gericht|eis\\b|eis-|fix|bolognese|haribo|balla|\\bmit\\b|miracoli|protein|carbonara|vollkorn|sugo|speisezeit|snack|instant|konjak|pizza|suppe
 reis|Reis|🍚|vo|1000|g|149 ~ (langkorn|basmati|parboiled|spitzen|jasmin|risotto|natur|duft|sushi|kochbeutel|milch)[ -]?reis\\b|^reis\\b ~ milchreis mit|dessert|waffel|gericht|fertig|drink|express|topping|minute|becher|vanille|zimt|schoko|muellermilch|kokos|pfanne|express|snack
 mehl|Weizenmehl|🌾|vo|1000|g|59 ~ weizenmehl|^mehl\\b ~ vollkorn|mandel|kokos|panier|tortilla
 zucker|Zucker|🍚|vo|1000|g|89 ~ (raffinade|fein|kristall|weiss|ruebe?n|haushalts)[ a-z-]*zucker|^zucker\\b ~ puder|vanill|gelier|braun|wuerfel|ohne|rohr|watte|kokos|trauben|hagel|frei|reduziert|ersatz|\\brohr
@@ -834,6 +835,17 @@ osaft:osaft,orangensaft
 klopapier:klopapier,wcpapier,toilettenpapier
 kuechenrolle:kuechentuecher,kuechenpapier,zewa
 zahnpasta:zahncreme,zahnpasta
+spaghetti:spagetti,spagheti,spaghettini
+hack:gehacktes,rinderhack,hackepeter
+moehre:karotte,mohrruebe,wurzeln
+lauch:porree
+heidelbeere:blaubeere
+mandarine:clementinen
+tomatendose:passiertetomaten,dosentomaten,geschaeltetomaten
+marmelade:konfituere
+beutelsuppe:tuetensuppe
+osaft:osaft
+asianudeln:ramen
 spueltabs:geschirrspueltabs,spuelmaschinentabs,geschirrtabs
 muellbeutel:muellsaecke,muelltueten
 putzmittel:putzmittel
@@ -915,6 +927,36 @@ for (const w of Object.values(WAREN)) for (const n of [...(/ \/ | & /.test(w.n) 
 for (const [n, id] of Object.entries(ANDERS)) NAMEN.set(stamm(kern(n)), WAREN[id]);
 /** Eingetippten Text einer Ware zuordnen: „Milch“ -> Milch, „Eiweiß Brot“ -> Eiweißbrot, „Kerrygold“ bleibt Text */
 const wareZu = t => NAMEN.get(stamm(kern(t)));
+/** Kein anderer Name, aber die naheliegende Ware: nur als Vorschlag beim Suchen im Katalog */
+const NAH = {};
+for (const z of `nudeln:penne,fusilli,farfalle,makkaroni,maccheroni,tagliatelle,bandnudeln,rigatoni,spirelli,pasta
+nusscreme:nutella
+frischkaese:philadelphia
+gummi:haribo,gummibaerchen
+limo:fanta,sprite
+energy:redbull,monster
+taschentuch:tempo
+gyros:doener
+gewuerze:curry,zimt,oregano,muskat,kuemmel
+kuchen:muffins,berliner,donuts,krapfen
+schokoriegel:kinderschokolade,snickers,mars,twix
+wraps:tortillas
+bbqsauce:salsa
+gefluegelaufschnitt:mortadella
+haehnchen:huhn,haehnchen,huehnchen
+champignon:pilze`.split('\n')) { const [id, l] = z.split(':'); for (const n of l.split(',')) NAH[n] = id; }
+/** Ein bis zwei Tippfehler: wie viele Buchstaben unterscheiden sich? */
+const abstand = (a, b) => { let v = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(v[j] + 1, n[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); v = n; } return v[b.length]; };
+/** Waren zu einem Suchwort: Name, andere Namen („Porree“), Naheliegendes („Penne“ -> Nudeln), sonst kleine Tippfehler */
+function katalogSuche(t) {
+  const f = falten(t), k = kern(t), alle = Object.values(WAREN); if (!k) return alle;
+  const l = new Set([wareZu(t)]), wort = w => (' ' + falten(w.n)).includes(' ' + f + ' ') || falten(w.n).endsWith(' ' + f) || falten(w.n) === f;
+  for (const w of alle) if (wort(w)) l.add(w); for (const w of alle) if (falten(w.n).startsWith(f)) l.add(w); for (const w of alle) if (falten(w.n).includes(f) || kern(w.n).includes(k)) l.add(w);
+  if (k.length > 2) { for (const [n, w] of NAMEN) if (n.startsWith(k)) l.add(w); for (const [n, id] of Object.entries(NAH)) if (n.startsWith(k)) l.add(WAREN[id]); }
+  l.delete(undefined); if (l.size || k.length < 5) return [...l];
+  let b = k.length < 8 ? 1 : 2; for (const [n, w] of [...NAMEN, ...Object.entries(NAH).map(([n, id]) => [n, WAREN[id]])]) { const d = Math.abs(n.length - k.length) > 2 ? 9 : Math.min(abstand(k, n), abstand(stamm(k), n)); if (d < b) { b = d; l.clear(); } if (d === b) l.add(w); }
+  return [...l].slice(0, 6);
+}
 
 /* ---------- Preisvergleich ---------- */
 let P = [];            // alle geladenen Preise
@@ -1314,7 +1356,7 @@ function ergebnis() {
     for (const [r, x] of l) { je[x.k] = (je[x.k] || 0) + 1; if (filter || je[x.k] <= 8) aus.push(x); if (aus.length >= 40) break; }
     e.innerHTML = (D.art === 'fest' ? wahl + '<div class="leer"><b>Such nach einem Artikel</b>Festpreise findest du über die Suche oben.</div>' : aus.length ? wahl + `<h2>Stark reduziert</h2><div class="karte">${aus.map(karteX).join('')}</div>` : `<div class="leer"><b>${P.length ? 'Gerade keine Angebote mit altem Preis' : laeuft ? 'Preise werden geladen' : 'Noch keine Preise'}</b>${P.length ? 'Such oben nach einem Artikel.' : 'Dafür brauchst du kurz Internet.'}</div>`); return;
   }
-  const f = falten(suche), w = [...new Set([wareZu(suche), ...Object.values(WAREN).filter(w => falten(w.n).includes(f))])].filter(Boolean).slice(0, 4);
+  const f = falten(suche), w = katalogSuche(suche).slice(0, 4);
   const zahl = x => zuzahlen(x, D.app) || x.x, gleich = wareZu(suche), l = [...new Set([...textSuche(suche, P.filter(da)), ...(gleich ? treffer({w: gleich.id, q: 1}).filter(da) : [])])].sort((a, b) => (D.kilo ? nachGrund(grundpreis(a, zahl(a)), grundpreis(b, zahl(b))) : 0) || zahl(a) - zahl(b));
   e.innerHTML = wahl + (w.length ? `<h2>Preisvergleich</h2><div class="karte">${w.map(w => { const b = bester({w: w.id, q: 1}); return `<button class="zeile" data-a="ware" data-w="${w.id}"><span class="emo">${w.i}</span><span class="txt"><b>${w.n}</b><small>${groesse(w.m, w.e)}${b ? ' · am günstigsten bei ' + LAEDEN[b.k].n : ''}</small></span>${b ? `<span class="preis">${farbig(b.x, euro(b.p))}<br>${artSchild(b.x, 1)}</span>` : ''}</button>`; }).join('')}</div>` : '') + (l.length ? `<h2>${l.length} Treffer</h2>${l.length > 1 ? `<div class="wahl"><button data-a="kilo" data-k="" aria-pressed="${!D.kilo}">Günstigste Packung</button><button data-a="kilo" data-k="1" aria-pressed="${!!D.kilo}">Günstigster Kilopreis</button></div>` : ''}<div class="karte">${l.slice(0, 80).map(karteX).join('')}</div>` : w.length ? '' : `<div class="leer"><b>Nichts gefunden</b>${D.art ? 'Tippe oben auf „Alle Preise“ oder versuch ein kürzeres Wort.' : 'Versuch es mit einem kürzeren Wort.'}</div>`);
 }
@@ -1336,9 +1378,9 @@ function eintippen(t) {
 }
 const katalog = () => blatt('Artikel auswählen', `<input class="feld" id="kat" type="search" placeholder="Suchen" autocomplete="off" aria-label="Katalog durchsuchen"><div id="katl">${katListe('')}</div><button class="btn" data-a="zu" style="position:sticky;bottom:0">Fertig</button>`, true);
 function katListe(f) {
-  const k = w => { const a = D.liste.find(x => !x.ok && x.w === w.id); return `<button class="kachel" data-a="kachel" data-w="${w.id}" aria-pressed="${!!a}"><i>${w.i}</i>${esc(w.n)}${a ? `<em>${a.q}</em>` : ''}</button>`; }, l = Object.values(WAREN).filter(w => !f || falten(w.n).includes(falten(f)));
+  const k = w => { const a = D.liste.find(x => !x.ok && x.w === w.id); return `<button class="kachel" data-a="kachel" data-w="${w.id}" aria-pressed="${!!a}"><i>${w.i}</i>${esc(w.n)}${a ? `<em>${a.q}</em>` : ''}</button>`; }, l = katalogSuche(f), genau = f.trim() && !wareZu(f) ? `<button class="btn hell" data-a="genau">„${esc(f.trim().slice(0, 60))}“ genau so auf die Liste</button>` : '';
   const oft = f ? [] : Object.entries(D.oft).filter(([i, n]) => n > 1 && WAREN[i]).sort((a, b) => b[1] - a[1]).slice(0, 9).map(([i]) => WAREN[i]);
-  return (oft.length ? `<h2>Kaufst du oft</h2><div class="kacheln">${oft.map(k).join('')}</div>` : '') + (Object.entries(GRUPPEN).map(([g, n]) => { const x = l.filter(w => w.g === g); return x.length ? `<h2>${n}</h2><div class="kacheln">${x.map(k).join('')}</div>` : ''; }).join('') || `<div class="leer"><b>Nicht im Katalog</b>Du kannst es auf der Liste einfach eintippen.</div>`);
+  return (oft.length ? `<h2>Kaufst du oft</h2><div class="kacheln">${oft.map(k).join('')}</div>` : '') + (Object.entries(GRUPPEN).map(([g, n]) => { const x = l.filter(w => w.g === g); return x.length ? `<h2>${n}</h2><div class="kacheln">${x.map(k).join('')}</div>` : ''; }).join('') || `<div class="leer"><b>Nicht im Katalog</b>Du kannst es trotzdem auf die Liste setzen.</div>`) + genau;
 }
 /** Preise eines Artikels in allen eigenen Läden */
 function artikel(a) {
@@ -1417,6 +1459,7 @@ const TUN = {
   minus: d => { const a = D.liste.find(a => a.id == d.i); if (a.q > 1) a.q--; else D.liste = D.liste.filter(x => x !== a); sichern(); malen(); },
   aufraeumen: () => { D.liste = D.liste.filter(a => !a.ok); sichern(); malen(); }, artikel: d => { const a = D.liste.find(a => a.id == d.i); zeigen(() => artikel(a)); }, ware: d => zeigen(() => artikel({w: d.w, q: 1})),
   produkt: d => { const x = P[d.x]; if (x) { const a = {t: produkt(x).slice(0, 60), c: x.c || undefined, q: 1}; zeigen(() => artikel(a)); } },
+  genau: () => { const t = $('#kat').value.trim().slice(0, 60); hinzu({t}); $('#kat').value = ''; $('#katl').innerHTML = katListe(''); },
   kachel: d => { hinzu({w: d.w}, true); $('#katl').innerHTML = katListe($('#kat').value); }, max: d => { D.max = +d.n; sichern(); malen(); }, filter: d => { filter = d.k; malen(); }, art: d => { D.art = d.k; sichern(); ergebnis(); }, kilo: d => { D.kilo = !!d.k; sichern(); ergebnis(); },
   laden: d => { const g = vergleichen(D.liste, [d.k], opt()), v = g.mix[1], leer = [...v.fehlt, ...g.ohne]; zeigen(() => blatt('Alles bei ' + LAEDEN[d.k].n, `<div class="karte">${v.je[d.k].map(x => `<div class="zeile"><span class="txt"><b>${esc(nameVon(x.a))}</b><small>${(x.st > 1 ? x.st + ' × ' : '') + esc(produkt(x.x))}</small>${artSchild(x.x)}</span><span class="preis">${farbig(x.x, euro(x.p))}</span></div>`).join('')}${leer.map(a => `<div class="zeile"><span class="txt"><b>${esc(nameVon(a))}</b><small>Kein Preis bekannt</small></span><span class="preis">–</span></div>`).join('')}</div>${v.da ? `<p class="preis" style="font-size:22px;margin-top:14px">${euro(v.p)}</p>` : ''}`)); },
   'laden-an': d => { D.laeden = D.laeden.includes(d.k) ? D.laeden.filter(k => k !== d.k) : [...D.laeden, d.k]; if (filter === d.k) filter = ''; sichern(); malen(); nochmal(); if (D.start) aktualisieren(); }, app: () => { D.app = !D.app; sichern(); malen(); }, design: d => { D.design = d.k; sichern(); design(); malen(); },

@@ -1,6 +1,6 @@
 import fs from 'fs'; import vm from 'vm'; import assert from 'assert';
 const l = n => fs.readFileSync(new URL('../src/' + n, import.meta.url), 'utf8');
-const c = vm.createContext({console, URL}); vm.runInContext(['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={preisArt,ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
+const c = vm.createContext({console, URL}); vm.runInContext('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={katalogSuche,preisArt,ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
 const g = r => JSON.stringify(r.l.map(x => [x.n, x.p, x.w]));
 let r = X.bonZerlegen(['LIDL', 'Hauptstr. 5', 'EUR', 'H-Milch 3,5% 0,99 x 2 1,98 A', 'Bananen 1,07 A', '0,898 kg x 1,19 EUR/kg', 'Pfand 0,25 B', 'Laugenbrezel 0,49 A', 'zu zahlen 3,79', 'Karte 3,79']); assert.equal(r.k, 'lidl'); assert.equal(g(r), JSON.stringify([['H-Milch 3,5%', 99, 'milch'], ['Bananen', 119, 'banane'], ['Laugenbrezel', 49, 'laugenbrezel']]));
 r = X.bonZerlegen(['NETTO Marken-Discount', '2 x 1,49', 'Dt. Markenbutter 2,98 A', 'Eier Bodenhaltung 1,99 A', 'SUMME 4,97', 'MwSt 0,33']); assert.equal(r.k, 'netto'); assert.equal(g(r), JSON.stringify([['Dt. Markenbutter', 149, 'butter'], ['Eier Bodenhaltung', 199, 'eier']]));
@@ -61,4 +61,8 @@ assert.equal(X.wareRaten('ROMEO Soft-Snacks'), 'tiersnack');
 // Edeka/Marktkauf: „ca. 3 kg Packung, 1 kg“ ist ein Kilopreis, „1 kg Packung“ eine Packung
 { const a = (n, t, c) => '<article data-tracking-event="' + JSON.stringify(['show_promotion', {promotion_item_name: n, promotion_item_price: c}]).replace(/"/g, '&quot;') + '"><p class="line-clamp-2">' + t + '</p></article>', l = X.LESER.edeka(a('Hähnchenschenkel', 'ca. 3 kg XXL SB-Packung, 1 kg', 3.79) + a('Kaffee', 'ganze Bohnen, verschiedene Sorten, 500 g Packung', 6.49) + a('Knacker', 'zart geräuchert, 100 g', 1.29));
   assert.deepEqual([...l].map(x => x.m), [1000, 500, 100]); }
+// Katalogsuche: Spaghetti, andere Namen, Naheliegendes, Tippfehler, halbe Wörter
+for (const [s, id] of [['Spaghetti', 'spaghetti'], ['Spagetti', 'spaghetti'], ['Sphagetti', 'spaghetti'], ['spag', 'spaghetti'], ['Penne', 'nudeln'], ['Klopapier', 'klopapier'], ['Karotten', 'moehre'], ['Porree', 'lauch'], ['Nutella', 'nusscreme'], ['Brokoli', 'brokkoli'], ['Hafermilch', 'hafermilch']]) assert.ok(X.katalogSuche(s).some(w => w.id === id), s);
+assert.equal(X.katalogSuche('Xylophonquark').length, 0); assert.equal(X.katalogSuche('').length, Object.keys(X.WAREN).length);
+X.preiseSetzen({a: {l: [{k: 'nord', n: 'Spaghetti', b: 'CUCINA', p: 59, m: 500, e: 'g'}, {k: 'nord', n: 'Spaghetti', b: 'HARIBO', p: 169, m: 200, e: 'g'}, {k: 'nord', n: 'Spaghetti mit Tomatensauce', b: '', p: 169, m: 397, e: 'g'}]}}); assert.deepEqual([...X.treffer({w: 'spaghetti', q: 1})].map(x => x.b), ['CUCINA']);
 console.log('Alle Tests bestanden');

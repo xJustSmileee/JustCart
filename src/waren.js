@@ -28,7 +28,8 @@ ingwer|Ingwer|🫚|og|250|g|99 ~ ^(bio |speise)?-?ingwer$ ~ tee|shot|saft|keks
 toast|Toastbrot|🍞|br|500|g|79 ~ (butter|vollkorn|weizen|american|super|sandwich|mehrkorn|dreikorn|golden|buttermilch)[ -]?toast|toastbrot|^toast\\b ~ kaese|schmelz|toaster|broetchen|schinken|hawaii|geschmack
 brot|Brot (geschnitten)|🍞|br|500|g|129 ~ (misch|vollkorn|roggen|bauern|mehrkorn|korn|dinkel|krusten|schwarz|land|sonnenblumen|kuerbiskern|weizen|saaten|haus)[a-z-]*brot\\b|pumpernickel ~ knaecke|back|aufstrich|abend|broetchen|toast|messer|mischung|chips|butter|eiweiss|protein|haehnchen|sandwich|nuss|huhn
 broetchen|Brötchen zum Aufbacken|🥖|br|450|g|79 ~ (aufback|weizen|baguette|bauern|mehrkorn|roggen|laugen|ofen|krusten|kaiser|sonntags|knack|frische)[ a-z-]*(broetchen|semmeln|brezeln) ~ milch|burger|mett|hot|rosinen|schoko|frikadelle|toast
-nudeln|Nudeln|🍝|vo|500|g|79 ~ spaghetti\\b|penne\\b|fusilli|\\bnudeln\\b|farfalle|spirelli|rigatoni|makkaroni|bandnudeln|\\bpasta\\b ~ sauce|gericht|bolognese|carbonara|instant|sugo|salat|auflauf|mac|suppe|pfanne|snack|asia|mie|gefuellt|linsen|kichererbsen|reis|cup|frisch|pesto|gericht|\\bmit\\b|glasnudel|tiefk|schoko|konjak|gebraten|zucchini|creme|\\bin\\b|geschirr|topf|teller
+nudeln|Nudeln|🍝|vo|500|g|79 ~ spaghetti\\b|penne\\b|fusilli|\\bnudeln\\b|farfalle|spirelli|rigatoni|makkaroni|bandnudeln|\\bpasta\\b ~ sauce|gericht|bolognese|carbonara|instant|sugo|salat|auflauf|mac|suppe|pfanne|snack|asia|mie|gefuellt|linsen|kichererbsen|reis|cup|frisch|pesto|gericht|\\bmit\\b|glasnudel|tiefk|schoko|konjak|gebraten|zucchini|creme|\\bin\\b|geschirr|topf|teller|speisezeit
+spaghetti|Spaghetti|🍝|vo|500|g|79 ~ spaghetti(?:ni)?\\b|spagetti\\b ~ sauce|sosse|gericht|eis\\b|eis-|fix|bolognese|haribo|balla|\\bmit\\b|miracoli|protein|carbonara|vollkorn|sugo|speisezeit|snack|instant|konjak|pizza|suppe
 reis|Reis|🍚|vo|1000|g|149 ~ (langkorn|basmati|parboiled|spitzen|jasmin|risotto|natur|duft|sushi|kochbeutel|milch)[ -]?reis\\b|^reis\\b ~ milchreis mit|dessert|waffel|gericht|fertig|drink|express|topping|minute|becher|vanille|zimt|schoko|muellermilch|kokos|pfanne|express|snack
 mehl|Weizenmehl|🌾|vo|1000|g|59 ~ weizenmehl|^mehl\\b ~ vollkorn|mandel|kokos|panier|tortilla
 zucker|Zucker|🍚|vo|1000|g|89 ~ (raffinade|fein|kristall|weiss|ruebe?n|haushalts)[ a-z-]*zucker|^zucker\\b ~ puder|vanill|gelier|braun|wuerfel|ohne|rohr|watte|kokos|trauben|hagel|frei|reduziert|ersatz|\\brohr
@@ -569,6 +570,17 @@ osaft:osaft,orangensaft
 klopapier:klopapier,wcpapier,toilettenpapier
 kuechenrolle:kuechentuecher,kuechenpapier,zewa
 zahnpasta:zahncreme,zahnpasta
+spaghetti:spagetti,spagheti,spaghettini
+hack:gehacktes,rinderhack,hackepeter
+moehre:karotte,mohrruebe,wurzeln
+lauch:porree
+heidelbeere:blaubeere
+mandarine:clementinen
+tomatendose:passiertetomaten,dosentomaten,geschaeltetomaten
+marmelade:konfituere
+beutelsuppe:tuetensuppe
+osaft:osaft
+asianudeln:ramen
 spueltabs:geschirrspueltabs,spuelmaschinentabs,geschirrtabs
 muellbeutel:muellsaecke,muelltueten
 putzmittel:putzmittel
@@ -650,3 +662,33 @@ for (const w of Object.values(WAREN)) for (const n of [...(/ \/ | & /.test(w.n) 
 for (const [n, id] of Object.entries(ANDERS)) NAMEN.set(stamm(kern(n)), WAREN[id]);
 /** Eingetippten Text einer Ware zuordnen: „Milch“ -> Milch, „Eiweiß Brot“ -> Eiweißbrot, „Kerrygold“ bleibt Text */
 const wareZu = t => NAMEN.get(stamm(kern(t)));
+/** Kein anderer Name, aber die naheliegende Ware: nur als Vorschlag beim Suchen im Katalog */
+const NAH = {};
+for (const z of `nudeln:penne,fusilli,farfalle,makkaroni,maccheroni,tagliatelle,bandnudeln,rigatoni,spirelli,pasta
+nusscreme:nutella
+frischkaese:philadelphia
+gummi:haribo,gummibaerchen
+limo:fanta,sprite
+energy:redbull,monster
+taschentuch:tempo
+gyros:doener
+gewuerze:curry,zimt,oregano,muskat,kuemmel
+kuchen:muffins,berliner,donuts,krapfen
+schokoriegel:kinderschokolade,snickers,mars,twix
+wraps:tortillas
+bbqsauce:salsa
+gefluegelaufschnitt:mortadella
+haehnchen:huhn,haehnchen,huehnchen
+champignon:pilze`.split('\n')) { const [id, l] = z.split(':'); for (const n of l.split(',')) NAH[n] = id; }
+/** Ein bis zwei Tippfehler: wie viele Buchstaben unterscheiden sich? */
+const abstand = (a, b) => { let v = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(v[j] + 1, n[j - 1] + 1, v[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); v = n; } return v[b.length]; };
+/** Waren zu einem Suchwort: Name, andere Namen („Porree“), Naheliegendes („Penne“ -> Nudeln), sonst kleine Tippfehler */
+function katalogSuche(t) {
+  const f = falten(t), k = kern(t), alle = Object.values(WAREN); if (!k) return alle;
+  const l = new Set([wareZu(t)]), wort = w => (' ' + falten(w.n)).includes(' ' + f + ' ') || falten(w.n).endsWith(' ' + f) || falten(w.n) === f;
+  for (const w of alle) if (wort(w)) l.add(w); for (const w of alle) if (falten(w.n).startsWith(f)) l.add(w); for (const w of alle) if (falten(w.n).includes(f) || kern(w.n).includes(k)) l.add(w);
+  if (k.length > 2) { for (const [n, w] of NAMEN) if (n.startsWith(k)) l.add(w); for (const [n, id] of Object.entries(NAH)) if (n.startsWith(k)) l.add(WAREN[id]); }
+  l.delete(undefined); if (l.size || k.length < 5) return [...l];
+  let b = k.length < 8 ? 1 : 2; for (const [n, w] of [...NAMEN, ...Object.entries(NAH).map(([n, id]) => [n, WAREN[id]])]) { const d = Math.abs(n.length - k.length) > 2 ? 9 : Math.min(abstand(k, n), abstand(stamm(k), n)); if (d < b) { b = d; l.clear(); } if (d === b) l.add(w); }
+  return [...l].slice(0, 6);
+}
