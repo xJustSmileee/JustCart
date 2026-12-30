@@ -81,5 +81,7 @@ X.preiseSetzen({a: {l: [{k: 'nord', n: 'Spaghetti', b: 'CUCINA', p: 59, m: 500, 
 { const r = X.bonZerlegen(['REWE Markt GmbH', 'EUR', 'JA! KETCHUP 1,29 B', 'SUMME EUR 1,29', 'Steuer % Netto Steuer Brutto']); assert.equal(r.k, 'rewe'); assert.equal(r.l[0].w, 'ketchup');
   assert.equal(laden({osm_brand: 'REWE'}), 'rewe'); assert.deepEqual(zeile('rewe', '2026-12-22', {type: 'PRODUCT', product_name: 'JA! KETCHUP', price: 1.29, price_per: 'UNIT'}).slice(0, 3), ['rewe', 'KETCHUP', 'ja!']); assert.equal(X.bonZerlegen(['PENNY', 'Milch 0,95 A', 'Summe 0,95']).k, 'penny');
   const p = X.LESER.offen(JSON.stringify({items: [{date: new Date().toISOString().slice(0, 10), price: 1.29, location: {osm_brand: 'Rewe'}, product: {product_name: 'Ketchup', brands: 'ja!', code: '1', product_quantity: 500, product_quantity_unit: 'ml'}}]})); assert.deepEqual([p[0].k, p[0].p, p[0].m], ['rewe', 129, 500]); }
+// Falsche Treffer, die mit den Rewe-Preisen aufgefallen sind
+{ const p = X.LESER.offen(JSON.stringify({items: [{date: new Date().toISOString().slice(0, 10), price: 2.49, location: {osm_brand: 'Rewe'}, product: {product_name: "ALDI Farmer's Snack Mango-Mix", code: '2'}}]})); assert.equal(p.filter(Boolean).length, 0); }
 new vm.Script('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js', 'app.js'].map(l).join('\n')); // die ganze Seite muss sich lesen lassen
 console.log('Alle Tests bestanden');

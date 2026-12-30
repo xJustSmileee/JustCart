@@ -111,6 +111,7 @@ const LESER = {
     const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi nord': 'nord', marktkauf: 'markt', rewe: 'rewe', 'rewe city': 'rewe', 'rewe center': 'rewe'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
     return JSON.parse(j).items.map(i => {
       const o = i.location || {}, k = WER[String(o.osm_brand || o.osm_name || '').toLowerCase()], w = i.product; if (!k || !w || !w.product_name || i.duplicate_of) return null;
+      if (k === 'rewe' && /\b(aldi|lidl|penny|netto|edeka|kaufland)\b/i.test(w.product_name + ' ' + (w.brands || ''))) return null; // Ware eines anderen Ladens: falsch zugeordnet
       if (i.date < alt && !/netto|lidl|edeka|markt|penny|rewe/.test(k)) return null; // ältere Meldungen nur bei Läden, die selbst wenig veröffentlichen
       const p = i.price_is_discounted ? i.price_without_discount : i.price;
       const s = satz(k, w.product_name, String(w.brands || '').split(',')[0], '', cent(p), {c: w.code, d: i.date});
