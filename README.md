@@ -27,7 +27,7 @@ Liste, eigene Preise und Kassenbon-Fotos bleiben auf dem Gerät. Nur wer nach de
 
 ## Aufbau
 
-- `src/`: Oberfläche. `quellen.js` liest die Preisseiten, `waren.js` ist der Warenkatalog, `rechnen.js` vergleicht, `bon.js` liest Kassenbons
+- `src/`: Oberfläche. `quellen.js` liest die Preisseiten, `waren.js` ist der Warenkatalog, `rechnen.js` vergleicht, `bon.js` liest Kassenbons, `kuerzel.js` ordnet abgekürzte Bon-Namen einer Ware zu
 - `server/supabase.sql` richtet den Speicher für geteilte Kassenbons ein (nur Laden, Tag, Artikel, Menge und Preis, kein Konto, keine Gerätekennung)
 - `src/prospekt.mjs` liest Preise aus dem Text von Prospekten, `src/sammeln.mjs` sammelt sie über die Wochen, `daten/prospekte.json` ist der Startbestand
 - `justcart.update`: unterschriebene Oberfläche, die sich die App selbst holt

@@ -9,7 +9,7 @@ A = R / 'projekt/app/src/main/assets'
 lies = lambda n: (S / n).read_text('utf-8')
 def schreib(p, t): p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t, 'utf-8', newline='\n')
 
-js = '"use strict";\n' + '\n'.join(lies(n) for n in ('quellen.js', 'waren.js', 'rechnen.js', 'bon.js', 'app.js'))
+js = '"use strict";\n' + '\n'.join(lies(n) for n in ('quellen.js', 'waren.js', 'rechnen.js', 'bon.js', 'kuerzel.js', 'app.js'))
 assert '</script>\n' not in js
 js = js.replace('</script', '<\\/script')
 h = lies('index.html').replace('/*CSS*/', lies('style.css')).replace('/*JS*/', js)
