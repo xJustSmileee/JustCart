@@ -17,6 +17,8 @@ version = re.search('app-version" content="([^"]+)', h)[1]
 # Prospektpreise reisen in der App mit dem Update; die Webapp lädt sie mit preise.json
 p = R / 'daten/prospekte.json'
 a = h.replace('null/*PROSPEKT*/', json.dumps({'l': json.loads(p.read_text('utf-8'))['l']}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') if p.exists() else 'null')
+p = R / 'daten/bons.json'
+a = a.replace('null/*BONS*/', json.dumps({'l': json.loads(p.read_text('utf-8'))['l']}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') if p.exists() else 'null')
 schreib(A / 'index.html', a)
 
 # Texterkennung (Tesseract) und Barcode-Leser (ZXing) liegen fest in der APK

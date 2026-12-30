@@ -145,6 +145,8 @@ function prospektLesen(d, tag = tagIso(new Date())) {
   }
   return l;
 }
+/** Öffentliche Kassenbons (daten/bons.json, gebaut von src/bons.mjs) -> Preise. Zeile: [Laden, Name, Marke, Menge, Einheit, Preis, Datum, Ware] */
+const bonsLesen = d => d.l.filter(z => LAEDEN[z[0]]).map(([k, n, b, m, e, p, d, w]) => ({k, n, b, m, e, p, d, w, r: 1}));
 /** Lädt eine Quelle. holen(url) -> Text */
 async function quelleLesen(q, einst, holen, stand = () => {}) {
   const Q = QUELLEN[q], erste = Q.u(einst), l = []; let fertig = 0, fehler = 0, gesamt = erste.length;

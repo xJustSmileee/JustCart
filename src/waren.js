@@ -48,7 +48,7 @@ tomatendose|Tomaten (Dose/passiert)|🥫|vo|400|g|49 ~ (gehackte|passierte|gesch
 kidney|Kidneybohnen|🫘|vo|255|g|69 ~ (rote )?kidney[ -]?bohnen ~ chili|salat|eintopf
 mais|Mais (Dose)|🌽|vo|300|g|69 ~ gemuesemais|zuckermais|goldmais|sonnenmais|mais\\b ~ chips|waffel|flips|kolben|snack|popcorn|kidney|griess|staerke|tortilla|mehl|thunfisch|salat|nachos|gebaeck|cracker|frisch|baby|knabber|brot|taco|gebaeck|mix
 thunfisch|Thunfisch (Dose)|🐟|vo|195|g|109 ~ thunfisch\\b ~ pizza|salat|steak|creme|katze|wrap|sushi|tatar|aufstrich|snack|brotaufstrich|pasta|\\btk\\b|kaese|sandwich|baguette|felix|whiskas|vegan|dip|\\btopic|gigante
-ketchup|Ketchup|🍅|vo|500|ml|149 ~ ketchup ~ chips|snack|flips
+ketchup|Ketchup|🍅|vo|500|ml|149 ~ (?:tomaten|curry|gewuerz|kinder|bio)?-?ketchup|tomatenket(?:ch)?\\b ~ chips|snack|flips
 mayo|Mayonnaise|🥚|vo|500|ml|179 ~ mayonnaise|\\bmayo\\b ~ salat|thunfisch|chips|hering
 senf|Senf|🌭|vo|200|ml|59 ~ senf\\b ~ gurk|hering|sauce|dressing|rouladen|honig|eier|kruste|braten|filet|brezel|cracker|matjes|frikadelle|steak|ei\\b
 bruehe|Gemüsebrühe|🍲|vo|120|g|129 ~ bruehe\\b|bouillon ~ fertig|suppentopf|wurst|bohne
@@ -80,7 +80,7 @@ pizza|Tiefkühlpizza|🍕|tk|350|g|249 ~ (steinofen|holzofen|ristorante|stein|sa
 spinat|Rahmspinat|🥬|tk|450|g|139 ~ (rahm|blatt)?-?spinat\\b ~ gnocchi|tortell|pizza|lachs|tasche|baby|ravioli|feta|ricotta|schupf|lasagne|maultasche|burek|quiche|kaese|pide|borek|nugget|pelmeni
 tkgemuese|Buttergemüse / Gemüsemix|🥦|tk|750|g|199 ~ (butter|pfannen|kaiser|suppen|sommer|wok|asia|rahm)[ -]?gemuese|gemuese-?(mix|pfanne|mischung) ~ maultasche|chips|konserve|reis|haehnchen|glas|dose|frites|snack|bruehe|gyoza
 eis|Eis (Becher)|🍨|tk|900|ml|299 ~ (vanille|schoko|erdbeer|sahne|familien|eis|cremissimo)[ a-z-]*eis\\b|eiscreme|cremissimo|landliebe eis ~ kaffee|tee|maschine|wuerfel|reis\\b|waffel|schokolinsen|preis|hoernchen|konfekt|stiel|riegel|bergsalat|mix|likoer|weiss|sandwich|protein
-schokolade|Schokolade (Tafel)|🍫|sn|100|g|129 ~ schokolade\\b|\\bmilka\\b|ritter sport|tafelschokolade|alpenmilch ~ heiss|trink|keks|eis|pudding|riegel|kuchen|likoer|drink|pralin|getraenk|osterh|weihn|figur|mousse|dragee|banane|croissant|creme|zarte momente|nuss-|kugel|broetchen|waffel|mandeln|loeffel|snack|nikol|brezel|kakao|herzen|linsen|joghurt|dessert|cookie|philadelphia|adventsk|dose|bonbon|lebkuch|muffin|fondue|wuerfel|kuvert|block|back|toffee|spritz|muellermilch|milbona alpenmilch
+schokolade|Schokolade (Tafel)|🍫|sn|100|g|129 ~ schokolade\\b|\\bmilka\\b|ritter sport|tafelschokolade|alpenmilch ~ heiss|trink|keks|eis|pudding|riegel|kuchen|likoer|drink|pralin|getraenk|osterh|weihn|figur|mousse|dragee|banane|croissant|creme|zarte momente|nuss-|kugel|broetchen|waffel|mandeln|loeffel|snack|nikol|brezel|kakao|herzen|linsen|joghurt|dessert|cookie|philadelphia|adventsk|dose|bonbon|lebkuch|muffin|fondue|wuerfel|kuvert|block|back|toffee|spritz|muellermilch|milbona alpenmilch|mandelhoern|brownie|sticks|eszet
 chips|Chips|🥔|sn|150|g|129 ~ (?:kartoffel-?)?chips\\b|chipsfrisch|crunchips|pringles|stapelchips ~ gemuese|tortilla|linsen|banane|kokos|nacho|protein|mais|apfel|cookie|schoko|lauch|kichererb|brot|holz|fish|raeucher|salsa|pita|shrimps|krabben|tomatenchips|poppadom|raffinierte|rote bete
 kekse|Kekse|🍪|sn|300|g|149 ~ \\bkekse?\\b|butterkeks|cookies|leibniz|prinzenrolle|doppelkeks ~ eis|teig|riegel|hund|dose$|glueck|backmisch|ausstech|katze|baby|protein|crunch|creme$|cookie dough|aufstrich
 gummi|Fruchtgummi|🍬|sn|200|g|99 ~ fruchtgummis?|haribo|gummibaer|katjes|trolli|weingummi ~ vitamin|handsch|hustenb|calcium
@@ -536,9 +536,45 @@ zwieback:brandt markenzwieback`.split('\n')) { const [id, l] = z.split(':'); GEN
 const passt = (w, f, g, h = f) => (GENAU[w.id] && GENAU[w.id].has(f)) || (!g || ERLAUBT[w.g].includes(g)) && (w.ja.test(f) || (h !== f && w.ja.test(h))) && !(w.nein && w.nein.test(f)) && !(w.g === 'og' && OG_NEIN.test(f)) && !(NUR_TK[w.id] && g !== 'tk' && !IST_TK.test(f));
 /** Welche Warengruppen von ALDI zu welchen eigenen Gruppen passen */
 const ERLAUBT = {og: 'og', br: 'br vo', mi: 'mi ge', fl: 'fl tk', vo: 'vo br fl', tk: 'tk fl', sn: 'sn mi br', ge: 'ge', dr: 'dr ha', ha: 'ha dr', ti: 'ti dr'};
+/** Zusammengesetzte Namen: „Edelsalami“ ist Salami, „Blütenhonig“ ist Honig. Was davor stehen darf, ist je Ware festgelegt („Schinkenwürstchen“ ja, „Kauwürstchen“ nein) */
+const VORN = {};
+for (const z of `salami:edel
+heidelbeere:kultur
+cherrytomate:nasch|miniroma|cocktailrispen|cocktailstrauch
+wuerstchen:schinken|saiten|brueh
+chips:kessel|riffel
+garnelen:party|rot
+knaeckebrot:vollkorn
+margarine:halbfett|pflanzen|sonnenblumen
+forelle:lachs
+lachs:wild
+hering:brat
+osaft:blut
+shampoo:pflege|antischuppen
+zahnbuerste:premium
+schokolade:vollmilch|milch|alpenvollmilch|alpenmilch|bitter|zartbitter
+bruehe:kraft|huehner|rinder
+bratwurst:rinds|stadion|gefluegel
+honig:blueten|bienen|wald
+lebkuchen:butter|oblaten|elisen
+taschentuch:papier
+wedges:kartoffel
+toastbroetchen:weizen
+lyoner:schinken
+bonbons:kraeuter|hals|frucht
+kartoffel:speisefrueh
+petersilie:blatt
+puddingpulver:vanille|schoko
+kloesse:sonntags
+spuelmittel:geschirr
+leberwurst:guts
+schupfnudeln:eier
+baguette:bauern|steinofen
+broetchen:steinofen
+marmelade:heidelbeer|erdbeer|kirsch`.split('\n')) { const [id, l] = z.split(':'); VORN[id] = '(?:(?:' + l + ')-?)?'; }
 for (const z of WAREN_ROH.trim().split('\n')) {
   const [kopf, ja, nein] = z.split(' ~ '), [id, n, i, g, m, e, r] = kopf.split('|');
-  WAREN[id] = {id, n, i, g, m: +m, e, r: +r, ja: new RegExp('(?<![a-z])(?:' + ja + ')'), nein: nein ? new RegExp(nein) : null};
+  WAREN[id] = {id, n, i, g, m: +m, e, r: +r, ja: new RegExp('(?<![a-z])' + (VORN[id] || '') + '(?:' + ja + ')'), nein: nein ? new RegExp(nein) : null};
 }
 /** Andere Namen für dieselbe Ware (ohne Leerzeichen und Bindestriche, wie bei falten) */
 const ANDERS = {};

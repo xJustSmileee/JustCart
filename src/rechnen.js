@@ -42,7 +42,7 @@ const stUnklar = (x, w) => x.e === 'st' && w.e === 'st' && w.m > 2 && (x.m === 1
 function treffer(a, wo = 0) {
   const s = (wo ? 'v' : '') + (a.w ? 'w' + a.w : a.c ? 'c' + a.c : 't' + falten(a.t)); let l = merk.get(s); if (l) return l; const Q = wo ? VORBEI : P;
   if (a.w) {
-    const w = WAREN[a.w]; l = Q.filter(x => passt(w, x.f, x.g, x.h));
+    const w = WAREN[a.w]; l = Q.filter(x => x.w ? x.w === w.id : passt(w, x.f, x.g, x.h));
     if (w.e !== 'ml' && ['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
     const klein = /^(bier|radler|alkoholfreibier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
     // Unplausibles raus: Grundpreis weit weg vom Üblichen heißt fast immer, dass es ein anderes Produkt ist
@@ -68,7 +68,7 @@ const mitte = l => { const s = [...l].sort((a, b) => a - b), n = s.length; if (!
 /** Üblicher Preis eines Eintrags. Nur für den Preisalarm („ist das Angebot wirklich günstig?“), wird nie angezeigt oder mitgerechnet */
 function ueblich(a) {
   // Je Laden der günstigste Normalpreis, davon die Mitte: ein einzelner Laden soll nicht den Ausschlag geben
-  const l = treffer(a), je = {}; for (const x of l) if (!x.a && !x.q && x.p) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k]) je[x.k] = p; }
+  const l = treffer(a), je = {}; for (const x of l) if (!x.a && !x.q && !x.r && x.p) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k]) je[x.k] = p; }
   const fest = Object.values(je); if (fest.length) return mitte(fest);
   const pro = l.filter(x => x.q && x.p).map(x => x.p * packungen(x, a)); if (pro.length && !a.w) return mitte(pro); // Normalpreise aus Prospekten sind meist Markenware
   if (a.w) return WAREN[a.w].r * a.q;
@@ -85,12 +85,15 @@ const gleicherArtikel = (e, a) => a.w ? e.w === a.w : a.c && e.c ? e.c === a.c :
 function preiseIn(a, k, o) {
   const eig = (o.eigene || []).filter(e => e.k === k && gleicherArtikel(e, a)).map(e => ({...e, eigen: 1}));
   let l = treffer(a).filter(x => x.k === k && gilt(x, o.tag) && zuzahlen(x, o.app)); if (eig.length) l = l.filter(x => !x.d).concat(eig);
-  return l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; }).sort((x, y) => x.p - y.p || (y.x.m || 0) - (x.x.m || 0));
+  let q = l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; });
+  // Fremde Kassenbons füllen vor allem Lücken. Neben anderen Preisen zählen nur Eigenmarken, ohne Menge nur, wenn sonst keine einzelne Packung bekannt ist
+  const sonst = q.filter(z => !z.x.r); if (sonst.length) q = q.filter(z => !z.x.r || (z.x.b && (z.x.m || !sonst.some(s => s.st === 1))));
+  return q.sort((x, y) => x.p - y.p || (y.x.m || 0) - (x.x.m || 0));
 }
 /** Bester bekannter Preis in einem Laden: {p, st, x} oder null. Es wird nichts geschätzt. */
 const besterPreis = (a, k, o) => preiseIn(a, k, o)[0] || null;
 /** Ist ein Preis ein zeitlich begrenztes Angebot, ein fester Preis oder vom Nutzer eingetragen? */
-const preisArt = x => x.eigen ? 'eigen' : x.a ? 'angebot' : 'fest';
+const preisArt = x => x.eigen ? 'eigen' : x.r ? 'bon' : x.a ? 'angebot' : 'fest';
 /** Günstigster Festpreis in einem Laden */
 const festPreis = (a, k, o) => preiseIn(a, k, o).find(q => preisArt(q.x) === 'fest') || null;
 /** Grundpreis einer Packung in Cent: {w, e: 'kg' | 'l' | 'st'}, null wenn die Packungsgröße fehlt oder unsinnig klein ist */
