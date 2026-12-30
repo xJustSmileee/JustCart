@@ -2,8 +2,7 @@
    {k Laden, n Name, b Marke, m Menge, e g|ml|st, p Cent, a Angebot, v ab, t bis, s alter Preis, x nur mit App/Karte: Cent, c Barcode, d gemeldet am} */
 const LAEDEN = {
   lidl: {n: 'Lidl', f: '#0050AA', t: '#FFF000'}, penny: {n: 'Penny', f: '#CD1414', t: '#fff'}, nord: {n: 'ALDI Nord', f: '#1D3C8F', t: '#fff'},
-  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'},
-  norma: {n: 'Norma', f: '#B5121B', t: '#FFE600'}
+  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'}
 };
 const tagIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 /** Nächster Wochentag ab heute (0 = Sonntag) */
@@ -53,14 +52,6 @@ const LESER = {
     return Object.values(st.initialResults).flatMap(x => (x.results || [])[0] ? x.results[0].hits : []).map(i => {
       const q = i.currentPrice; if (!q || !q.priceValue || i.isRecall) return null; const kurz = q.validUntil && q.validUntil < bald, sp = q.strikePrice && cent(q.strikePrice.strikePriceValue), bp = (q.basePrice || [])[0];
       return satz('nord', i.name, i.brandName, [i.salesUnit, bp ? `1 ${bp.basePriceScale} = ${bp.basePriceValue}` : ''].join(' '), cent(q.priceValue), {a: sp && kurz ? 1 : 0, s: sp, v: tagSek(q.validFrom) > tagIso(new Date()) ? tagSek(q.validFrom) : '', t: kurz ? tagSek(q.validUntil) : '', g});
-    });
-  },
-  norma(h, u = '') {
-    const d = u.match(/,-(\d\d)\.(\d\d)\.(\d\d)\//), v = d ? `20${d[3]}-${d[2]}-${d[1]}` : '', f = (a, re) => klar((a.match(re) || [])[1]);
-    if (!v) return []; const t = naechster(6, new Date(v + 'T12:00'));
-    return (h.match(/<article[\s\S]*?<\/article>/g) || []).map(a => {
-      const inh = f(a, /txt-inh">([\s\S]*?)<\/li/).replace(/zzgl.*$/i, '').replace(/^z\.\s?B\..*?(?=je )/i, ''), n = f(a, /headline">([\s\S]*?)<\/h3/); if (!/\d\s?(?:g|kg|l|ml|cl|stück|blatt|rollen)\b/i.test(inh) || /vogel|futterkette|streufutter|halbkokos/i.test(n)) return null;
-      return satz('norma', n, f(a, /supplier">([^<]*)/), inh, cent(f(a, /wrapper-price"><span aria-label="([^"]*)/)), {a: 1, v, t, s: cent(f(a, /wrapper-uvp">([^<]*)/).replace(/^\D+/, ''))});
     });
   },
   penny(h) {
@@ -117,7 +108,7 @@ const LESER = {
   },
   /** Open Prices: von Freiwilligen gemeldete Regalpreise (Lizenz ODbL) */
   offen(j) {
-    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi nord': 'nord', marktkauf: 'markt', norma: 'norma'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
+    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi nord': 'nord', marktkauf: 'markt'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
     return JSON.parse(j).items.map(i => {
       const o = i.location || {}, k = WER[String(o.osm_brand || o.osm_name || '').toLowerCase()], w = i.product; if (!k || !w || !w.product_name || i.duplicate_of) return null;
       if (i.date < alt && !/netto|lidl|edeka|markt|penny/.test(k)) return null; // ältere Meldungen nur bei Läden, die selbst wenig veröffentlichen
@@ -131,10 +122,8 @@ const LESER = {
 };
 /** Welche Adressen gehören zu einer Quelle? `weiter` liefert bei mehrseitigen Quellen die übrigen Seiten. */
 const QUELLEN = {
-  norddauer: {std: 168, gross: 1, l: ['nord', 'lidl', 'penny', 'netto', 'kauf', 'edeka', 'markt', 'norma'], u: () => Object.keys(NORD_SEITEN).map(x => `https://www.aldi-nord.de/sortiment/${x}.html`),
+  norddauer: {std: 168, gross: 1, l: ['nord'], u: () => Object.keys(NORD_SEITEN).map(x => `https://www.aldi-nord.de/sortiment/${x}.html`),
     weiter: (h, u) => { const o = u.match(/sortiment\/([^.]+)/)[1]; return [...new Set([...h.matchAll(new RegExp('"path":"(/sortiment/' + o + '/[a-z0-9-]+)"', 'g')), ...h.matchAll(new RegExp('\\\\"path\\\\":\\\\"(/sortiment/' + o + '/[a-z0-9-]+)\\\\"', 'g'))].map(m => m[1]))].filter(x => !/tragetaschen|editionsweine/.test(x)).map(x => `https://www.aldi-nord.de${x}.html`); }},
-  norma: {std: 12, l: ['norma'], u: () => ['https://www.norma-online.de/de/angebote/'],
-    weiter: h => [...new Set([...h.matchAll(/href="(\/de\/angebote\/ab-[^"?]*-t-\d+\/)"/g)].map(m => m[1]))].filter(x => !/startschuss|vogelfutter|kfz|heimwerker|style|stylish|wohlfuehlen|licht|naechte/.test(x)).slice(0, 40).map(x => 'https://www.norma-online.de' + x)},
   penny: {std: 12, l: ['penny'], u: () => ['https://www.penny.de/angebote']},
   nord: {std: 12, l: ['nord'], u: () => ['https://www.aldi-nord.de/angebote.html']},
   kauf: {std: 12, l: ['kauf'], u: () => ['https://filiale.kaufland.de/angebote/uebersicht.html']},
@@ -159,7 +148,7 @@ function prospektLesen(d, tag = tagIso(new Date())) {
 /** Lädt eine Quelle. holen(url) -> Text */
 async function quelleLesen(q, einst, holen, stand = () => {}) {
   const Q = QUELLEN[q], erste = Q.u(einst), l = []; let fertig = 0, fehler = 0, gesamt = erste.length;
-  const eine = async u => { const t = await holen(u); const r = q === 'norma' ? LESER.norma(t, u) : LESER[q](t); l.push(...r); stand(++fertig / gesamt); return t; };
+  const eine = async u => { const t = await holen(u); const r = LESER[q](t); l.push(...r); stand(++fertig / gesamt); return t; };
   const kopf = await Promise.allSettled(erste.map(eine)); fehler += kopf.filter(x => x.status === 'rejected').length;
   if (fehler === erste.length) throw kopf[0].reason;
   if (Q.weiter) {

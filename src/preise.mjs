@@ -15,7 +15,7 @@ if (Object.keys(aus).length < 3) throw new Error('Zu wenige Quellen erreichbar')
 // Prospekte: auf dem letzten veröffentlichten Stand weiterbauen, sonst auf dem aus dem Projekt
 try {
   let b = JSON.parse(fs.readFileSync(new URL('../daten/prospekte.json', import.meta.url))); if (alt) try { const v = await (await fetch(alt.replace('preise.json', 'prospekte.json'), {signal: AbortSignal.timeout(20000)})).json(); if (v.f === FORM && v.z > b.z) b = v; } catch (e) { console.log('Keine früheren Prospekte online'); }
-  const web = ['penny', 'nord', 'kauf', 'norma', 'edeka'].flatMap(q => aus[q] && aus[q].z > Date.now() - 36e5 ? aus[q].l : []);
+  const web = ['penny', 'nord', 'kauf', 'edeka'].flatMap(q => aus[q] && aus[q].z > Date.now() - 36e5 ? aus[q].l : []);
   try { b = await sammeln(b, web); } catch (e) { console.log('::warning::Prospekte: ' + e.message); }
   fs.writeFileSync(ziel.replace('preise.json', 'prospekte.json'), zeilen(b)); aus.prospekt = {z: b.z, l: c.X.prospektLesen(b)}; console.log('prospekt', aus.prospekt.l.length);
 } catch (e) { console.log('::warning::Prospekte fehlen: ' + e.message); }

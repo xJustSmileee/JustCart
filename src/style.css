@@ -27,7 +27,8 @@ h2{font-size:14px;font-weight:700;color:var(--leise);margin:20px 2px 8px}
 .haken{width:28px;height:28px;border:2px solid var(--leise);border-radius:9px;display:grid;place-items:center;flex:none;color:transparent;margin:6px 2px 6px 0}
 .weg .haken{background:var(--gruen);border-color:var(--gruen);color:var(--karte)}.weg b{text-decoration:line-through;color:var(--leise);font-weight:500}
 .preis{font-family:var(--zahl);font-weight:700;font-size:15.5px;white-space:nowrap;text-align:right}
-.preis.ca{color:var(--leise);font-weight:500}
+.art{display:inline-block;font:700 12px/1.35 system-ui,Roboto,sans-serif;border-radius:99px;padding:2px 9px;border:1.5px solid var(--leise);color:var(--leise);white-space:nowrap;margin-top:3px}
+.art.angebot{background:var(--gelb);border-color:var(--gelb);color:#17213A}.art.fest{border-color:var(--gruen);color:var(--gruen)}
 .schild{background:var(--gelb);color:#17213A;border-radius:6px;padding:3px 8px}
 .laden{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:2px 7px;white-space:nowrap;line-height:1.35}
 .menge{display:flex;align-items:center;border-radius:12px;background:var(--grund)}

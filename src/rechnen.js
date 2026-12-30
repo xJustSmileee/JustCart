@@ -1,7 +1,6 @@
 /* ---------- Preisvergleich ---------- */
 let P = [];            // alle geladenen Preise
 let VORBEI = [];       // abgelaufene Angebote aus alten Prospekten, zählen nie in der Rechnung
-const VOLL = new Set(); // Läden, deren ganzes Sortiment bekannt ist
 const merk = new Map(); // Artikel -> passende Preise
 /** Zeigt die Webseite nur den Preis mit App oder Karte, steht der Preis ohne App oft im Prospekt. Marke, Größe, Zeitraum und Preisspanne müssen passen. */
 function ohneApp(web, prospekt) {
@@ -17,9 +16,8 @@ function ohneApp(web, prospekt) {
 }
 /** Neue Preise übernehmen. quellen = {name: {z, l}} */
 function preiseSetzen(quellen) {
-  P = []; VORBEI = []; merk.clear(); VOLL.clear(); const fest = {}, alle = Object.values(quellen).flatMap(q => q.l), dazu = ohneApp(alle, alle.filter(x => x.y));
-  for (let x of alle) { if (x.y) continue; if (dazu.has(x)) x = {...x, p: dazu.get(x)}; x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); if (!x.a && !x.d) fest[x.k] = (fest[x.k] || 0) + 1; }
-  for (const k in fest) if (fest[k] > 400) VOLL.add(k);
+  P = []; VORBEI = []; merk.clear(); const alle = Object.values(quellen).flatMap(q => q.l), dazu = ohneApp(alle, alle.filter(x => x.y));
+  for (let x of alle) { if (x.y || !LAEDEN[x.k]) continue; if (dazu.has(x)) x = {...x, p: dazu.get(x)}; x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); }
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
 const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander
@@ -62,9 +60,9 @@ function packungen(x, a) {
 }
 /** Mittlerer Wert. Bei gerader Anzahl zwischen den beiden mittleren, aber nah am kleineren: ein einzelner teurer Preis soll nicht alles verzerren */
 const mitte = l => { const s = [...l].sort((a, b) => a - b), n = s.length; if (!n) return 0; const a = s[(n - 1) >> 1], b = s[n >> 1]; return Math.round(Math.min((a + b) / 2, a * 1.25)); };
-/** Was kostet der Eintrag normalerweise, wenn ein Laden keinen Preis zeigt? */
-function schaetzung(a) {
-  // Je Laden der günstigste Normalpreis, davon die Mitte: so wird ein Laden ohne Daten weder bevorzugt noch benachteiligt
+/** Üblicher Preis eines Eintrags. Nur für den Preisalarm („ist das Angebot wirklich günstig?“), wird nie angezeigt oder mitgerechnet */
+function ueblich(a) {
+  // Je Laden der günstigste Normalpreis, davon die Mitte: ein einzelner Laden soll nicht den Ausschlag geben
   const l = treffer(a), je = {}; for (const x of l) if (!x.a && !x.q && x.p) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k]) je[x.k] = p; }
   const fest = Object.values(je); if (fest.length) return mitte(fest);
   const pro = l.filter(x => x.q && x.p).map(x => x.p * packungen(x, a)); if (pro.length && !a.w) return mitte(pro); // Normalpreise aus Prospekten sind meist Markenware
@@ -84,13 +82,12 @@ function preiseIn(a, k, o) {
   let l = treffer(a).filter(x => x.k === k && gilt(x, o.tag) && zuzahlen(x, o.app)); if (eig.length) l = l.filter(x => !x.d).concat(eig);
   return l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; }).sort((x, y) => x.p - y.p || (y.x.m || 0) - (x.x.m || 0));
 }
-/** Bester Preis in einem Laden: {p, st, x} echt, {p, ca} geschätzt oder null. `stattdessen` = teureres echtes Angebot */
-function besterPreis(a, k, o) {
-  const [b] = preiseIn(a, k, o), ca = schaetzung(a); if (!b) return ca ? {p: ca, ca: 1} : null;
-  // Zeigt der Laden nur ein teureres Markenangebot, hat er trotzdem die einfache Variante im Regal (außer wenn das ganze Sortiment bekannt ist)
-  if (a.w && !VOLL.has(k) && (b.x.a || b.x.q) && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
-  return b;
-}
+/** Bester bekannter Preis in einem Laden: {p, st, x} oder null. Es wird nichts geschätzt. */
+const besterPreis = (a, k, o) => preiseIn(a, k, o)[0] || null;
+/** Ist ein Preis ein zeitlich begrenztes Angebot, ein fester Preis oder vom Nutzer eingetragen? */
+const preisArt = x => x.eigen ? 'eigen' : x.a ? 'angebot' : 'fest';
+/** Günstigster Festpreis in einem Laden */
+const festPreis = (a, k, o) => preiseIn(a, k, o).find(q => preisArt(q.x) === 'fest') || null;
 /** Grundpreis einer Packung in Cent: {w, e: 'kg' | 'l' | 'st'}, null wenn die Packungsgröße fehlt oder unsinnig klein ist */
 const grundpreis = (x, p) => !p || !x.m || x.m < (x.e === 'st' ? 2 : 5) ? null : x.e === 'st' ? {w: p / x.m, e: 'st'} : {w: p / x.m * 1000, e: x.e === 'g' ? 'kg' : 'l'};
 /** Sortierung nach Grundpreis: Kilo und Liter zuerst, dann Stück, Unbekanntes ans Ende */
@@ -101,20 +98,20 @@ function kiloBester(a, laeden, o) {
   const st = l.filter(q => q.g.e === 'st').length, will = a.w ? WAREN[a.w].e === 'st' : st > l.length / 2; // Stück und Kilo nicht mischen
   return l.filter(q => (q.g.e === 'st') === will).sort((p, q) => p.g.w - q.g.w)[0] || null;
 }
-/** Vergleicht eine Liste in allen Läden: {laeden: [...], mix: {1: ..., 2: ..., 3: ...}, ohne: [...]} */
+/** Vergleicht eine Liste in allen Läden: {laeden: [...], mix: {1: ..., 2: ..., 3: ...}, ohne: [...], anzahl}. Mehr bekannte Preise gehen vor, erst dann zählt die Summe: sonst sähe ein Laden billig aus, nur weil Preise fehlen. */
 function vergleichen(liste, laeden, o) {
-  const ohne = [], tab = []; 
+  const ohne = [], tab = [];
   for (const a of liste) { const r = {}; for (const k of laeden) r[k] = besterPreis(a, k, o); if (Object.values(r).some(Boolean)) tab.push({a, r}); else ohne.push(a); }
   const plan = ks => {
-    let p = 0, ca = 0; const je = {}; ks.forEach(k => je[k] = []);
+    let p = 0, da = 0; const je = {}, fehlt = []; ks.forEach(k => je[k] = []);
     for (const {a, r} of tab) {
-      let b = null, bk = null; for (const k of ks) { const q = r[k]; if (q && (!b || q.p < b.p || (q.p === b.p && b.ca && !q.ca))) { b = q; bk = k; } }
-      p += b.p; if (b.ca) ca += b.p; je[bk].push({a, ...b});
+      let b = null, bk = null; for (const k of ks) { const q = r[k]; if (q && (!b || q.p < b.p)) { b = q; bk = k; } }
+      if (!b) { fehlt.push(a); continue; } p += b.p; da++; je[bk].push({a, ...b});
     }
-    return {ks, p, ca, echt: tab.length - Object.values(je).flat().filter(x => x.ca).length, je, n: ks.filter(k => je[k].length).length};
+    return {ks, p, da, fehlt, je, n: ks.filter(k => je[k].length).length};
   };
-  const besser = (x, y) => !y || x.p < y.p || (x.p === y.p && (x.n < y.n || (x.n === y.n && x.echt > y.echt)));
-  const einzeln = laeden.map(k => plan([k])).sort((x, y) => x.p - y.p || y.echt - x.echt), mix = {1: einzeln[0]};
+  const besser = (x, y) => !y || x.da > y.da || (x.da === y.da && (x.p < y.p || (x.p === y.p && x.n < y.n)));
+  const einzeln = laeden.map(k => plan([k])).sort((x, y) => y.da - x.da || x.p - y.p), mix = {1: einzeln[0]};
   for (const g of [2, 3]) { let b = mix[g - 1]; const geh = (i, ks) => { if (ks.length === g) { const p = plan(ks); if (besser(p, b)) b = p; return; } for (let j = i; j < laeden.length; j++) geh(j + 1, [...ks, laeden[j]]); }; if (tab.length > 1) geh(0, []); mix[g] = b; }
   return {laeden: einzeln, mix, ohne, anzahl: tab.length};
 }

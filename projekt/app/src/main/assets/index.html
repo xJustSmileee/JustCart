@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
-<meta name="app-version" content="1.0.9">
+<meta name="app-version" content="1.1.0">
 <meta name="app-native" content="1">
 <title>JustCart</title>
 <style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
@@ -36,7 +36,8 @@ h2{font-size:14px;font-weight:700;color:var(--leise);margin:20px 2px 8px}
 .haken{width:28px;height:28px;border:2px solid var(--leise);border-radius:9px;display:grid;place-items:center;flex:none;color:transparent;margin:6px 2px 6px 0}
 .weg .haken{background:var(--gruen);border-color:var(--gruen);color:var(--karte)}.weg b{text-decoration:line-through;color:var(--leise);font-weight:500}
 .preis{font-family:var(--zahl);font-weight:700;font-size:15.5px;white-space:nowrap;text-align:right}
-.preis.ca{color:var(--leise);font-weight:500}
+.art{display:inline-block;font:700 12px/1.35 system-ui,Roboto,sans-serif;border-radius:99px;padding:2px 9px;border:1.5px solid var(--leise);color:var(--leise);white-space:nowrap;margin-top:3px}
+.art.angebot{background:var(--gelb);border-color:var(--gelb);color:#17213A}.art.fest{border-color:var(--gruen);color:var(--gruen)}
 .schild{background:var(--gelb);color:#17213A;border-radius:6px;padding:3px 8px}
 .laden{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:2px 7px;white-space:nowrap;line-height:1.35}
 .menge{display:flex;align-items:center;border-radius:12px;background:var(--grund)}
@@ -96,8 +97,7 @@ label.klein{margin:12px 2px 5px}
    {k Laden, n Name, b Marke, m Menge, e g|ml|st, p Cent, a Angebot, v ab, t bis, s alter Preis, x nur mit App/Karte: Cent, c Barcode, d gemeldet am} */
 const LAEDEN = {
   lidl: {n: 'Lidl', f: '#0050AA', t: '#FFF000'}, penny: {n: 'Penny', f: '#CD1414', t: '#fff'}, nord: {n: 'ALDI Nord', f: '#1D3C8F', t: '#fff'},
-  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'},
-  norma: {n: 'Norma', f: '#B5121B', t: '#FFE600'}
+  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'}
 };
 const tagIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 /** Nächster Wochentag ab heute (0 = Sonntag) */
@@ -147,14 +147,6 @@ const LESER = {
     return Object.values(st.initialResults).flatMap(x => (x.results || [])[0] ? x.results[0].hits : []).map(i => {
       const q = i.currentPrice; if (!q || !q.priceValue || i.isRecall) return null; const kurz = q.validUntil && q.validUntil < bald, sp = q.strikePrice && cent(q.strikePrice.strikePriceValue), bp = (q.basePrice || [])[0];
       return satz('nord', i.name, i.brandName, [i.salesUnit, bp ? `1 ${bp.basePriceScale} = ${bp.basePriceValue}` : ''].join(' '), cent(q.priceValue), {a: sp && kurz ? 1 : 0, s: sp, v: tagSek(q.validFrom) > tagIso(new Date()) ? tagSek(q.validFrom) : '', t: kurz ? tagSek(q.validUntil) : '', g});
-    });
-  },
-  norma(h, u = '') {
-    const d = u.match(/,-(\d\d)\.(\d\d)\.(\d\d)\//), v = d ? `20${d[3]}-${d[2]}-${d[1]}` : '', f = (a, re) => klar((a.match(re) || [])[1]);
-    if (!v) return []; const t = naechster(6, new Date(v + 'T12:00'));
-    return (h.match(/<article[\s\S]*?<\/article>/g) || []).map(a => {
-      const inh = f(a, /txt-inh">([\s\S]*?)<\/li/).replace(/zzgl.*$/i, '').replace(/^z\.\s?B\..*?(?=je )/i, ''), n = f(a, /headline">([\s\S]*?)<\/h3/); if (!/\d\s?(?:g|kg|l|ml|cl|stück|blatt|rollen)\b/i.test(inh) || /vogel|futterkette|streufutter|halbkokos/i.test(n)) return null;
-      return satz('norma', n, f(a, /supplier">([^<]*)/), inh, cent(f(a, /wrapper-price"><span aria-label="([^"]*)/)), {a: 1, v, t, s: cent(f(a, /wrapper-uvp">([^<]*)/).replace(/^\D+/, ''))});
     });
   },
   penny(h) {
@@ -211,7 +203,7 @@ const LESER = {
   },
   /** Open Prices: von Freiwilligen gemeldete Regalpreise (Lizenz ODbL) */
   offen(j) {
-    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi nord': 'nord', marktkauf: 'markt', norma: 'norma'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
+    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi nord': 'nord', marktkauf: 'markt'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
     return JSON.parse(j).items.map(i => {
       const o = i.location || {}, k = WER[String(o.osm_brand || o.osm_name || '').toLowerCase()], w = i.product; if (!k || !w || !w.product_name || i.duplicate_of) return null;
       if (i.date < alt && !/netto|lidl|edeka|markt|penny/.test(k)) return null; // ältere Meldungen nur bei Läden, die selbst wenig veröffentlichen
@@ -225,10 +217,8 @@ const LESER = {
 };
 /** Welche Adressen gehören zu einer Quelle? `weiter` liefert bei mehrseitigen Quellen die übrigen Seiten. */
 const QUELLEN = {
-  norddauer: {std: 168, gross: 1, l: ['nord', 'lidl', 'penny', 'netto', 'kauf', 'edeka', 'markt', 'norma'], u: () => Object.keys(NORD_SEITEN).map(x => `https://www.aldi-nord.de/sortiment/${x}.html`),
+  norddauer: {std: 168, gross: 1, l: ['nord'], u: () => Object.keys(NORD_SEITEN).map(x => `https://www.aldi-nord.de/sortiment/${x}.html`),
     weiter: (h, u) => { const o = u.match(/sortiment\/([^.]+)/)[1]; return [...new Set([...h.matchAll(new RegExp('"path":"(/sortiment/' + o + '/[a-z0-9-]+)"', 'g')), ...h.matchAll(new RegExp('\\\\"path\\\\":\\\\"(/sortiment/' + o + '/[a-z0-9-]+)\\\\"', 'g'))].map(m => m[1]))].filter(x => !/tragetaschen|editionsweine/.test(x)).map(x => `https://www.aldi-nord.de${x}.html`); }},
-  norma: {std: 12, l: ['norma'], u: () => ['https://www.norma-online.de/de/angebote/'],
-    weiter: h => [...new Set([...h.matchAll(/href="(\/de\/angebote\/ab-[^"?]*-t-\d+\/)"/g)].map(m => m[1]))].filter(x => !/startschuss|vogelfutter|kfz|heimwerker|style|stylish|wohlfuehlen|licht|naechte/.test(x)).slice(0, 40).map(x => 'https://www.norma-online.de' + x)},
   penny: {std: 12, l: ['penny'], u: () => ['https://www.penny.de/angebote']},
   nord: {std: 12, l: ['nord'], u: () => ['https://www.aldi-nord.de/angebote.html']},
   kauf: {std: 12, l: ['kauf'], u: () => ['https://filiale.kaufland.de/angebote/uebersicht.html']},
@@ -253,7 +243,7 @@ function prospektLesen(d, tag = tagIso(new Date())) {
 /** Lädt eine Quelle. holen(url) -> Text */
 async function quelleLesen(q, einst, holen, stand = () => {}) {
   const Q = QUELLEN[q], erste = Q.u(einst), l = []; let fertig = 0, fehler = 0, gesamt = erste.length;
-  const eine = async u => { const t = await holen(u); const r = q === 'norma' ? LESER.norma(t, u) : LESER[q](t); l.push(...r); stand(++fertig / gesamt); return t; };
+  const eine = async u => { const t = await holen(u); const r = LESER[q](t); l.push(...r); stand(++fertig / gesamt); return t; };
   const kopf = await Promise.allSettled(erste.map(eine)); fehler += kopf.filter(x => x.status === 'rejected').length;
   if (fehler === erste.length) throw kopf[0].reason;
   if (Q.weiter) {
@@ -291,7 +281,7 @@ kartoffel|Kartoffeln|🥔|og|2000|g|229 ~ (?:speise|bio-?|frueh)?-?kartoffeln\\b
 suesskartoffel|Süßkartoffeln|🍠|og|1000|g|199 ~ suesskartoffeln?\\b ~ pommes|chips|fries|suppe|puree
 zwiebel|Zwiebeln|🧅|og|1000|g|129 ~ (?:gemuese|speise)?-?zwiebeln\\b ~ roest|ringe|brot|mett|suppe|silber|baguette|gewuerfelt|wurst|perl|blumen|granul|lauch|frueh
 knoblauch|Knoblauch|🧄|og|200|g|149 ~ knoblauch\\b ~ brot|baguette|sauce|pulver|butter|granul|dip|wurst|oel|creme|kraeuter|pfeffer|oliven|garnelen|salz|gewuerz|presse
-tomate|Tomaten|🍅|og|500|g|149 ~ (rispen|strauch|roma|cherry|datteln?|cocktail|mini|honig|snack|kirsch|fleisch|pflaumen|cherryrispen)?tomaten\\b ~ gehackt|getrocknet|passiert|geschaelt|stueckig|dose|suppe|mark|sauce|ketchup|ganze|mozz|saft|pesto|oel|kidney|feta|reis|creme|pulpo|thunfisch|hering|makrele|sardine|^k-classic tomaten$
+tomate|Tomaten|🍅|og|500|g|149 ~ (rispen|strauch|roma|cherry|datteln?|cocktail|mini|honig|snack|kirsch|fleisch|pflaumen|cherryrispen)?tomaten\\b ~ gehackt|getrocknet|passiert|geschaelt|stueckig|dose|suppe|mark|sauce|ketchup|ganze|mozz|saft|pesto|oel|kidney|feta|reis|creme|pulpo|thunfisch|hering|makrele|sardine|^k-classic tomaten$|mit kraeuter|mit basilikum|italienische tomaten
 gurke|Salatgurke|🥒|og|1|st|69 ~ (salat|bio-|schlangen|mini)gurken?\\b|^gurken?\\b ~ gewuerz|glas|essig|senf|cornichon|gewuerzgurken|snack|salz|relish|eingelegt|maske|topf
 paprika|Paprika|🫑|og|500|g|179 ~ paprika( mix| rot| spitz|mix| tricolore|, )|^(gemuese|spitz|rote |bio )?paprika$|spitzpaprika|gemuesepaprika|paprikaschoten ~ chips|pulver|gewuerz|sauce|edelsuess|creme|gefuellt|dip|frischkaese|salami|wurst|streifen|flips|geroestet|gegrillt|nuss
 moehre|Möhren|🥕|og|1000|g|99 ~ (speise|bio-?|bund|snack)?(moehren|karotten)\\b ~ saft|erbsen|salat|dose|brei|kuchen|suppe|glas|puree|brot
@@ -857,7 +847,6 @@ const wareZu = t => NAMEN.get(stamm(kern(t)));
 /* ---------- Preisvergleich ---------- */
 let P = [];            // alle geladenen Preise
 let VORBEI = [];       // abgelaufene Angebote aus alten Prospekten, zählen nie in der Rechnung
-const VOLL = new Set(); // Läden, deren ganzes Sortiment bekannt ist
 const merk = new Map(); // Artikel -> passende Preise
 /** Zeigt die Webseite nur den Preis mit App oder Karte, steht der Preis ohne App oft im Prospekt. Marke, Größe, Zeitraum und Preisspanne müssen passen. */
 function ohneApp(web, prospekt) {
@@ -873,9 +862,8 @@ function ohneApp(web, prospekt) {
 }
 /** Neue Preise übernehmen. quellen = {name: {z, l}} */
 function preiseSetzen(quellen) {
-  P = []; VORBEI = []; merk.clear(); VOLL.clear(); const fest = {}, alle = Object.values(quellen).flatMap(q => q.l), dazu = ohneApp(alle, alle.filter(x => x.y));
-  for (let x of alle) { if (x.y) continue; if (dazu.has(x)) x = {...x, p: dazu.get(x)}; x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); if (!x.a && !x.d) fest[x.k] = (fest[x.k] || 0) + 1; }
-  for (const k in fest) if (fest[k] > 400) VOLL.add(k);
+  P = []; VORBEI = []; merk.clear(); const alle = Object.values(quellen).flatMap(q => q.l), dazu = ohneApp(alle, alle.filter(x => x.y));
+  for (let x of alle) { if (x.y || !LAEDEN[x.k]) continue; if (dazu.has(x)) x = {...x, p: dazu.get(x)}; x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); }
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
 const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander
@@ -918,9 +906,9 @@ function packungen(x, a) {
 }
 /** Mittlerer Wert. Bei gerader Anzahl zwischen den beiden mittleren, aber nah am kleineren: ein einzelner teurer Preis soll nicht alles verzerren */
 const mitte = l => { const s = [...l].sort((a, b) => a - b), n = s.length; if (!n) return 0; const a = s[(n - 1) >> 1], b = s[n >> 1]; return Math.round(Math.min((a + b) / 2, a * 1.25)); };
-/** Was kostet der Eintrag normalerweise, wenn ein Laden keinen Preis zeigt? */
-function schaetzung(a) {
-  // Je Laden der günstigste Normalpreis, davon die Mitte: so wird ein Laden ohne Daten weder bevorzugt noch benachteiligt
+/** Üblicher Preis eines Eintrags. Nur für den Preisalarm („ist das Angebot wirklich günstig?“), wird nie angezeigt oder mitgerechnet */
+function ueblich(a) {
+  // Je Laden der günstigste Normalpreis, davon die Mitte: ein einzelner Laden soll nicht den Ausschlag geben
   const l = treffer(a), je = {}; for (const x of l) if (!x.a && !x.q && x.p) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k]) je[x.k] = p; }
   const fest = Object.values(je); if (fest.length) return mitte(fest);
   const pro = l.filter(x => x.q && x.p).map(x => x.p * packungen(x, a)); if (pro.length && !a.w) return mitte(pro); // Normalpreise aus Prospekten sind meist Markenware
@@ -940,13 +928,12 @@ function preiseIn(a, k, o) {
   let l = treffer(a).filter(x => x.k === k && gilt(x, o.tag) && zuzahlen(x, o.app)); if (eig.length) l = l.filter(x => !x.d).concat(eig);
   return l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; }).sort((x, y) => x.p - y.p || (y.x.m || 0) - (x.x.m || 0));
 }
-/** Bester Preis in einem Laden: {p, st, x} echt, {p, ca} geschätzt oder null. `stattdessen` = teureres echtes Angebot */
-function besterPreis(a, k, o) {
-  const [b] = preiseIn(a, k, o), ca = schaetzung(a); if (!b) return ca ? {p: ca, ca: 1} : null;
-  // Zeigt der Laden nur ein teureres Markenangebot, hat er trotzdem die einfache Variante im Regal (außer wenn das ganze Sortiment bekannt ist)
-  if (a.w && !VOLL.has(k) && (b.x.a || b.x.q) && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
-  return b;
-}
+/** Bester bekannter Preis in einem Laden: {p, st, x} oder null. Es wird nichts geschätzt. */
+const besterPreis = (a, k, o) => preiseIn(a, k, o)[0] || null;
+/** Ist ein Preis ein zeitlich begrenztes Angebot, ein fester Preis oder vom Nutzer eingetragen? */
+const preisArt = x => x.eigen ? 'eigen' : x.a ? 'angebot' : 'fest';
+/** Günstigster Festpreis in einem Laden */
+const festPreis = (a, k, o) => preiseIn(a, k, o).find(q => preisArt(q.x) === 'fest') || null;
 /** Grundpreis einer Packung in Cent: {w, e: 'kg' | 'l' | 'st'}, null wenn die Packungsgröße fehlt oder unsinnig klein ist */
 const grundpreis = (x, p) => !p || !x.m || x.m < (x.e === 'st' ? 2 : 5) ? null : x.e === 'st' ? {w: p / x.m, e: 'st'} : {w: p / x.m * 1000, e: x.e === 'g' ? 'kg' : 'l'};
 /** Sortierung nach Grundpreis: Kilo und Liter zuerst, dann Stück, Unbekanntes ans Ende */
@@ -957,26 +944,26 @@ function kiloBester(a, laeden, o) {
   const st = l.filter(q => q.g.e === 'st').length, will = a.w ? WAREN[a.w].e === 'st' : st > l.length / 2; // Stück und Kilo nicht mischen
   return l.filter(q => (q.g.e === 'st') === will).sort((p, q) => p.g.w - q.g.w)[0] || null;
 }
-/** Vergleicht eine Liste in allen Läden: {laeden: [...], mix: {1: ..., 2: ..., 3: ...}, ohne: [...]} */
+/** Vergleicht eine Liste in allen Läden: {laeden: [...], mix: {1: ..., 2: ..., 3: ...}, ohne: [...], anzahl}. Mehr bekannte Preise gehen vor, erst dann zählt die Summe: sonst sähe ein Laden billig aus, nur weil Preise fehlen. */
 function vergleichen(liste, laeden, o) {
-  const ohne = [], tab = []; 
+  const ohne = [], tab = [];
   for (const a of liste) { const r = {}; for (const k of laeden) r[k] = besterPreis(a, k, o); if (Object.values(r).some(Boolean)) tab.push({a, r}); else ohne.push(a); }
   const plan = ks => {
-    let p = 0, ca = 0; const je = {}; ks.forEach(k => je[k] = []);
+    let p = 0, da = 0; const je = {}, fehlt = []; ks.forEach(k => je[k] = []);
     for (const {a, r} of tab) {
-      let b = null, bk = null; for (const k of ks) { const q = r[k]; if (q && (!b || q.p < b.p || (q.p === b.p && b.ca && !q.ca))) { b = q; bk = k; } }
-      p += b.p; if (b.ca) ca += b.p; je[bk].push({a, ...b});
+      let b = null, bk = null; for (const k of ks) { const q = r[k]; if (q && (!b || q.p < b.p)) { b = q; bk = k; } }
+      if (!b) { fehlt.push(a); continue; } p += b.p; da++; je[bk].push({a, ...b});
     }
-    return {ks, p, ca, echt: tab.length - Object.values(je).flat().filter(x => x.ca).length, je, n: ks.filter(k => je[k].length).length};
+    return {ks, p, da, fehlt, je, n: ks.filter(k => je[k].length).length};
   };
-  const besser = (x, y) => !y || x.p < y.p || (x.p === y.p && (x.n < y.n || (x.n === y.n && x.echt > y.echt)));
-  const einzeln = laeden.map(k => plan([k])).sort((x, y) => x.p - y.p || y.echt - x.echt), mix = {1: einzeln[0]};
+  const besser = (x, y) => !y || x.da > y.da || (x.da === y.da && (x.p < y.p || (x.p === y.p && x.n < y.n)));
+  const einzeln = laeden.map(k => plan([k])).sort((x, y) => y.da - x.da || x.p - y.p), mix = {1: einzeln[0]};
   for (const g of [2, 3]) { let b = mix[g - 1]; const geh = (i, ks) => { if (ks.length === g) { const p = plan(ks); if (besser(p, b)) b = p; return; } for (let j = i; j < laeden.length; j++) geh(j + 1, [...ks, laeden[j]]); }; if (tab.length > 1) geh(0, []); mix[g] = b; }
   return {laeden: einzeln, mix, ohne, anzahl: tab.length};
 }
 
 /* ---------- Kassenbon lesen (läuft ganz auf dem Gerät, das Foto wird nirgends hochgeladen) ---------- */
-const BON_LADEN = [[/markt\s?kauf/, 'markt'], [/kauf[lit]and/, 'kauf'], [/pen[nmh]{1,2}y/, 'penny'], [/\bnorma\b/, 'norma'], [/\b[li][il]d[li]\b/, 'lidl'], [/ede[kh]a|\be\s?center\b/, 'edeka'], [/\ba[li]d[il]\b/, 'aldi'], [/\bnetto\b|netto-online|netto marken/, 'netto']];
+const BON_LADEN = [[/markt\s?kauf/, 'markt'], [/kauf[lit]and/, 'kauf'], [/pen[nmh]{1,2}y/, 'penny'], [/\b[li][il]d[li]\b/, 'lidl'], [/ede[kh]a|\be\s?center\b/, 'edeka'], [/\ba[li]d[il]\b/, 'aldi'], [/\bnetto\b|netto-online|netto marken/, 'netto']];
 const BON_ENDE = /^\W*(?:su[mn]{1,2}e\b|gesa[mn]t|total|zu zahlen|betrag|zwischensu[mn]|endsu[mn]|sum\b|bar\b|karte|ec-|girocard|kartenzahlung|gegeben|r[uü]ckgeld|mwst|steuer)/i;
 const BON_NICHT = /pfand|leergut|rabatt|coupon|gutschein|nachlass|preisvorteil|lidl plus|payback|ersparnis|storno|treuepunkt|tragetasche|^\W*(?:eur|€|tel|ust|datum|bon|kasse|filiale|str\.)\b/i;
 const BON_ZAEHLT = /pfand|leergut|rabatt|coupon|gutschein|nachlass|preisvorteil|lidl plus|ersparnis|treue|tasche/i, BON_MINUS = /rabatt|coupon|gutschein|nachlass|preisvorteil|lidl plus|ersparnis|leergut/i;
@@ -1152,8 +1139,13 @@ const opt = () => ({tag: heute(), app: D.app, eigene: D.eigene}), offen = () => 
 const nameVon = a => a.w ? WAREN[a.w].n : a.t, emoVon = a => a.w ? WAREN[a.w].i : '🛒';
 const groesse = (m, e) => !m ? '' : e === 'st' ? m + '\u00a0Stück' : m >= 1000 ? String(Math.round(m / 10) / 100).replace('.', ',') + (e === 'g' ? '\u00a0kg' : '\u00a0l') : m + '\u00a0' + e;
 const produkt = x => [x.b, x.n].filter(Boolean).join(' ');
+/** Deutliches Schild: Angebot (gelb, mit Zeitraum), Festpreis (grüner Rand) oder eigener Preis */
+const artSchild = (x, kurz) => { const a = preisArt(x); return a === 'eigen' ? '<span class="art">Dein Preis</span>' : a === 'fest' ? '<span class="art fest">Festpreis</span>' : `<span class="art angebot">Angebot${kurz ? '' : x.v > heute() ? ' ab ' + datum(x.v) : x.t ? ' bis ' + datum(x.t) : ''}</span>`; };
+/** Woher stammt ein Festpreis? */
+const herkunft = x => x.eigen ? 'eingetragen am ' + datum(x.d) : x.q ? 'laut Prospekt vom ' + datum(x.d) : x.d ? 'gemeldet am ' + datum(x.d) : '';
+const farbig = (x, t) => `<span class="${x.a ? 'schild' : ''}">${t}</span>`;
 /** Artikel in den eigenen Läden: günstigster Preis über alle */
-function bester(a) { let b = null; for (const k of D.laeden) { const q = besterPreis(a, k, opt()); if (q && !q.ca && (!b || q.p < b.p)) b = {...q, k}; } return b; }
+function bester(a) { let b = null; for (const k of D.laeden) { const q = besterPreis(a, k, opt()); if (q && (!b || q.p < b.p)) b = {...q, k}; } return b; }
 
 /* ---------- Preise holen ---------- */
 const warte = {}; let nr = 0;
@@ -1192,15 +1184,15 @@ function malen() {
 }
 const gehe = s => { S = s; $('#seite').scrollTop = 0; malen(); };
 function unten() {
-  const l = offen(); if (!l.length || !D.laeden.length || !P.length) return ''; const v = vergleichen(l, D.laeden, opt()); if (!v.anzahl) return ''; const e = v.mix[1], z = v.mix[2], s = e.p - z.p;
-  return `<button data-s="vergleich"><span class="txt"><b>${v.laeden[1] && v.laeden[1].p === e.p ? 'Mehrere Läden sind gleich günstig' : LAEDEN[e.ks[0]].n + ' ist am günstigsten'}</b><small>${s >= 50 && z.n > 1 ? `Mit 2 Läden sparst du noch ${z.ca || e.ca ? 'ca. ' : ''}${euro(s)}` : 'Tippe für den ganzen Vergleich'}</small></span><span class="preis" style="font-size:20px">${e.ca ? 'ca. ' : ''}${euro(e.p)}</span></button>`;
+  const l = offen(); if (!l.length || !D.laeden.length || !P.length) return ''; const v = vergleichen(l, D.laeden, opt()); if (!v.anzahl) return ''; const e = v.mix[1], z = v.mix[2], s = e.p - z.p, zwei = v.laeden[1], n = LAEDEN[e.ks[0]].n;
+  return `<button data-s="vergleich"><span class="txt"><b>${zwei && zwei.da === e.da ? zwei.p === e.p ? 'Mehrere Läden sind gleich günstig' : n + ' ist am günstigsten' : 'Bei ' + n + ' sind die meisten Preise bekannt'}</b><small>${e.da} von ${l.length} Preisen bekannt${z.da > e.da ? `, mit 2 Läden ${z.da}` : s >= 50 && z.n > 1 ? `. Mit 2 Läden sparst du ${euro(s)}` : ''}</small></span><span class="preis" style="font-size:20px">${euro(e.p)}</span></button>`;
 }
 const SEITE = {
   liste() {
     const eingabe = `<form class="such" data-f="neu"><input class="feld" id="neu" placeholder="Was brauchst du?" autocomplete="off" enterkeyhint="done" maxlength="60" aria-label="Artikel hinzufügen"><button type="button" class="rund" data-a="scan" aria-label="Barcode scannen">${ic('scan')}</button><button type="button" class="rund" data-a="katalog" aria-label="Aus Bildern auswählen">${ic('kacheln')}</button></form><div id="vor"></div>`;
     if (!D.liste.length) return eingabe + `<div class="leer"><div class="gross">🛒</div><b>Deine Liste ist leer</b>Tippe oben etwas ein oder wähle aus den Bildern aus.</div><button class="btn gelb" data-a="katalog">${ic('kacheln')}Artikel auswählen</button>`;
-    const z = a => { const b = bester(a), ca = !b && schaetzung(a), e = a.w && WAREN[a.w];
-      return `<div class="zeile ${a.ok ? 'weg' : ''}"><button data-a="ok" data-i="${a.id}" aria-label="${esc(nameVon(a))} abhaken"><span class="haken">${ic('ok')}</span></button><button class="txt" style="text-align:left" data-a="artikel" data-i="${a.id}"><b>${emoVon(a)} ${esc(nameVon(a))}</b><small>${a.ok ? '' : b ? `<span class="preis">${euro(b.p)}</span> bei ${LAEDEN[b.k].n}` : ca ? `ca. ${euro(ca)}` : 'Kein Preis bekannt'}${e && !a.ok ? ' · ' + groesse(e.m * a.q, e.e) : ''}</small></button>${a.ok ? '' : `<span class="menge"><button data-a="minus" data-i="${a.id}" aria-label="Weniger">−</button><span>${a.q}</span><button data-a="mehr" data-i="${a.id}" aria-label="Mehr">+</button></span>`}</div>`; };
+    const z = a => { const b = bester(a), e = a.w && WAREN[a.w];
+      return `<div class="zeile ${a.ok ? 'weg' : ''}"><button data-a="ok" data-i="${a.id}" aria-label="${esc(nameVon(a))} abhaken"><span class="haken">${ic('ok')}</span></button><button class="txt" style="text-align:left" data-a="artikel" data-i="${a.id}"><b>${emoVon(a)} ${esc(nameVon(a))}</b><small>${a.ok ? '' : b ? `<span class="preis">${euro(b.p)}</span> ${artSchild(b.x, 1)}<br>bei ${LAEDEN[b.k].n}${b.x.a && b.x.t ? ' · bis ' + datum(b.x.t) : ''}` : 'Kein Preis bekannt'}${e && !a.ok ? ' · ' + groesse(e.m * a.q, e.e) : ''}</small></button>${a.ok ? '' : `<span class="menge"><button data-a="minus" data-i="${a.id}" aria-label="Weniger">−</button><span>${a.q}</span><button data-a="mehr" data-i="${a.id}" aria-label="Mehr">+</button></span>`}</div>`; };
     let h = eingabe; for (const [g, n] of [...Object.entries(GRUPPEN), ['', 'Sonstiges']]) { const l = offen().filter(a => (a.w ? WAREN[a.w].g : '') === g); if (l.length) h += `<h2>${n}</h2><div class="karte">${l.map(z).join('')}</div>`; }
     const f = D.liste.filter(a => a.ok); if (f.length) h += `<h2>Im Wagen</h2><div class="karte">${f.map(z).join('')}</div><button class="btn hell" data-a="aufraeumen">${ic('muell')}Abgehakte entfernen</button>`;
     return h + `<button class="btn hell" data-a="teilen">${ic('teil')}Liste teilen</button>`;
@@ -1209,25 +1201,25 @@ const SEITE = {
     const l = D.liste; if (!l.length) return `<div class="leer"><div class="gross">🧾</div><b>Noch nichts zu vergleichen</b>Setz zuerst Artikel auf deine Liste.</div><button class="btn gelb" data-s="liste">Zur Liste</button>`;
     if (!D.laeden.length) return `<div class="leer"><b>Kein Laden ausgewählt</b>Unter „Mehr“ kannst du deine Läden einschalten.</div>`;
     if (!P.length) return `<div class="leer"><div class="gross">🧾</div><b>${laeuft ? 'Preise werden geladen' : 'Noch keine Preise'}</b>${laeuft ? 'Beim ersten Mal dauert das einen Moment.' : 'Dafür brauchst du kurz Internet.'}</div>${laeuft ? '' : `<button class="btn gelb" data-a="neu-laden">${ic('neu')}Preise laden</button>`}`;
-    const v = vergleichen(l, D.laeden, opt()), m = v.mix[D.max], e = v.mix[1], teuer = v.laeden[v.laeden.length - 1];
-    const bz = x => `<button class="bonz ${x.a.ok ? 'weg' : ''}" data-a="ok" data-i="${x.a.id}"><span class="haken">${ic('ok')}</span><span class="txt"><b>${esc(nameVon(x.a))}</b><small>${x.ca ? 'geschätzt, ' + (x.a.w ? groesse(WAREN[x.a.w].m * x.a.q, WAREN[x.a.w].e) : 'kein Preis bekannt') : `${x.st > 1 ? x.st + ' × ' : ''}${esc(produkt(x.x))}${x.x.m && !falten(x.x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.x.m, x.x.e) : ''}${!x.x.p || (D.app && x.x.x && x.x.x < x.x.p) ? ', nur mit App oder Karte' : ''}`}</small></span><span class="preis ${x.ca ? 'ca' : ''}"><span class="${x.x && x.x.a ? 'schild' : ''}">${x.ca ? 'ca. ' : ''}${euro(x.p)}</span></span></button>`;
-    const spar = e.p - m.p, weg = teuer ? teuer.p - m.p : 0;
-    return `<div class="wahl">${[1, 2, 3].map(n => `<button data-a="max" data-n="${n}" aria-pressed="${D.max === n}">${n === 1 ? '1 Laden' : 'Bis ' + n + ' Läden'}</button>`).join('')}</div>` + (v.anzahl ? `<div style="filter:drop-shadow(0 4px 8px #17213a26)"><div class="bon" style="filter:none"><div class="summe"><span>${m.ca ? 'Zusammen ca.' : 'Zusammen'}</span><b>${euro(m.p)}</b></div><small class="klein">${m.echt} von ${v.anzahl} Preisen ${m.echt === 1 ? 'ist' : 'sind'} echt${m.ca ? ', der Rest ist geschätzt' : ''}.</small>${spar > 0 ? `<div class="spar">${m.ca || e.ca ? 'ca. ' : ''}${euro(spar)} günstiger als alles bei ${LAEDEN[e.ks[0]].n}</div>` : D.max > 1 && m.n === 1 ? '<div class="klein">Mehr Läden bringen heute nichts.</div>' : ''}${m.ks.filter(k => m.je[k].length).map(k => `<hr><div class="kopf">${schild(k)}<span class="preis">${euro(m.je[k].reduce((s, x) => s + x.p, 0))}</span></div>${m.je[k].map(bz).join('')}`).join('')}</div></div>` : '') +
-      (v.ohne.length ? `<div class="hin"><b>Ohne Preis:</b> ${v.ohne.map(a => esc(nameVon(a))).join(', ')}. Diese Artikel fehlen in der Rechnung.</div>` : '') +
-      (v.anzahl ? `<h2>Alles in einem Laden</h2><div class="karte">${v.laeden.map((x, i) => `<button class="zeile rang ${i ? '' : 'erst'}" data-a="laden" data-k="${x.ks[0]}"><span class="txt">${schild(x.ks[0])}<small style="margin-top:4px">${x.echt} von ${v.anzahl} Preisen echt</small><div class="balken"><i style="width:${Math.round(x.p / teuer.p * 100)}%"></i></div></span><span class="preis ${x.ca ? 'ca' : ''}">${x.ca ? 'ca. ' : ''}${euro(x.p)}</span></button>`).join('')}</div>` : '') +
-      (weg > 0 ? `<p class="klein" style="margin:10px 2px">Zum teuersten Laden sparst du ${m.ca || teuer.ca ? 'ca. ' : ''}${euro(weg)}. Gerechnet wird ohne Pfand.</p>` : '') + `<button class="btn hell" data-a="teilen">${ic('teil')}Einkaufsplan teilen</button>`;
+    const v = vergleichen(l, D.laeden, opt()), m = v.mix[D.max], e = v.mix[1], N0 = l.length, namen = l => l.map(a => esc(nameVon(a))).join(', '), gleich = v.laeden.filter(x => x.da === e.da), teuer = gleich[gleich.length - 1], alle = m ? Object.values(m.je).flat() : [], za = alle.filter(x => preisArt(x.x) === 'angebot').length;
+    const bz = x => `<button class="bonz ${x.a.ok ? 'weg' : ''}" data-a="ok" data-i="${x.a.id}"><span class="haken">${ic('ok')}</span><span class="txt"><b>${esc(nameVon(x.a))}</b><small>${`${x.st > 1 ? x.st + ' × ' : ''}${esc(produkt(x.x))}${x.x.m && !falten(x.x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.x.m, x.x.e) : ''}${!x.x.p || (D.app && x.x.x && x.x.x < x.x.p) ? ', nur mit App oder Karte' : ''}`}</small><small>${artSchild(x.x)} ${herkunft(x.x)}</small></span><span class="preis">${farbig(x.x, euro(x.p))}</span></button>`;
+    const spar = m && m.da === e.da ? e.p - m.p : 0, weg = m && teuer && m.da === teuer.da ? teuer.p - m.p : 0;
+    return `<div class="wahl">${[1, 2, 3].map(n => `<button data-a="max" data-n="${n}" aria-pressed="${D.max === n}">${n === 1 ? '1 Laden' : 'Bis ' + n + ' Läden'}</button>`).join('')}</div>` + (v.anzahl ? `<div style="filter:drop-shadow(0 4px 8px #17213a26)"><div class="bon" style="filter:none"><div class="summe"><span>Zusammen</span><b>${euro(m.p)}</b></div><small class="klein">${m.da} von ${N0} Preisen bekannt: ${za} ${za === 1 ? 'Angebot' : 'Angebote'}, ${m.da - za} ${m.da - za === 1 ? 'fester Preis' : 'feste Preise'}.</small>${m.fehlt.length ? `<small class="klein"><b>Hier ohne Preis:</b> ${namen(m.fehlt)}</small>` : ''}${m.da > e.da ? `<div class="spar">${m.da - e.da} ${m.da - e.da === 1 ? 'Preis' : 'Preise'} mehr als bei ${LAEDEN[e.ks[0]].n} allein</div>` : spar > 0 ? `<div class="spar">${euro(spar)} günstiger als alles bei ${LAEDEN[e.ks[0]].n}</div>` : D.max > 1 && m.n === 1 ? '<div class="klein">Mehr Läden bringen heute nichts.</div>' : ''}${m.ks.filter(k => m.je[k].length).map(k => `<hr><div class="kopf">${schild(k)}<span class="preis">${euro(m.je[k].reduce((s, x) => s + x.p, 0))}</span></div>${m.je[k].map(bz).join('')}`).join('')}</div></div>` : '') +
+      (v.ohne.length ? `<div class="hin"><b>In keinem deiner Läden bekannt:</b> ${namen(v.ohne)}. Diese Artikel fehlen in der Rechnung.</div>` : '') +
+      (v.anzahl ? `<h2>Alles in einem Laden</h2><p class="klein" style="margin:0 2px 8px">Oben steht, wo die meisten Preise bekannt sind. Direkt vergleichen lassen sich nur Läden mit gleich vielen Preisen.</p><div class="karte">${v.laeden.map((x, i) => `<button class="zeile rang ${i ? '' : 'erst'}" data-a="laden" data-k="${x.ks[0]}"><span class="txt">${schild(x.ks[0])}<small style="margin-top:4px">${x.da} von ${N0} Preisen bekannt</small><div class="balken"><i style="width:${Math.round(x.da / N0 * 100)}%"></i></div></span><span class="preis">${x.da ? euro(x.p) : '–'}</span></button>`).join('')}</div>` : '') +
+      (weg > 0 ? `<p class="klein" style="margin:10px 2px">Zu ${LAEDEN[teuer.ks[0]].n} sparst du ${euro(weg)}. Gerechnet wird ohne Pfand.</p>` : '') + `<button class="btn hell" data-a="teilen">${ic('teil')}Einkaufsplan teilen</button>`;
   },
   preise: () => `<div class="such"><input class="feld" id="such" type="search" placeholder="Artikel oder Marke suchen" value="${esc(suche)}" autocomplete="off" aria-label="Preise suchen"><button class="rund" data-a="scan" aria-label="Barcode scannen">${ic('scan')}</button></div><div class="chips"><button class="chip" data-a="filter" data-k="" aria-pressed="${!filter}">Alle</button>${D.laeden.map(k => `<button class="chip" data-a="filter" data-k="${k}" aria-pressed="${filter === k}">${LAEDEN[k].n}</button>`).join('')}</div><div id="erg"></div>`,
   mehr() {
     const z = (a, i, t, u, r = '') => `<button class="zeile" data-a="${a}">${ic(i)}<span class="txt"><b>${t}</b><small>${u}</small></span>${r}</button>`, sch = (a, k, an, t, u) => `<button class="zeile" role="switch" aria-checked="${an}" data-a="${a}" data-k="${k}"><span class="txt">${t}<small>${u}</small></span><span class="schalt"></span></button>`;
-    const U = {nord: 'Normalpreise und Angebote', norma: 'Angebote', penny: 'Angebote, dazu Normalpreise aus Prospekten', kauf: 'Angebote, dazu Normalpreise aus Prospekten', lidl: 'Prospekt, Teil des Sortiments und gemeldete Preise', netto: 'Prospekt und gemeldete Preise', edeka: D.edeka && !WEB ? esc(D.edeka.n) : 'Nur bundesweite Angebote', markt: WEB ? 'Hier geschätzt. Echte Angebote zeigt die Android-App.' : D.markt ? esc(D.markt.n) : 'Bitte Filiale wählen, sonst wird nur geschätzt'};
+    const U = {nord: 'Festpreise und Angebote', penny: 'Angebote, dazu Festpreise aus Prospekten', kauf: 'Angebote, dazu Festpreise aus Prospekten', lidl: 'Prospekt, Teil des Sortiments und gemeldete Preise', netto: 'Prospekt und gemeldete Preise', edeka: D.edeka && !WEB ? esc(D.edeka.n) : 'Nur bundesweite Angebote', markt: WEB ? 'Hier keine Angebote. Die zeigt die Android-App.' : D.markt ? esc(D.markt.n) : 'Bitte Filiale wählen, sonst fehlen die Angebote'};
     return `<div class="karte">${z('bon', 'foto', 'Kassenbon fotografieren', 'Echte Preise aus deinem Einkauf merken')}${z('eigene', 'bon', 'Meine Preise', D.eigene.length ? D.eigene.length + ' gemerkt' : 'Noch keine')}${WEB ? '' : z('alarme', 'glocke', 'Preisalarm', D.alarm.length ? D.alarm.length + ' Artikel beobachtet' : 'Bescheid bekommen, wenn etwas im Angebot ist')}</div>
     <h2>Meine Läden</h2><div class="karte">${Object.keys(LAEDEN).map(k => sch('laden-an', k, D.laeden.includes(k), schild(k), U[k])).join('')}</div>
     ${WEB ? '' : `<div class="karte" style="margin-top:12px">${z('filiale-edeka', 'lupe', 'Edeka-Filiale wählen', 'Dann siehst du alle Angebote deiner Filiale')}${z('filiale-markt', 'lupe', 'Marktkauf-Filiale wählen', 'Nötig für echte Marktkauf-Preise')}</div>`}
     <h2>Rechnen</h2><div class="karte">${sch('app', '', D.app, '<b>App- und Kartenpreise mitrechnen</b>', 'Preise, die nur mit Penny App, Edeka App oder Kaufland Card gelten')}</div>
     <h2>Aussehen</h2><div class="wahl">${[['auto', 'Wie Handy'], ['hell', 'Hell'], ['dunkel', 'Dunkel']].map(([d, t]) => `<button data-a="design" data-k="${d}" aria-pressed="${D.design === d}">${t}</button>`).join('')}</div>
     <h2>Daten</h2><div class="karte">${z('neu-laden', 'neu', 'Preise neu laden', quellenText())}${z('sichern', 'teil', 'Sicherung speichern', 'Liste, eigene Preise und Einstellungen')}<label class="zeile">${ic('neu')}<span class="txt"><b>Sicherung einlesen</b><small>Ersetzt die jetzigen Daten</small></span><input type="file" id="zurueck" accept=".json,application/json" hidden></label>${WEB ? `<a class="zeile" style="color:inherit;text-decoration:none" href="https://github.com/xJustSmileee/JustCart/releases/latest" target="_blank" rel="noopener">${ic('teil')}<span class="txt"><b>Android-App laden</b><small>Mit Preisalarm und deiner Edeka- oder Marktkauf-Filiale. Webapp-Version ${VERSION}</small></span></a>` : z('update', 'neu', 'Nach App-Update suchen', 'Version ' + VERSION)}</div>
-    <div class="hin">Preise können je Filiale abweichen. Fehlende Preise schätzt JustCart aus den Normalpreisen der anderen Läden und zeigt sie mit „ca.“ an.</div><p class="klein">Quellen: Angebotsseiten von Penny, ALDI Nord, Kaufland, Lidl, Norma und Edeka, dazu Prospekte der letzten Monate von Penny, Lidl, Netto, Kaufland und ALDI Nord. Gemeldete Preise: Open Prices von Open Food Facts, Lizenz ODbL. JustCart gehört zu keinem dieser Läden.</p>`;
+    <div class="hin">Preise können je Filiale abweichen. JustCart schätzt nichts: Fehlt ein Preis, steht „Kein Preis bekannt“ da.<br><br>${artSchild({a: 1})} gilt nur für kurze Zeit, meist eine Woche.<br>${artSchild({})} ist der normale Preis ohne Angebot. Steht ein Datum dabei, kann er sich seitdem geändert haben.</div><p class="klein">Quellen: Angebotsseiten von Penny, ALDI Nord, Kaufland, Lidl und Edeka, dazu Prospekte der letzten Monate von Penny, Lidl, Netto, Kaufland und ALDI Nord. Gemeldete Preise: Open Prices von Open Food Facts, Lizenz ODbL. JustCart gehört zu keinem dieser Läden.</p>`;
   }
 };
 const quellenText = () => { const f = Object.keys(status).filter(noetig); return laeuft ? 'Wird gerade geladen …' : f.length ? 'Nicht erreichbar: ' + [...new Set(f.map(q => q === 'offen' ? 'gemeldete Preise' : LAEDEN[QUELLEN[q].l[0]].n))].join(', ') : `${P.length.toLocaleString('de-DE')} Preise geladen`; };
@@ -1236,17 +1228,18 @@ const quellenText = () => { const f = Object.keys(status).filter(noetig); return
 const kategorieFrei = x => !/weco|feuerwerk|rakete|batterie|parkside|cleanmaxx|staubsaug|wischmop|dampfrein|socken|hose|jacke|shirt|pullover|spielzeug|matratze|pfanne$/.test(x.f);
 const GRUND = {kg: 'Kilo', l: 'Liter', st: 'Stück'};
 const grundText = (x, p) => { const g = grundpreis(x, p); return !g ? '' : g.e === 'st' && g.w < 10 ? euro(g.w * 100) + ' pro 100 Stück' : euro(g.w) + ' pro ' + GRUND[g.e]; };
-function karteX(x) { const p = zuzahlen(x, D.app) || x.x, app = !x.p || (D.app && x.x && x.x < x.p); return `<button class="zeile" data-a="produkt" data-x="${P.indexOf(x)}"><span class="txt"><b>${esc(produkt(x))}</b><small>${schild(x.k)} ${[groesse(x.m, x.e), grundText(x, p), app ? 'nur mit App oder Karte' : '', x.a ? (x.v > heute() ? 'ab ' + datum(x.v) : x.t ? 'bis ' + datum(x.t) : 'Angebot') : x.q ? 'Normalpreis vom ' + datum(x.d) : x.d ? 'gemeldet am ' + datum(x.d) : ''].filter(Boolean).join(' · ')}</small></span><span class="preis"><span class="${x.a ? 'schild' : ''}">${euro(p)}</span>${x.s ? `<small style="text-decoration:line-through;font-weight:400">${euro(x.s)}</small>` : ''}</span></button>`; }
+function karteX(x) { const p = zuzahlen(x, D.app) || x.x, app = !x.p || (D.app && x.x && x.x < x.p); return `<button class="zeile" data-a="produkt" data-x="${P.indexOf(x)}"><span class="txt"><b>${esc(produkt(x))}</b><small>${schild(x.k)} ${[groesse(x.m, x.e), grundText(x, p), app ? 'nur mit App oder Karte' : '', herkunft(x)].filter(Boolean).join(' · ')}</small>${artSchild(x)}</span><span class="preis"><span class="${x.a ? 'schild' : ''}">${euro(p)}</span>${x.s ? `<small style="text-decoration:line-through;font-weight:400">${euro(x.s)}</small>` : ''}</span></button>`; }
 function ergebnis() {
-  const e = $('#erg'); if (!e) return; const tag = heute(), da = x => (filter ? x.k === filter : D.laeden.includes(x.k)) && (!x.t || x.t >= tag);
+  const e = $('#erg'); if (!e) return; const tag = heute(), da = x => (filter ? x.k === filter : D.laeden.includes(x.k)) && (!x.t || x.t >= tag) && (!D.art || preisArt(x) === D.art);
+  const wahl = `<div class="wahl">${[['', 'Alle Preise'], ['angebot', 'Angebote'], ['fest', 'Festpreise']].map(([k, t]) => `<button data-a="art" data-k="${k}" aria-pressed="${(D.art || '') === k}">${t}</button>`).join('')}</div>`;
   if (!suche.trim()) {
     const l = P.filter(x => da(x) && x.a && x.s && (!x.v || x.v <= tag) && kategorieFrei(x)).map(x => [1 - (x.p || x.x) / x.s, x]).sort((a, b) => b[0] - a[0]), je = {}, aus = [];
     for (const [r, x] of l) { je[x.k] = (je[x.k] || 0) + 1; if (filter || je[x.k] <= 8) aus.push(x); if (aus.length >= 40) break; }
-    e.innerHTML = aus.length ? `<h2>Stark reduziert</h2><div class="karte">${aus.map(karteX).join('')}</div>` : `<div class="leer"><b>${P.length ? 'Gerade keine Angebote mit altem Preis' : laeuft ? 'Preise werden geladen' : 'Noch keine Preise'}</b>${P.length ? 'Such oben nach einem Artikel.' : 'Dafür brauchst du kurz Internet.'}</div>`; return;
+    e.innerHTML = (D.art === 'fest' ? wahl + '<div class="leer"><b>Such nach einem Artikel</b>Festpreise findest du über die Suche oben.</div>' : aus.length ? wahl + `<h2>Stark reduziert</h2><div class="karte">${aus.map(karteX).join('')}</div>` : `<div class="leer"><b>${P.length ? 'Gerade keine Angebote mit altem Preis' : laeuft ? 'Preise werden geladen' : 'Noch keine Preise'}</b>${P.length ? 'Such oben nach einem Artikel.' : 'Dafür brauchst du kurz Internet.'}</div>`); return;
   }
   const f = falten(suche), w = [...new Set([wareZu(suche), ...Object.values(WAREN).filter(w => falten(w.n).includes(f))])].filter(Boolean).slice(0, 4);
   const zahl = x => zuzahlen(x, D.app) || x.x, gleich = wareZu(suche), l = [...new Set([...textSuche(suche, P.filter(da)), ...(gleich ? treffer({w: gleich.id, q: 1}).filter(da) : [])])].sort((a, b) => (D.kilo ? nachGrund(grundpreis(a, zahl(a)), grundpreis(b, zahl(b))) : 0) || zahl(a) - zahl(b));
-  e.innerHTML = (w.length ? `<h2>Preisvergleich</h2><div class="karte">${w.map(w => { const b = bester({w: w.id, q: 1}); return `<button class="zeile" data-a="ware" data-w="${w.id}"><span class="emo">${w.i}</span><span class="txt"><b>${w.n}</b><small>${groesse(w.m, w.e)}${b ? ' · am günstigsten bei ' + LAEDEN[b.k].n : ''}</small></span>${b ? `<span class="preis">${euro(b.p)}</span>` : ''}</button>`; }).join('')}</div>` : '') + (l.length ? `<h2>${l.length} Treffer</h2>${l.length > 1 ? `<div class="wahl"><button data-a="kilo" data-k="" aria-pressed="${!D.kilo}">Günstigste Packung</button><button data-a="kilo" data-k="1" aria-pressed="${!!D.kilo}">Günstigster Kilopreis</button></div>` : ''}<div class="karte">${l.slice(0, 80).map(karteX).join('')}</div>` : w.length ? '' : `<div class="leer"><b>Nichts gefunden</b>Versuch es mit einem kürzeren Wort.</div>`);
+  e.innerHTML = wahl + (w.length ? `<h2>Preisvergleich</h2><div class="karte">${w.map(w => { const b = bester({w: w.id, q: 1}); return `<button class="zeile" data-a="ware" data-w="${w.id}"><span class="emo">${w.i}</span><span class="txt"><b>${w.n}</b><small>${groesse(w.m, w.e)}${b ? ' · am günstigsten bei ' + LAEDEN[b.k].n : ''}</small></span>${b ? `<span class="preis">${farbig(b.x, euro(b.p))}<br>${artSchild(b.x, 1)}</span>` : ''}</button>`; }).join('')}</div>` : '') + (l.length ? `<h2>${l.length} Treffer</h2>${l.length > 1 ? `<div class="wahl"><button data-a="kilo" data-k="" aria-pressed="${!D.kilo}">Günstigste Packung</button><button data-a="kilo" data-k="1" aria-pressed="${!!D.kilo}">Günstigster Kilopreis</button></div>` : ''}<div class="karte">${l.slice(0, 80).map(karteX).join('')}</div>` : w.length ? '' : `<div class="leer"><b>Nichts gefunden</b>${D.art ? 'Tippe oben auf „Alle Preise“ oder versuch ein kürzeres Wort.' : 'Versuch es mit einem kürzeren Wort.'}</div>`);
 }
 
 /* ---------- Fenster ---------- */
@@ -1272,9 +1265,9 @@ function katListe(f) {
 }
 /** Preise eines Artikels in allen eigenen Läden */
 function artikel(a) {
-  const o = opt(), r = D.laeden.map(k => ({k, b: besterPreis(a, k, o), l: preiseIn(a, k, o)})).sort((x, y) => (x.b ? x.b.p + (x.b.ca ? .5 : 0) : 1e9) - (y.b ? y.b.p + (y.b.ca ? .5 : 0) : 1e9)), auf = D.liste.find(x => !x.ok && gleicherArtikel(x, a)), al = D.alarm.some(x => gleicherArtikel(x, a));
-  const bald = treffer(a).filter(x => x.v > o.tag && D.laeden.includes(x.k) && zuzahlen(x, o.app)).sort((x, y) => x.p - y.p).slice(0, 3), erst = r.findIndex(x => x.b && !x.b.ca), kb = kiloBester(a, D.laeden, o), alt = frueher(a, D.laeden).slice(0, 5), kbGleich = kb && erst >= 0 && r[erst].b.x === kb.x;
-  blatt(nameVon(a), `<p class="klein">${a.w ? 'Für ' + groesse(WAREN[a.w].m * a.q, WAREN[a.w].e) : a.q > 1 ? a.q + ' Packungen' : ''}</p><div class="karte" style="margin-top:8px">${r.map(({k, b}, i) => { const x = b && !b.ca && b.x, st = b && b.stattdessen; return `<div class="zeile"><span class="txt">${schild(k)} ${i === erst ? '<span class="spar klein" style="display:inline">am günstigsten' + (kbGleich ? ', auch pro ' + GRUND[kb.g.e] : '') + '</span>' : ''}<small style="margin-top:4px">${x ? `${b.st > 1 ? b.st + ' × ' : ''}${esc(produkt(x))}${x.m && !falten(x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.m, x.e) : ''}<br>${grundText(x, zuzahlen(x, D.app)) ? grundText(x, zuzahlen(x, D.app)) + '<br>' : ''}${x.eigen ? 'Dein Preis vom ' + datum(x.d) : x.q ? 'Normalpreis laut Prospekt vom ' + datum(x.d) : x.d ? 'Gemeldet am ' + datum(x.d) : x.a ? 'Angebot' + (x.t ? ' bis ' + datum(x.t) : '') : 'Normalpreis'}${!x.p || (D.app && x.x && x.x < x.p) ? ', nur mit App oder Karte' : ''}` : st ? `Geschätzt. ${st.x.q ? 'Marke' : 'Im Angebot'}: ${esc(produkt(st.x))} für ${euro(st.p)}` : b ? 'Geschätzt' : 'Kein Preis bekannt'}</small></span><span class="preis ${b && b.ca ? 'ca' : ''}"><span class="${x && x.a ? 'schild' : ''}">${b ? (b.ca ? 'ca. ' : '') + euro(b.p) : '–'}</span></span></div>`; }).join('')}</div>
+  const o = opt(), r = D.laeden.map(k => ({k, b: besterPreis(a, k, o), l: preiseIn(a, k, o)})).sort((x, y) => (x.b ? x.b.p : 1e9) - (y.b ? y.b.p : 1e9)), auf = D.liste.find(x => !x.ok && gleicherArtikel(x, a)), al = D.alarm.some(x => gleicherArtikel(x, a));
+  const bald = treffer(a).filter(x => x.v > o.tag && D.laeden.includes(x.k) && zuzahlen(x, o.app)).sort((x, y) => x.p - y.p).slice(0, 3), erst = r.findIndex(x => x.b), kb = kiloBester(a, D.laeden, o), alt = frueher(a, D.laeden).slice(0, 5), kbGleich = kb && erst >= 0 && r[erst].b.x === kb.x;
+  blatt(nameVon(a), `<p class="klein">${a.w ? 'Für ' + groesse(WAREN[a.w].m * a.q, WAREN[a.w].e) : a.q > 1 ? a.q + ' Packungen' : ''}</p><div class="karte" style="margin-top:8px">${r.map(({k, b}, i) => { const x = b && b.x, fp = x && x.a && festPreis(a, k, o); return `<div class="zeile"><span class="txt">${schild(k)} ${i === erst ? '<span class="spar klein" style="display:inline">am günstigsten' + (kbGleich ? ', auch pro ' + GRUND[kb.g.e] : '') + '</span>' : ''}<small style="margin-top:4px">${x ? `${b.st > 1 ? b.st + ' × ' : ''}${esc(produkt(x))}${x.m && !falten(x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.m, x.e) : ''}<br>${grundText(x, zuzahlen(x, D.app)) ? grundText(x, zuzahlen(x, D.app)) + '<br>' : ''}${artSchild(x)} ${[herkunft(x), !x.p || (D.app && x.x && x.x < x.p) ? 'nur mit App oder Karte' : ''].filter(Boolean).join(', ')}${fp ? `<br>Günstigster Festpreis: ${euro(fp.p)} (${esc(produkt(fp.x))})` : ''}` : 'Kein Preis bekannt'}</small></span><span class="preis">${x ? farbig(x, euro(b.p)) : '–'}</span></div>`; }).join('')}</div>
   ${kb && !kbGleich ? `<h2>Pro ${GRUND[kb.g.e]} am günstigsten</h2><div class="karte">${karteX(kb.x)}</div>` : ''}${bald.length ? `<h2>Bald im Angebot</h2><div class="karte">${bald.map(karteX).join('')}</div>` : ''}${alt.length ? `<h2>Schon mal im Angebot</h2><div class="karte">${alt.map(({x}) => `<div class="zeile"><span class="txt"><b>${esc(produkt(x))}</b><small>${schild(x.k)} ${[groesse(x.m, x.e), grundText(x, x.p), 'zuletzt bis ' + datum(x.t), x.oft > 1 ? x.oft + '-mal in den letzten Monaten' : ''].filter(Boolean).join(' · ')}</small></span><span class="preis">${euro(x.p)}${x.tief && x.tief < x.p ? `<small style="font-weight:400">tiefster ${euro(x.tief)}</small>` : ''}</span></div>`).join('')}</div><p class="klein" style="margin:6px 2px">Diese Angebote sind vorbei. Sie zeigen, auf welchen Preis sich Warten lohnt.</p>` : ''}
   <button class="btn gelb" data-a="drauf">${ic('plus')}${auf ? 'Noch einmal auf die Liste (' + auf.q + ' drauf)' : 'Auf die Liste'}</button>${WEB ? '' : `<button class="btn hell" data-a="alarm-um">${ic('glocke')}${al ? 'Preisalarm ausschalten' : 'Bei Angebot Bescheid sagen'}</button>`}<button class="btn hell" data-a="preis-neu">${ic('bon')}Preis selbst eintragen</button>${auf ? `<button class="btn hell rot" data-a="weg">${ic('muell')}Von der Liste nehmen</button>` : ''}`); jetzt = a;
 }
@@ -1336,7 +1329,7 @@ const bonPruefen = () => blatt('Stimmt das?', `<label class="klein" for="bk">Lad
 /* ---------- Teilen, Start ---------- */
 function teilText() {
   if (S !== 'vergleich') return 'Einkaufsliste\n' + offen().map(a => `☐ ${a.q > 1 ? a.q + ' × ' : ''}${nameVon(a)}`).join('\n');
-  const m = vergleichen(offen(), D.laeden, opt()).mix[D.max]; if (!m) return ''; return `Einkaufsplan (${m.ca ? 'ca. ' : ''}${euro(m.p)})` + m.ks.filter(k => m.je[k].length).map(k => `\n\n${LAEDEN[k].n}\n` + m.je[k].map(x => `☐ ${x.a.q > 1 ? x.a.q + ' × ' : ''}${nameVon(x.a)} ${x.ca ? 'ca. ' : ''}${euro(x.p)}`).join('\n')).join('');
+  const m = vergleichen(offen(), D.laeden, opt()).mix[D.max]; if (!m) return ''; return `Einkaufsplan (${euro(m.p)})` + m.ks.filter(k => m.je[k].length).map(k => `\n\n${LAEDEN[k].n}\n` + m.je[k].map(x => `☐ ${x.a.q > 1 ? x.a.q + ' × ' : ''}${nameVon(x.a)} ${euro(x.p)}${x.x.a ? ' (Angebot)' : ''}`).join('\n')).join('') + (m.fehlt.length ? '\n\nOhne Preis\n' + m.fehlt.map(a => '☐ ' + nameVon(a)).join('\n') : '');
 }
 const willkommen = () => { blatt('Willkommen bei JustCart', `<p>Schreib deine Einkaufsliste, und JustCart rechnet aus, wo der ganze Einkauf am wenigsten kostet.</p><h2>Welche Läden gibt es bei dir?</h2><div class="karte">${Object.keys(LAEDEN).map(k => `<button class="zeile" role="switch" aria-checked="${D.laeden.includes(k)}" data-a="laden-an" data-k="${k}"><span class="txt">${schild(k)}</span><span class="schalt"></span></button>`).join('')}</div><button class="btn gelb" data-a="los">Los geht’s</button>`); $('.blatt .zu').hidden = true; };
 function design() { const d = D.design === 'auto' ? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dunkel' : 'hell') : D.design; document.documentElement.dataset.d = d; if (N) N.farbe(d === 'dunkel' ? '#10162A' : '#E9EDF2', d !== 'dunkel'); }
@@ -1347,8 +1340,8 @@ const TUN = {
   minus: d => { const a = D.liste.find(a => a.id == d.i); if (a.q > 1) a.q--; else D.liste = D.liste.filter(x => x !== a); sichern(); malen(); },
   aufraeumen: () => { D.liste = D.liste.filter(a => !a.ok); sichern(); malen(); }, artikel: d => { const a = D.liste.find(a => a.id == d.i); zeigen(() => artikel(a)); }, ware: d => zeigen(() => artikel({w: d.w, q: 1})),
   produkt: d => { const x = P[d.x]; if (x) { const a = {t: produkt(x).slice(0, 60), c: x.c || undefined, q: 1}; zeigen(() => artikel(a)); } },
-  kachel: d => { hinzu({w: d.w}, true); $('#katl').innerHTML = katListe($('#kat').value); }, max: d => { D.max = +d.n; sichern(); malen(); }, filter: d => { filter = d.k; malen(); }, kilo: d => { D.kilo = !!d.k; sichern(); ergebnis(); },
-  laden: d => { const v = vergleichen(D.liste, [d.k], opt()).mix[1]; zeigen(() => blatt('Alles bei ' + LAEDEN[d.k].n, `<div class="karte">${v.je[d.k].map(x => `<div class="zeile"><span class="txt"><b>${esc(nameVon(x.a))}</b><small>${x.ca ? 'geschätzt' + (x.stattdessen ? `, im Angebot: ${esc(produkt(x.stattdessen.x))} für ${euro(x.stattdessen.p)}` : '') : (x.st > 1 ? x.st + ' × ' : '') + esc(produkt(x.x))}</small></span><span class="preis ${x.ca ? 'ca' : ''}">${x.ca ? 'ca. ' : ''}${euro(x.p)}</span></div>`).join('')}</div><p class="preis" style="font-size:22px;margin-top:14px">${v.ca ? 'ca. ' : ''}${euro(v.p)}</p>`)); },
+  kachel: d => { hinzu({w: d.w}, true); $('#katl').innerHTML = katListe($('#kat').value); }, max: d => { D.max = +d.n; sichern(); malen(); }, filter: d => { filter = d.k; malen(); }, art: d => { D.art = d.k; sichern(); ergebnis(); }, kilo: d => { D.kilo = !!d.k; sichern(); ergebnis(); },
+  laden: d => { const g = vergleichen(D.liste, [d.k], opt()), v = g.mix[1], leer = [...v.fehlt, ...g.ohne]; zeigen(() => blatt('Alles bei ' + LAEDEN[d.k].n, `<div class="karte">${v.je[d.k].map(x => `<div class="zeile"><span class="txt"><b>${esc(nameVon(x.a))}</b><small>${(x.st > 1 ? x.st + ' × ' : '') + esc(produkt(x.x))}</small>${artSchild(x.x)}</span><span class="preis">${farbig(x.x, euro(x.p))}</span></div>`).join('')}${leer.map(a => `<div class="zeile"><span class="txt"><b>${esc(nameVon(a))}</b><small>Kein Preis bekannt</small></span><span class="preis">–</span></div>`).join('')}</div>${v.da ? `<p class="preis" style="font-size:22px;margin-top:14px">${euro(v.p)}</p>` : ''}`)); },
   'laden-an': d => { D.laeden = D.laeden.includes(d.k) ? D.laeden.filter(k => k !== d.k) : [...D.laeden, d.k]; if (filter === d.k) filter = ''; sichern(); malen(); nochmal(); if (D.start) aktualisieren(); }, app: () => { D.app = !D.app; sichern(); malen(); }, design: d => { D.design = d.k; sichern(); design(); malen(); },
   drauf: () => { hinzu({...jetzt, ok: undefined, q: 1, id: Date.now() + Math.random()}); nochmal(); }, weg: () => { D.liste = D.liste.filter(a => a.ok || !gleicherArtikel(a, jetzt)); sichern(); zu(); },
   'alarm-um': () => { const da = D.alarm.some(a => gleicherArtikel(a, jetzt)); D.alarm = da ? D.alarm.filter(a => !gleicherArtikel(a, jetzt)) : [...D.alarm, jetzt.w ? {w: jetzt.w, q: 1} : {t: jetzt.t, c: jetzt.c, q: 1}]; if (!da) lager.schreib('gemeldet', JSON.stringify((json(lager.lies('gemeldet')) || []).filter(x => !String(x).startsWith(nameVon(jetzt) + '|')))); sichern(); alarmStellen(); melden(da ? 'Preisalarm ist aus' : 'Ich melde mich, sobald es im Angebot ist'); nochmal(); }, 'alarm-weg': d => { D.alarm.splice(d.i, 1); sichern(); alarmStellen(); nochmal(); },
@@ -1374,7 +1367,7 @@ window.justcartUpdate = s => melden({aktuell: 'JustCart ist aktuell', apk: 'Daf�
 async function alarmLauf() {
   try {
     await aktualisieren(); const schon = new Set((json(lager.lies('gemeldet')) || []).filter(x => typeof x === 'string')), o = opt(); let n = 0;
-    for (const a of D.alarm) { let b = null; for (const k of D.laeden) for (const q of preiseIn(a, k, o)) if (q.x.a && (!b || q.p < b.p)) b = {...q, k}; const norm = schaetzung(a); if (!b || (norm && b.p >= norm * .95 && !b.x.s)) continue; const s = [nameVon(a), b.k, b.x.n, b.p, tagIso(new Date(Date.now() - 6 * 864e5)).slice(0, 7)].join('|'); if (schon.has(s)) continue; if (N.melde(100 + n++, `${nameVon(a)} im Angebot: ${euro(b.p)}`, `${produkt(b.x)} bei ${LAEDEN[b.k].n}${b.x.t ? ' bis ' + datum(b.x.t) : ''}`) !== false) schon.add(s); }
+    for (const a of D.alarm) { let b = null; for (const k of D.laeden) for (const q of preiseIn(a, k, o)) if (q.x.a && (!b || q.p < b.p)) b = {...q, k}; const norm = ueblich(a); if (!b || (norm && b.p >= norm * .95 && !b.x.s)) continue; const s = [nameVon(a), b.k, b.x.n, b.p, tagIso(new Date(Date.now() - 6 * 864e5)).slice(0, 7)].join('|'); if (schon.has(s)) continue; if (N.melde(100 + n++, `${nameVon(a)} im Angebot: ${euro(b.p)}`, `${produkt(b.x)} bei ${LAEDEN[b.k].n}${b.x.t ? ' bis ' + datum(b.x.t) : ''}`) !== false) schon.add(s); }
     lager.schreib('gemeldet', JSON.stringify([...schon].slice(-300)));
   } catch (e) { console.warn('Alarm: ' + e); } N.fertig();
 }
