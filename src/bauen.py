@@ -21,6 +21,8 @@ p = R / 'daten/bons.json'
 a = a.replace('null/*BONS*/', json.dumps({'l': json.loads(p.read_text('utf-8'))['l']}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') if p.exists() else 'null')
 p = R / 'daten/rewe.json'
 a = a.replace('null/*REWE*/', p.read_text('utf-8').replace('\n', '').replace('</', '<\\/') if p.exists() else 'null')
+p = R / 'daten/online.json'
+a = a.replace('null/*ONLINE*/', p.read_text('utf-8').replace('\n', '').replace('</', '<\\/') if p.exists() else 'null')
 schreib(A / 'index.html', a)
 
 # Texterkennung (Tesseract) und Barcode-Leser (ZXing) liegen fest in der APK

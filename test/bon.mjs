@@ -1,6 +1,6 @@
 import fs from 'fs'; import vm from 'vm'; import assert from 'assert'; import {zeile, einrechnen, bonsHolen, laden} from '../src/bons.mjs';
 const l = n => fs.readFileSync(new URL('../src/' + n, import.meta.url), 'utf8');
-const c = vm.createContext({console, URL}); vm.runInContext('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={bonsLesen,reweLesen,preiseIn,festPreis,katalogSuche,preisArt,ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
+const c = vm.createContext({console, URL}); vm.runInContext('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={bonsLesen,reweLesen,onlineLesen,preiseIn,festPreis,katalogSuche,preisArt,ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
 const g = r => JSON.stringify(r.l.map(x => [x.n, x.p, x.w]));
 let r = X.bonZerlegen(['LIDL', 'Hauptstr. 5', 'EUR', 'H-Milch 3,5% 0,99 x 2 1,98 A', 'Bananen 1,07 A', '0,898 kg x 1,19 EUR/kg', 'Pfand 0,25 B', 'Laugenbrezel 0,49 A', 'zu zahlen 3,79', 'Karte 3,79']); assert.equal(r.k, 'lidl'); assert.equal(g(r), JSON.stringify([['H-Milch 3,5%', 99, 'milch'], ['Bananen', 119, 'banane'], ['Laugenbrezel', 49, 'laugenbrezel']]));
 r = X.bonZerlegen(['NETTO Marken-Discount', '2 x 1,49', 'Dt. Markenbutter 2,98 A', 'Eier Bodenhaltung 1,99 A', 'SUMME 4,97', 'MwSt 0,33']); assert.equal(r.k, 'netto'); assert.equal(g(r), JSON.stringify([['Dt. Markenbutter', 149, 'butter'], ['Eier Bodenhaltung', 199, 'eier']]));
@@ -90,5 +90,9 @@ X.preiseSetzen({a: {l: [{k: 'nord', n: 'Spaghetti', b: 'CUCINA', p: 59, m: 500, 
   const th = rz('Frisches Hähnchenbrustfilet natur oder mariniert|je 100 g|Aktionspreis 0,99 €'); assert.deepEqual(th, ['Frisches Hähnchenbrustfilet', 100, 'g', 99, 0, 1]); X.preiseSetzen({rewe: {l: X.reweLesen({v: '2026-12-28', t: '2027-01-03', l: [th]}, '2026-12-30')}}); assert.deepEqual(X.preiseIn({w: 'haehnchen', q: 1}, 'rewe', {tag: '2026-12-30', app: false, eigene: []}).map(r => [r.st, r.p]), [[6, 594]]); // Theke: 600 g sind 6 mal 100 g
   assert.equal(rz('Milka Schokolade|je 90-g-Tafel|+1,10 € REWE Bonus Guthaben'), null); // nur Bonus, kein Preis
   const d = {v: '2026-12-28', t: '2027-01-03', l: [['Delverde Pasta', 500, 'g', 75, 189]]}; assert.equal(X.reweLesen(d, '2027-01-03')[0].a, 1); assert.equal(X.reweLesen(d, '2027-01-04')[0].z, 1); }
+// Online-Shop: füllt nur Lücken und trägt ein eigenes Schild
+{ const u = X.onlineLesen({d: '2026-12-30', l: [['edeka', 'Weizenmehl Type 405', 'Gut & Günstig', 1000, 'g', 69]]}), o = {tag: '2026-12-30', app: false, eigene: []}; assert.equal(X.preisArt(u[0]), 'online');
+  X.preiseSetzen({online: {l: u}}); assert.equal(X.preiseIn({w: 'mehl', q: 1}, 'edeka', o)[0].p, 69);
+  X.preiseSetzen({online: {l: u}, b: {l: [{k: 'edeka', n: 'Weizenmehl Type 405', b: '', m: 1000, e: 'g', p: 99}]}}); assert.deepEqual(X.preiseIn({w: 'mehl', q: 1}, 'edeka', o).map(r => r.p), [99]); }
 new vm.Script('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js', 'app.js'].map(l).join('\n')); // die ganze Seite muss sich lesen lassen
 console.log('Alle Tests bestanden');

@@ -13,6 +13,7 @@ Einkaufslisten-App für Android: Artikel aufschreiben oder anklicken, und JustCa
 | ALDI Nord | Ganzes Sortiment mit Normalpreisen und Angeboten |
 | Penny, Kaufland | Angebotsseiten |
 | Rewe | gemeldete Preise und Kassenbons, dazu Wochenangebote eines Marktes, von Hand eingetragen (die Webseite lässt keine automatischen Abfragen zu) |
+| Edeka24 | einzelne Eigenmarken aus dem Online-Shop, füllen nur Lücken und sind so beschriftet |
 | Edeka, Marktkauf | Angebote der gewählten Filiale auf edeka.de |
 | Lidl | Prospekt, Teil des Sortiments auf lidl.de, gemeldete Preise |
 | Netto | Prospekt und gemeldete Preise |
