@@ -1,6 +1,6 @@
 import fs from 'fs'; import vm from 'vm'; import assert from 'assert'; import {zeile, einrechnen, bonsHolen, laden} from '../src/bons.mjs';
 const l = n => fs.readFileSync(new URL('../src/' + n, import.meta.url), 'utf8');
-const c = vm.createContext({console, URL}); vm.runInContext('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={bonsLesen,preiseIn,festPreis,katalogSuche,preisArt,ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
+const c = vm.createContext({console, URL}); vm.runInContext('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={bonsLesen,reweLesen,preiseIn,festPreis,katalogSuche,preisArt,ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
 const g = r => JSON.stringify(r.l.map(x => [x.n, x.p, x.w]));
 let r = X.bonZerlegen(['LIDL', 'Hauptstr. 5', 'EUR', 'H-Milch 3,5% 0,99 x 2 1,98 A', 'Bananen 1,07 A', '0,898 kg x 1,19 EUR/kg', 'Pfand 0,25 B', 'Laugenbrezel 0,49 A', 'zu zahlen 3,79', 'Karte 3,79']); assert.equal(r.k, 'lidl'); assert.equal(g(r), JSON.stringify([['H-Milch 3,5%', 99, 'milch'], ['Bananen', 119, 'banane'], ['Laugenbrezel', 49, 'laugenbrezel']]));
 r = X.bonZerlegen(['NETTO Marken-Discount', '2 x 1,49', 'Dt. Markenbutter 2,98 A', 'Eier Bodenhaltung 1,99 A', 'SUMME 4,97', 'MwSt 0,33']); assert.equal(r.k, 'netto'); assert.equal(g(r), JSON.stringify([['Dt. Markenbutter', 149, 'butter'], ['Eier Bodenhaltung', 199, 'eier']]));
@@ -83,5 +83,12 @@ X.preiseSetzen({a: {l: [{k: 'nord', n: 'Spaghetti', b: 'CUCINA', p: 59, m: 500, 
   const p = X.LESER.offen(JSON.stringify({items: [{date: new Date().toISOString().slice(0, 10), price: 1.29, location: {osm_brand: 'Rewe'}, product: {product_name: 'Ketchup', brands: 'ja!', code: '1', product_quantity: 500, product_quantity_unit: 'ml'}}]})); assert.deepEqual([p[0].k, p[0].p, p[0].m], ['rewe', 129, 500]); }
 // Falsche Treffer, die mit den Rewe-Preisen aufgefallen sind
 { const p = X.LESER.offen(JSON.stringify({items: [{date: new Date().toISOString().slice(0, 10), price: 2.49, location: {osm_brand: 'Rewe'}, product: {product_name: "ALDI Farmer's Snack Mango-Mix", code: '2'}}]})); assert.equal(p.filter(Boolean).length, 0); }
+// Rewe-Angebote: Preis ohne Bonus-Guthaben, alter Preis, Menge und Ablauf
+{ const {zeile: rz} = await import('../src/rewe.mjs');
+  assert.deepEqual(rz('Delverde Pasta|je 500-g-Pckg. , (1 kg = 1,50 €)|0,75 € statt 1,89 € +0,10 € REWE Bonus Guthaben'), ['Delverde Pasta', 500, 'g', 75, 189]);
+  assert.deepEqual(rz('Beck’s Pils|je 20 x 0,5-l-Fl.-Kasten , (1 l = 1,00 €) , zzgl. 3,10 € Pfand|9,99 € statt 19,99 €'), ['Beck’s Pils', 10000, 'ml', 999, 1999]);
+  const th = rz('Frisches Hähnchenbrustfilet natur oder mariniert|je 100 g|Aktionspreis 0,99 €'); assert.deepEqual(th, ['Frisches Hähnchenbrustfilet', 100, 'g', 99, 0, 1]); X.preiseSetzen({rewe: {l: X.reweLesen({v: '2026-12-28', t: '2027-01-03', l: [th]}, '2026-12-30')}}); assert.deepEqual(X.preiseIn({w: 'haehnchen', q: 1}, 'rewe', {tag: '2026-12-30', app: false, eigene: []}).map(r => [r.st, r.p]), [[6, 594]]); // Theke: 600 g sind 6 mal 100 g
+  assert.equal(rz('Milka Schokolade|je 90-g-Tafel|+1,10 € REWE Bonus Guthaben'), null); // nur Bonus, kein Preis
+  const d = {v: '2026-12-28', t: '2027-01-03', l: [['Delverde Pasta', 500, 'g', 75, 189]]}; assert.equal(X.reweLesen(d, '2027-01-03')[0].a, 1); assert.equal(X.reweLesen(d, '2027-01-04')[0].z, 1); }
 new vm.Script('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js', 'app.js'].map(l).join('\n')); // die ganze Seite muss sich lesen lassen
 console.log('Alle Tests bestanden');

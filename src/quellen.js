@@ -146,6 +146,8 @@ function prospektLesen(d, tag = tagIso(new Date())) {
   }
   return l;
 }
+/** Rewe-Angebote einer Woche (daten/rewe.json, eingetragen mit src/rewe.mjs). Zeile: [Name, Menge, Einheit, Preis, alter Preis, 1 = lose Ware je 100 g] */
+const reweLesen = (d, tag = tagIso(new Date())) => d.l.map(([n, m, e, p, s, o]) => ({k: 'rewe', n, b: '', m, e, p, ...(o ? {o} : {}), v: d.v, t: d.t, ...(d.t < tag ? {z: 1, tief: p, oft: 1} : {a: 1, ...(s ? {s} : {})})}));
 /** Öffentliche Kassenbons (daten/bons.json, gebaut von src/bons.mjs) -> Preise. Zeile: [Laden, Name, Marke, Menge, Einheit, Preis, Datum, Ware] */
 const bonsLesen = d => d.l.filter(z => LAEDEN[z[0]]).map(([k, n, b, m, e, p, d, w]) => ({k, n, b, m, e, p, d, w, r: 1}));
 /** Lädt eine Quelle. holen(url) -> Text */

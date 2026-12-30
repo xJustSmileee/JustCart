@@ -1,7 +1,7 @@
 // Holt alle Preisquellen für die Webapp: node src/preise.mjs <Ziel> [Adresse der letzten Fassung]
 import fs from 'fs'; import vm from 'vm'; import {bonsHolen, text} from './bons.mjs'; import {sammeln, zeilen, FORM} from './sammeln.mjs';
 const [, , ziel, alt] = process.argv, TAGE = 7;
-const c = vm.createContext({console, setTimeout, URL}); vm.runInContext(fs.readFileSync(new URL('quellen.js', import.meta.url), 'utf8') + ';globalThis.X={QUELLEN,quelleLesen,prospektLesen,bonsLesen}', c);
+const c = vm.createContext({console, setTimeout, URL}); vm.runInContext(fs.readFileSync(new URL('quellen.js', import.meta.url), 'utf8') + ';globalThis.X={QUELLEN,quelleLesen,prospektLesen,bonsLesen,reweLesen}', c);
 const holen = async u => { const r = await fetch(u, {headers: {'User-Agent': 'JustCart/1.0 (Android)'}, signal: AbortSignal.timeout(40000)}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); };
 let vorher = {}; if (alt) try { vorher = await (await fetch(alt, {signal: AbortSignal.timeout(20000)})).json(); } catch (e) { console.log('Keine letzte Fassung'); }
 const version = fs.readFileSync(new URL('index.html', import.meta.url), 'utf8').match(/app-version" content="([^"]+)/)[1], aus = {};
@@ -25,4 +25,5 @@ try {
   try { b = await bonsHolen(b); } catch (e) { console.log('::warning::Kassenbons: ' + e.message); }
   fs.writeFileSync(ziel.replace('preise.json', 'bons.json'), text(b)); aus.bons = {z: b.z, l: c.X.bonsLesen(b)}; console.log('bons', aus.bons.l.length);
 } catch (e) { console.log('::warning::Kassenbons fehlen: ' + e.message); }
+try { const d = JSON.parse(fs.readFileSync(new URL('../daten/rewe.json', import.meta.url))); aus.rewe = {z: d.z, l: c.X.reweLesen(d)}; console.log('rewe', aus.rewe.l.length); } catch (e) { console.log('::warning::Rewe-Angebote fehlen: ' + e.message); }
 fs.writeFileSync(ziel, JSON.stringify(aus)); process.exit(0); // offene PDF-Verbindungen nicht abwarten

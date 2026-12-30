@@ -41,7 +41,7 @@ let laeuft = false; const status = {};
 let webZeit = 0;
 async function webLaden(alles) {
   if (!alles && Date.now() - webZeit < 36e5) return; laeuft = true; const b = $('#lade'); if (b) { b.hidden = false; b.firstChild.style.width = '50%'; } let ok = false;
-  try { const r = await fetch('preise.json', {cache: 'no-cache'}); if (!r.ok) throw new Error('HTTP ' + r.status); const n = await r.json(); for (const q of [...Object.keys(QUELLEN), 'prospekt', 'bons']) { delete status[q]; if (n[q] && Array.isArray(n[q].l)) Q[q] = {z: n[q].z, l: n[q].l}; else { delete Q[q]; status[q] = 'fehlt'; } } webZeit = Date.now(); ok = true; lager.schreib('preise', JSON.stringify(Q)); } catch (e) { console.warn('Preise: ' + e); }
+  try { const r = await fetch('preise.json', {cache: 'no-cache'}); if (!r.ok) throw new Error('HTTP ' + r.status); const n = await r.json(); for (const q of [...Object.keys(QUELLEN), 'prospekt', 'bons', 'rewe']) { delete status[q]; if (n[q] && Array.isArray(n[q].l)) Q[q] = {z: n[q].z, l: n[q].l}; else { delete Q[q]; status[q] = 'fehlt'; } } webZeit = Date.now(); ok = true; lager.schreib('preise', JSON.stringify(Q)); } catch (e) { console.warn('Preise: ' + e); }
   preiseSetzen(Q); laeuft = false; if (b) b.hidden = true; malen(); if (blattMalen) blattMalen(); if (!ok) melden('Keine neuen Preise bekommen. Hast du Internet?');
 }
 async function aktualisieren(alles) {
@@ -49,7 +49,7 @@ async function aktualisieren(alles) {
   laeuft = true; const teil = {}, b = $('#lade'); if (b) b.hidden = false;
   const zeig = () => { if (b) b.firstChild.style.width = Math.max(5, l.reduce((s, q) => s + (teil[q] || 0), 0) / l.length * 100) + '%'; }; zeig();
   await Promise.all(l.map(async q => { const i = kennung(q); try { const p = await quelleLesen(q, D, holen, s => { teil[q] = s; zeig(); }); p.forEach(x => delete x.f); Q[q] = {z: Date.now(), i, v: VERSION, l: p}; delete status[q]; } catch (e) { status[q] = e.message; } teil[q] = 1; zeig(); }));
-  lager.schreib('preise', JSON.stringify({...Q, prospekt: undefined, bons: undefined}, (k, v) => k === 'f' ? undefined : v)); preiseSetzen(Q); laeuft = false; if (b) b.hidden = true;
+  lager.schreib('preise', JSON.stringify({...Q, prospekt: undefined, bons: undefined, rewe: undefined}, (k, v) => k === 'f' ? undefined : v)); preiseSetzen(Q); laeuft = false; if (b) b.hidden = true;
   if (!ALARM) { malen(); if (blattMalen) blattMalen(); if (l.every(q => status[q])) melden('Keine neuen Preise bekommen. Hast du Internet?'); }
 }
 
@@ -92,7 +92,7 @@ const SEITE = {
   preise: () => `<div class="such"><input class="feld" id="such" type="search" placeholder="Artikel oder Marke suchen" value="${esc(suche)}" autocomplete="off" aria-label="Preise suchen"><button class="rund" data-a="scan" aria-label="Barcode scannen">${ic('scan')}</button></div><div class="chips"><button class="chip" data-a="filter" data-k="" aria-pressed="${!filter}">Alle</button>${D.laeden.map(k => `<button class="chip" data-a="filter" data-k="${k}" aria-pressed="${filter === k}">${LAEDEN[k].n}</button>`).join('')}</div><div id="erg"></div>`,
   mehr() {
     const z = (a, i, t, u, r = '') => `<button class="zeile" data-a="${a}">${ic(i)}<span class="txt"><b>${t}</b><small>${u}</small></span>${r}</button>`, sch = (a, k, an, t, u) => `<button class="zeile" role="switch" aria-checked="${an}" data-a="${a}" data-k="${k}"><span class="txt">${t}<small>${u}</small></span><span class="schalt"></span></button>`;
-    const U = {nord: 'Festpreise und Angebote', penny: 'Angebote, dazu Festpreise aus Prospekten', kauf: 'Angebote, dazu Festpreise aus Prospekten', lidl: 'Prospekt, Teil des Sortiments und gemeldete Preise', netto: 'Prospekt und gemeldete Preise', rewe: 'Nur gemeldete Preise und Kassenbons, keine Angebote', edeka: D.edeka && !WEB ? esc(D.edeka.n) : 'Nur bundesweite Angebote', markt: WEB ? 'Hier keine Angebote. Die zeigt die Android-App.' : D.markt ? esc(D.markt.n) : 'Bitte Filiale wählen, sonst fehlen die Angebote'};
+    const U = {nord: 'Festpreise und Angebote', penny: 'Angebote, dazu Festpreise aus Prospekten', kauf: 'Angebote, dazu Festpreise aus Prospekten', lidl: 'Prospekt, Teil des Sortiments und gemeldete Preise', netto: 'Prospekt und gemeldete Preise', rewe: (r => r ? `Angebote bis ${datum(r.t)} (je Markt verschieden), gemeldete Preise und Kassenbons` : 'Gemeldete Preise und Kassenbons, gerade keine Angebote')(Q.rewe && Q.rewe.l.find(x => x.a && x.t >= heute())), edeka: D.edeka && !WEB ? esc(D.edeka.n) : 'Nur bundesweite Angebote', markt: WEB ? 'Hier keine Angebote. Die zeigt die Android-App.' : D.markt ? esc(D.markt.n) : 'Bitte Filiale wählen, sonst fehlen die Angebote'};
     return `<div class="karte">${z('bon', 'foto', 'Kassenbon fotografieren', 'Echte Preise aus deinem Einkauf merken')}${z('eigene', 'bon', 'Meine Preise', D.eigene.length ? D.eigene.length + ' gemerkt' : 'Noch keine')}${WEB ? '' : z('alarme', 'glocke', 'Preisalarm', D.alarm.length ? D.alarm.length + ' Artikel beobachtet' : 'Bescheid bekommen, wenn etwas im Angebot ist')}</div>
     <h2>Meine Läden</h2><div class="karte">${Object.keys(LAEDEN).map(k => sch('laden-an', k, D.laeden.includes(k), schild(k), U[k])).join('')}</div>
     ${WEB ? '' : `<div class="karte" style="margin-top:12px">${z('filiale-edeka', 'lupe', 'Edeka-Filiale wählen', 'Dann siehst du alle Angebote deiner Filiale')}${z('filiale-markt', 'lupe', 'Marktkauf-Filiale wählen', 'Nötig für echte Marktkauf-Preise')}</div>`}
@@ -257,6 +257,7 @@ const ALARM = !!N && /[?&]alarm/.test(location.search);
 const PROSPEKT = null/*PROSPEKT*/;
 if (PROSPEKT && !WEB) Q.prospekt = {z: 0, l: prospektLesen(PROSPEKT)}; else if (!WEB) delete Q.prospekt;
 const BONS = null/*BONS*/; if (BONS && !WEB) Q.bons = {z: 0, l: bonsLesen(BONS)}; else if (!WEB) delete Q.bons;
+const REWE = null/*REWE*/; if (REWE && !WEB) Q.rewe = {z: 0, l: reweLesen(REWE)}; else if (!WEB) delete Q.rewe;
 preiseSetzen(Q);
 if (ALARM) alarmLauf(); else {
   design(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', design); malen(); if (!D.start) zeigen(willkommen); else aktualisieren(); if (N) N.alarm(D.alarm.length > 0); if (WEB && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});

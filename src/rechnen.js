@@ -47,7 +47,7 @@ function treffer(a, wo = 0) {
     const klein = /^(bier|radler|alkoholfreibier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
     // Unplausibles raus: Grundpreis weit weg vom Üblichen heißt fast immer, dass es ein anderes Produkt ist
     l = l.filter(x => { const p = x.p || x.x; if (x.m && gleichE(x.e, w.e) && !stUnklar(x, w) && !(x.e === 'ml' && /^(bruehe|puddingpulver)$/.test(w.id))) { // dort steht, wie viel Liter es ergibt
-      if (x.m < w.m * klein) return false; const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
+      if (x.m < w.m * klein && !x.o) return false; /* o: lose Ware an der Theke, Preis je 100 g */ const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
   } else {
     l = textSuche(a.t, Q);
     if (a.c) { const g = Q.filter(x => x.c === a.c); if (g.length) l = [...new Set([...g, ...l])]; }
