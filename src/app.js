@@ -35,6 +35,14 @@ const holen = u => N ? new Promise((ok, nein) => { const id = 'h' + (++nr); wart
 const kannTeilen = () => WEB || !!(N && typeof N.server === 'function');
 const server = (f, p = {}) => !N ? fetch(GETEILT.u + f, {method: 'POST', headers: {apikey: GETEILT.k, 'Content-Type': 'application/json'}, body: JSON.stringify(p), signal: AbortSignal.timeout(20000)}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }) : new Promise((ok, nein) => { const id = 's' + (++nr); warte[id] = {ok: t => { try { ok(JSON.parse(t)); } catch (e) { nein(e); } }, nein, z: setTimeout(() => { delete warte[id]; nein(new Error('zeit')); }, 60000)}; N.server(id, f, GETEILT.k, JSON.stringify(p)); });
 const preiseSichern = () => lager.schreib('preise', JSON.stringify(WEB ? Q : {...Q, prospekt: undefined, bons: undefined, rewe: undefined, online: undefined}, (k, v) => k === 'f' ? undefined : v));
+/** Prospekte, Kassenbons, Rewe und Online-Shops stecken in der App. Neuere holt sie zweimal am Tag bei der Webapp ab (rund 0,6 MB, braucht die APK ab 1.2.1). */
+const SAMMLUNG = ['prospekt', 'bons', 'rewe', 'online'];
+let samZeit = 0;
+const sammlungNehmen = s => { if (!s || s.v !== VERSION || !SAMMLUNG.every(q => s[q] && Array.isArray(s[q].l) && s[q].l.length)) return false; for (const q of SAMMLUNG) Q[q] = {z: s[q].z, l: s[q].l}; samZeit = s.h; return true; };
+async function sammlungLaden(sofort) {
+  if (!N || (!sofort && Date.now() - samZeit < 12 * 36e5)) return false;
+  try { const n = json(await holen('https://xjustsmileee.github.io/JustCart/preise.json')), s = {v: VERSION, h: Date.now()}; for (const q of SAMMLUNG) s[q] = n && n[q]; const t = JSON.stringify(s); if (!sammlungNehmen(s)) throw new Error('unvollständig'); lager.schreib('sammlung', t); return true; } catch (e) { console.warn('Sammlung: ' + e); return false; }
+}
 async function geteiltLaden(sofort) {
   if (!kannTeilen() || (!sofort && Q.geteilt && Date.now() - Q.geteilt.z < 6 * 36e5)) return;
   try { Q.geteilt = {z: Date.now(), l: geteiltLesen(await server('bons_lesen'))}; preiseSichern(); preiseSetzen(Q); if (!ALARM && !laeuft) { malen(); if (blattMalen && !B) blattMalen(); } } catch (e) { console.warn('Geteilte Bons: ' + e); }
@@ -53,11 +61,11 @@ async function webLaden(alles) {
   preiseSetzen(Q); laeuft = false; if (b) b.hidden = true; malen(); if (blattMalen) blattMalen(); if (!ok) melden('Keine neuen Preise bekommen. Hast du Internet?');
 }
 async function aktualisieren(alles) {
-  if (laeuft) return; geteiltLaden(alles); if (WEB) return webLaden(alles); const l = Object.keys(QUELLEN).filter(q => noetig(q) && (alles || altQ(q))); if (!l.length) return;
+  if (laeuft) return; geteiltLaden(alles); if (WEB) return webLaden(alles); const sam = sammlungLaden(alles), l = Object.keys(QUELLEN).filter(q => noetig(q) && (alles || altQ(q))); if (!l.length) { if (await sam) { preiseSetzen(Q); if (!ALARM && !laeuft) { malen(); if (blattMalen && !B) blattMalen(); } } return; }
   laeuft = true; const teil = {}, b = $('#lade'); if (b) b.hidden = false;
   const zeig = () => { if (b) b.firstChild.style.width = Math.max(5, l.reduce((s, q) => s + (teil[q] || 0), 0) / l.length * 100) + '%'; }; zeig();
   await Promise.all(l.map(async q => { const i = kennung(q); try { const p = await quelleLesen(q, D, holen, s => { teil[q] = s; zeig(); }); p.forEach(x => delete x.f); Q[q] = {z: Date.now(), i, v: VERSION, l: p}; delete status[q]; } catch (e) { status[q] = e.message; } teil[q] = 1; zeig(); }));
-  preiseSichern(); preiseSetzen(Q); laeuft = false; if (b) b.hidden = true;
+  await sam; preiseSichern(); preiseSetzen(Q); laeuft = false; if (b) b.hidden = true;
   if (!ALARM) { malen(); if (blattMalen) blattMalen(); if (l.every(q => status[q])) melden('Keine neuen Preise bekommen. Hast du Internet?'); }
 }
 
@@ -285,6 +293,7 @@ if (PROSPEKT && !WEB) Q.prospekt = {z: 0, l: prospektLesen(PROSPEKT)}; else if (
 const BONS = null/*BONS*/; if (BONS && !WEB) Q.bons = {z: 0, l: bonsLesen(BONS)}; else if (!WEB) delete Q.bons;
 const REWE = null/*REWE*/; if (REWE && !WEB) Q.rewe = {z: 0, l: reweLesen(REWE)}; else if (!WEB) delete Q.rewe;
 const ONLINE = null/*ONLINE*/; if (ONLINE && !WEB) Q.online = {z: 0, l: onlineLesen(ONLINE)}; else if (!WEB) delete Q.online;
+if (N) sammlungNehmen(json(lager.lies('sammlung'))); // schon nachgeladen? Nach einem Update gilt erst wieder der Stand aus der App
 preiseSetzen(Q);
 if (ALARM) alarmLauf(); else {
   design(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', design); malen(); if (!D.start) zeigen(willkommen); else aktualisieren(); if (N) N.alarm(D.alarm.length > 0); if (WEB && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});

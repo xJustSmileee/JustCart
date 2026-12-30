@@ -169,6 +169,6 @@ class Bruecke(private val c: Context, private val web: WebView, private val app:
         private const val SERVER = "https://qfthudqxzqwcbtqjuawr.supabase.co/rest/v1/rpc/"
         private val SERVER_FUNKTIONEN = setOf("bon_teilen", "bons_lesen")
         private val LAEDEN = listOf("penny.de", "aldi-nord.de", "aldi-sued.de", "kaufland.de", "lidl.de", "leaflets.schwarz", "edeka.de", "marktkauf.de",
-            "netto-online.de", "netto.de", "rewe.de", "norma-online.de", "globus.de", "dm.de", "rossmann.de", "openfoodfacts.org")
+            "netto-online.de", "netto.de", "rewe.de", "norma-online.de", "globus.de", "dm.de", "rossmann.de", "openfoodfacts.org", "xjustsmileee.github.io")
     }
 }
