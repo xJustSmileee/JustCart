@@ -2,7 +2,7 @@
    {k Laden, n Name, b Marke, m Menge, e g|ml|st, p Cent, a Angebot, v ab, t bis, s alter Preis, x nur mit App/Karte: Cent, c Barcode, d gemeldet am} */
 const LAEDEN = {
   lidl: {n: 'Lidl', f: '#0050AA', t: '#FFF000'}, penny: {n: 'Penny', f: '#CD1414', t: '#fff'}, nord: {n: 'ALDI Nord', f: '#1D3C8F', t: '#fff'},
-  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'}
+  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, rewe: {n: 'Rewe', f: '#B8001A', t: '#fff'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'}
 };
 const tagIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 /** Nächster Wochentag ab heute (0 = Sonntag) */
@@ -108,10 +108,10 @@ const LESER = {
   },
   /** Open Prices: von Freiwilligen gemeldete Regalpreise (Lizenz ODbL) */
   offen(j) {
-    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi nord': 'nord', marktkauf: 'markt'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
+    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi nord': 'nord', marktkauf: 'markt', rewe: 'rewe', 'rewe city': 'rewe', 'rewe center': 'rewe'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
     return JSON.parse(j).items.map(i => {
       const o = i.location || {}, k = WER[String(o.osm_brand || o.osm_name || '').toLowerCase()], w = i.product; if (!k || !w || !w.product_name || i.duplicate_of) return null;
-      if (i.date < alt && !/netto|lidl|edeka|markt|penny/.test(k)) return null; // ältere Meldungen nur bei Läden, die selbst wenig veröffentlichen
+      if (i.date < alt && !/netto|lidl|edeka|markt|penny|rewe/.test(k)) return null; // ältere Meldungen nur bei Läden, die selbst wenig veröffentlichen
       const p = i.price_is_discounted ? i.price_without_discount : i.price;
       const s = satz(k, w.product_name, String(w.brands || '').split(',')[0], '', cent(p), {c: w.code, d: i.date});
       const e = {g: 'g', ml: 'ml', kg: 'g', l: 'ml'}[String(w.product_quantity_unit || 'g').toLowerCase()];

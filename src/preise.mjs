@@ -21,7 +21,7 @@ try {
 } catch (e) { console.log('::warning::Prospekte fehlen: ' + e.message); }
 // Öffentliche Kassenbons: nur die neuen seit dem letzten Lauf
 try {
-  let b = JSON.parse(fs.readFileSync(new URL('../daten/bons.json', import.meta.url))); if (alt) try { const v = await (await fetch(alt.replace('preise.json', 'bons.json'), {signal: AbortSignal.timeout(20000)})).json(); if (v.id > b.id) b = v; } catch (e) { console.log('Keine früheren Kassenbons online'); }
+  let b = JSON.parse(fs.readFileSync(new URL('../daten/bons.json', import.meta.url))); if (alt) try { const v = await (await fetch(alt.replace('preise.json', 'bons.json'), {signal: AbortSignal.timeout(20000)})).json(); if (v.z > b.z) b = v; } catch (e) { console.log('Keine früheren Kassenbons online'); }
   try { b = await bonsHolen(b); } catch (e) { console.log('::warning::Kassenbons: ' + e.message); }
   fs.writeFileSync(ziel.replace('preise.json', 'bons.json'), text(b)); aus.bons = {z: b.z, l: c.X.bonsLesen(b)}; console.log('bons', aus.bons.l.length);
 } catch (e) { console.log('::warning::Kassenbons fehlen: ' + e.message); }

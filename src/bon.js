@@ -1,5 +1,5 @@
 /* ---------- Kassenbon lesen (läuft ganz auf dem Gerät, das Foto wird nirgends hochgeladen) ---------- */
-const BON_LADEN = [[/markt\s?kauf/, 'markt'], [/kauf[lit]and/, 'kauf'], [/pen[nmh]{1,2}y/, 'penny'], [/\b[li][il]d[li]\b/, 'lidl'], [/ede[kh]a|\be\s?center\b/, 'edeka'], [/\ba[li]d[il]\b/, 'aldi'], [/\bnetto\b|netto-online|netto marken/, 'netto']];
+const BON_LADEN = [[/markt\s?kauf/, 'markt'], [/kauf[lit]and/, 'kauf'], [/pen[nmh]{1,2}y/, 'penny'], [/\brewe\b/, 'rewe'], [/\b[li][il]d[li]\b/, 'lidl'], [/ede[kh]a|\be\s?center\b/, 'edeka'], [/\ba[li]d[il]\b/, 'aldi'], [/\bnetto\b|netto-online|netto marken/, 'netto']];
 const BON_ENDE = /^\W*(?:su[mn]{1,2}e\b|gesa[mn]t|total|zu zahlen|betrag|zwischensu[mn]|endsu[mn]|sum\b|bar\b|karte|ec-|girocard|kartenzahlung|gegeben|r[uü]ckgeld|mwst|steuer)/i;
 const BON_NICHT = /pfand|leergut|rabatt|coupon|gutschein|nachlass|preisvorteil|lidl plus|payback|ersparnis|storno|treuepunkt|tragetasche|^\W*(?:eur|€|tel|ust|datum|bon|kasse|filiale|str\.)\b/i;
 const BON_ZAEHLT = /pfand|leergut|rabatt|coupon|gutschein|nachlass|preisvorteil|lidl plus|ersparnis|treue|tasche/i, BON_MINUS = /rabatt|coupon|gutschein|nachlass|preisvorteil|lidl plus|ersparnis|leergut/i;

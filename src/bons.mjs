@@ -4,9 +4,9 @@ import fs from 'fs'; import vm from 'vm';
 const l = n => fs.readFileSync(new URL(n, import.meta.url), 'utf8');
 const c = vm.createContext({console, URL}); vm.runInContext(['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={WAREN,falten,wareRaten,bonMenge,mengeAus}', c); const X = c.X;
 const API = 'https://prices.openfoodfacts.org/api/v1/', TAGE = 365, iso = d => new Date(d).toISOString().slice(0, 10);
-export const laden = o => { const m = (o && o.osm_brand) || '', t = (m + ' ' + ((o && o.osm_name) || '')).toLowerCase(); return /marktkauf/.test(t) ? 'markt' : /edeka|e center/.test(t) ? 'edeka' : /netto/.test(t) && m !== 'Netto' ? 'netto' : /penny/.test(t) ? 'penny' : /lidl/.test(t) ? 'lidl' : /kaufland/.test(t) ? 'kauf' : /aldi nord/.test(t) ? 'nord' : ''; };
+export const laden = o => { const m = (o && o.osm_brand) || '', t = (m + ' ' + ((o && o.osm_name) || '')).toLowerCase(); return /marktkauf/.test(t) ? 'markt' : /edeka|e center/.test(t) ? 'edeka' : /netto/.test(t) && m !== 'Netto' ? 'netto' : /penny/.test(t) ? 'penny' : /\brewe\b/.test(t) ? 'rewe' : /lidl/.test(t) ? 'lidl' : /kaufland/.test(t) ? 'kauf' : /aldi nord/.test(t) ? 'nord' : ''; };
 /** Abkürzungen der Eigenmarken am Zeilenanfang */
-const MARKEN = {edeka: [[/^(bio )?g ?& ?g\b\.? ?/i, 'Gut & Günstig'], [/^(bio )?e\. ?bio\b ?/i, 'EDEKA Bio'], [/^herz(?:st)?\. ?/i, 'EDEKA Herzstücke']], kauf: [[/^klc\. ?/i, 'K-Classic'], [/^kbio\.? ?/i, 'K-Bio'], [/^kveg\.? ?/i, 'K-take it veggie'], [/^k\. ?(?=[a-zäöü])/i, 'K-Classic']], penny: [[/^s\. ?fabio ?/i, 'San Fabio']], netto: [[/^gl (?=[a-z])/i, 'Gutes Land'], [/^ne (?=[a-z])/i, '']]};
+const MARKEN = {rewe: [[/^ja ?! ?|^ja (?=[a-zäöü])/i, 'ja!'], [/^rewe bio ?/i, 'REWE Bio'], [/^rewe (?:beste wahl|bw) ?/i, 'REWE Beste Wahl']], edeka: [[/^(bio )?g ?& ?g\b\.? ?/i, 'Gut & Günstig'], [/^(bio )?e\. ?bio\b ?/i, 'EDEKA Bio'], [/^herz(?:st)?\. ?/i, 'EDEKA Herzstücke']], kauf: [[/^klc\. ?/i, 'K-Classic'], [/^kbio\.? ?/i, 'K-Bio'], [/^kveg\.? ?/i, 'K-take it veggie'], [/^k\. ?(?=[a-zäöü])/i, 'K-Classic']], penny: [[/^s\. ?fabio ?/i, 'San Fabio']], netto: [[/^gl (?=[a-z])/i, 'Gutes Land'], [/^ne (?=[a-z])/i, '']]};
 const NIE = /pfand|leergut|beleg|tasche|gutschein|coupon|rabatt|storno|summe|treue|aktion|angebot|reduziert|glueckwunsch|spende|\bbrief|zeitung|magazin/;
 /** Klingt nach der Ware, ist es aber nicht (gekürzte Namen verleiten dazu) */
 const FALSCH = {butter: /k(?:ae|a)?se|knobl|aroma|keks|croiss|toast|mandel/, sahne: /hafer|soja|veg|pudding|joghurt|hering|bonbon/, tortellini: /bolog/, haehnchen: /schinken|aufschn|salat|wurst/, mozzarella: /tomate/, kakaopulver: /\bh-|1,8|drink/, cola: /\bz\b|\bz\.|zero|light/, kinderriegel: /limo|saft/, milch: /schnitte|brot|broet|reis|kakao|schok|creme/, toast: /kaese|ham|salami/, eier: /nudel|spaetz|likoer|pfann|salat|schok/, reis: /waffel|nudel|milch/, wasser: /melone/};
@@ -21,7 +21,7 @@ export function zeile(k, d, z) {
   if (kilo && W.e !== 'g') return null;
   const g = X.falten(n); if ((FALSCH[w] && FALSCH[w].test(g)) || (/milka|ritter ?sport/.test(g) && w !== 'schokolade') || /\+ ?\d/.test(z.product_name)) return null;
   if (W.g === 'og' && !g.replace(W.ja, ' ').split(/[\s./-]+/).filter(Boolean).every(t => FRISCH.test(t))) return null;
-  if (!kilo && !m.m && !b && (W.g === 'fl' || /kaese|gouda|emmentaler|cheddar|parmesan|camembert/.test(w)) && (k === 'edeka' || k === 'markt' || k === 'kauf')) return null; // Theke: abgewogen, der Preis sagt ohne Gewicht nichts
+  if (!kilo && !m.m && !b && (W.g === 'fl' || /kaese|gouda|emmentaler|cheddar|parmesan|camembert/.test(w)) && (k === 'edeka' || k === 'rewe' || k === 'markt' || k === 'kauf')) return null; // Theke: abgewogen, der Preis sagt ohne Gewicht nichts
   const v = m.m && m.e === W.e ? p / m.m / (W.r / W.m) : p / W.r; if (v < .35 || v > (m.m ? 5 : 3)) return null; // verlesen oder etwas anderes
   return [k, n.slice(0, 60), b, m.m || 0, m.e || '', p, d, w];
 }
