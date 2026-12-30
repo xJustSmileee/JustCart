@@ -10,3 +10,5 @@ __pycache__/
 test/preise.json
 test/emu.sh
 /web/
+node_modules/
+package-lock.json

@@ -1,7 +1,7 @@
 /* ---------- Preise lesen: jede Quelle liefert eine Liste von Preisen ----------
    {k Laden, n Name, b Marke, m Menge, e g|ml|st, p Cent, a Angebot, v ab, t bis, s alter Preis, x nur mit App/Karte: Cent, c Barcode, d gemeldet am} */
 const LAEDEN = {
-  lidl: {n: 'Lidl', f: '#0050AA', t: '#FFF000'}, penny: {n: 'Penny', f: '#CD1414', t: '#fff'}, sued: {n: 'ALDI Süd', f: '#001E5F', t: '#6BD6F5'}, nord: {n: 'ALDI Nord', f: '#1D3C8F', t: '#fff'},
+  lidl: {n: 'Lidl', f: '#0050AA', t: '#FFF000'}, penny: {n: 'Penny', f: '#CD1414', t: '#fff'}, nord: {n: 'ALDI Nord', f: '#1D3C8F', t: '#fff'},
   netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'},
   norma: {n: 'Norma', f: '#B5121B', t: '#FFE600'}
 };
@@ -39,8 +39,6 @@ const satz = (k, n, b, groesse, p, r = {}) => {
 };
 const nurEinmal = l => { const da = new Set(); return l.filter(x => { if (!x) return false; const s = [x.k, x.b, x.n, x.m, x.p, x.v].join('|').toLowerCase(); return da.has(s) ? false : da.add(s); }); };
 const nextDaten = h => { const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); if (!m) throw new Error('format'); const a = JSON.parse(m[1]).props.pageProps.apiData; return typeof a === 'string' ? JSON.parse(a) : a; };
-
-const SUED_GRUPPE = {tiefkuehlung: 'tk', 'fleisch-fisch': 'fl', wurst: 'fl', 'milchprodukte': 'mi', kaese: 'mi', backwaren: 'br', suessigkeiten: 'sn', getraenke: 'ge', saucen: 'vo', konserven: 'vo', nudeln: 'vo', backzutaten: 'vo', drogerie: 'dr', haushalts: 'ha', tierbedarf: 'ti', babyartikel: 'ti'};
 
 /** Sortimentsseiten von ALDI Nord und die Warengruppe dahinter ('' = ungeprüft) */
 const NORD_SEITEN = {'obst-gemuese': 'og', 'backwaren-aufstriche-cerealien': 'br', 'snacks-suessigkeiten': 'sn', 'eis-kuchen-desserts': '', milchprodukte: 'mi', 'fleisch-wurst': 'fl', 'fisch-meeresfruechte': 'fl', vorraete: '', fertiggerichte: '', 'getraenke-heissgetraenke': 'ge', 'alkoholische-getraenke': 'ge', 'kosmetik-pflege': 'dr', babybedarf: 'ti', haushalt: 'ha', 'tierbedarf-tierfutter': 'ti'};
@@ -117,19 +115,9 @@ const LESER = {
       return satz('lidl', d.fullTitle || d.title, d.brand && d.brand.name, [q.packaging && q.packaging.text, q.basePrice && q.basePrice.text, d.fullTitle].filter(Boolean).join(' '), cent(+q.price), {a: q.discount ? 1 : 0, s: q.discount && cent(+q.discount.deletedPrice), v: q.discount && q.startDate && q.startDate.slice(0, 10), t: q.discount && q.endDate && q.endDate.slice(0, 10)});
     });
   },
-  sued(j) {
-    const d = JSON.parse(j);
-    return d.data.map(i => {
-      const q = i.price, kat = (i.categories || []).map(c => c.urlSlugText).join(' '); if (!q || !q.amount || i.discontinued) return null;
-      if (/technik|kleidung|garten|heimwerken|einrichtung|outdoor|spielzeug|sport-|autozub|bettw|silvester|schreibwaren|kueche-backen|blumen/.test(kat)) return null;
-      const g = (Object.entries(SUED_GRUPPE).find(([w]) => kat.includes(w)) || [])[1];
-      const aktion = /angebot/.test(kat), heute = tagIso(new Date()), ab = i.onSaleDate || '';
-      return satz('sued', i.name, i.brandName, [i.sellingSize, i.name, q.comparison && i.contentUnit ? `1 ${i.contentUnit} = ${q.comparison / 100}` : ''].join(' '), cent(q.amount / 100), {a: aktion ? 1 : 0, t: aktion ? naechster(6, ab > heute ? new Date(ab) : new Date()) : '', v: ab > heute ? ab : '', s: q.wasPriceDisplay && cent(q.wasPriceDisplay), g});
-    });
-  },
   /** Open Prices: von Freiwilligen gemeldete Regalpreise (Lizenz ODbL) */
   offen(j) {
-    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi süd': 'sued', 'aldi nord': 'nord', marktkauf: 'markt', norma: 'norma'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
+    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi nord': 'nord', marktkauf: 'markt', norma: 'norma'}, alt = tagIso(new Date(Date.now() - 150 * 864e5));
     return JSON.parse(j).items.map(i => {
       const o = i.location || {}, k = WER[String(o.osm_brand || o.osm_name || '').toLowerCase()], w = i.product; if (!k || !w || !w.product_name || i.duplicate_of) return null;
       if (i.date < alt && !/netto|lidl|edeka|markt|penny/.test(k)) return null; // ältere Meldungen nur bei Läden, die selbst wenig veröffentlichen
@@ -143,7 +131,7 @@ const LESER = {
 };
 /** Welche Adressen gehören zu einer Quelle? `weiter` liefert bei mehrseitigen Quellen die übrigen Seiten. */
 const QUELLEN = {
-  norddauer: {std: 168, gross: 1, l: ['nord', 'lidl', 'penny', 'sued', 'netto', 'kauf', 'edeka', 'markt', 'norma'], u: () => Object.keys(NORD_SEITEN).map(x => `https://www.aldi-nord.de/sortiment/${x}.html`),
+  norddauer: {std: 168, gross: 1, l: ['nord', 'lidl', 'penny', 'netto', 'kauf', 'edeka', 'markt', 'norma'], u: () => Object.keys(NORD_SEITEN).map(x => `https://www.aldi-nord.de/sortiment/${x}.html`),
     weiter: (h, u) => { const o = u.match(/sortiment\/([^.]+)/)[1]; return [...new Set([...h.matchAll(new RegExp('"path":"(/sortiment/' + o + '/[a-z0-9-]+)"', 'g')), ...h.matchAll(new RegExp('\\\\"path\\\\":\\\\"(/sortiment/' + o + '/[a-z0-9-]+)\\\\"', 'g'))].map(m => m[1]))].filter(x => !/tragetaschen|editionsweine/.test(x)).map(x => `https://www.aldi-nord.de${x}.html`); }},
   norma: {std: 12, l: ['norma'], u: () => ['https://www.norma-online.de/de/angebote/'],
     weiter: h => [...new Set([...h.matchAll(/href="(\/de\/angebote\/ab-[^"?]*-t-\d+\/)"/g)].map(m => m[1]))].filter(x => !/startschuss|vogelfutter|kfz|heimwerker|style|stylish|wohlfuehlen|licht|naechte/.test(x)).slice(0, 40).map(x => 'https://www.norma-online.de' + x)},
@@ -153,11 +141,20 @@ const QUELLEN = {
   edeka: {std: 12, l: ['edeka'], u: e => [e.edeka && /^\d{4,8}$/.test(e.edeka.id) ? `https://www.edeka.de/maerkte/${e.edeka.id}/angebote/` : 'https://www.edeka.de/angebote/']},
   markt: {std: 12, l: ['markt'], braucht: e => e.markt && /^\d{4,8}$/.test(e.markt.id), u: e => [`https://www.edeka.de/maerkte/${e.markt.id}/angebote/`]},
   lidl: {std: 24, l: ['lidl'], u: () => ['suesswaren-snacks/h10096205', 'alkoholfreies/h10067585', 'bier/h10067586', 'beauty-koerperpflege/h10067563', 'tiernahrung/h10071025'].map(x => 'https://www.lidl.de/h/' + x)},
-  sued: {std: 48, l: ['sued', 'nord', 'lidl', 'penny', 'netto', 'kauf', 'edeka', 'markt', 'norma'], u: () => ['https://api.aldi-sued.de/v3/product-search?currency=EUR&serviceType=walk-in&limit=60&offset=0'],
-    weiter: j => { const n = Math.min(6000, JSON.parse(j).meta.pagination.totalCount), l = []; for (let o = 60; o < n; o += 60) l.push('https://api.aldi-sued.de/v3/product-search?currency=EUR&serviceType=walk-in&limit=60&offset=' + o); return l; }},
   offen: {std: 168, l: Object.keys(LAEDEN), u: () => { const d = new Date(); d.setDate(d.getDate() - 365); return ['https://prices.openfoodfacts.org/api/v1/prices?currency=EUR&location__osm_address_country_code=DE&order_by=-date&size=100&date__gte=' + tagIso(d) + '&page=1']; },
     weiter: (j, u) => { const n = Math.min(100, JSON.parse(j).pages), l = []; for (let s = 2; s <= n; s++) l.push(u.replace(/page=1$/, 'page=' + s)); return l; }}
 };
+/** Gesammelte Prospektpreise (daten/prospekte.json, gebaut von src/sammeln.mjs) -> Preise.
+    Zeile: [Laden, Name, Marke, Menge, Einheit, letzter Angebotspreis, ab, bis, tiefster Preis, wie oft, Normalpreis, Stand des Normalpreises, nur mit App, Code] */
+function prospektLesen(d, tag = tagIso(new Date())) {
+  const l = []; for (const [k, n, b, m, e, p, v, t, tief, oft, s, sd, x] of d.l) {
+    if (!LAEDEN[k]) continue; const o = {k, n, b, m, e};
+    if ((k === 'lidl' || k === 'netto') && t >= tag && (p || x)) l.push({...o, p, a: 1, v, t, ...(x ? {x} : {}), ...(s > (p || x) ? {s} : {})}); // die anderen Läden zeigen laufende Angebote selbst
+    else if (p && t < tag) l.push({...o, p, z: 1, t, tief, oft}); // vorbei: nur zum Nachsehen
+    if (s) l.push({...o, p: s, d: sd, q: 1});
+  }
+  return l;
+}
 /** Lädt eine Quelle. holen(url) -> Text */
 async function quelleLesen(q, einst, holen, stand = () => {}) {
   const Q = QUELLEN[q], erste = Q.u(einst), l = []; let fertig = 0, fehler = 0, gesamt = erste.length;

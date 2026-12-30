@@ -18,7 +18,7 @@ function bonLaden(zeilen) {
   const f = zeilen.map(z => z.toLowerCase().replace(/0/g, 'o').replace(/[1|!]/g, 'l'));
   for (const [i, z] of f.entries()) {
     if (/mwst|brutto|steuer/.test(z)) continue; const t = BON_LADEN.find(([r, k]) => r.test(z) && (k !== 'netto' || i < 8 || /marken|online/.test(z))); if (!t) continue;
-    if (t[1] !== 'aldi') return t[1]; const a = f.join('\n'); return /a[li]d[il]\W{0,3}(?:gmbh.{0,20})?s[uü]e?d/.test(a) ? 'sued' : /a[li]d[il]\W{0,3}(?:gmbh.{0,20})?nord/.test(a) ? 'nord' : 'aldi';
+    if (t[1] !== 'aldi') return t[1]; const a = f.join('\n'); return /a[li]d[il]\W{0,3}(?:gmbh.{0,20})?s[uü]e?d/.test(a) ? '' : 'nord';
   }
   return '';
 }

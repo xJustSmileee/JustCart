@@ -1,7 +1,7 @@
 // Holt alle Preisquellen für die Webapp: node src/preise.mjs <Ziel> [Adresse der letzten Fassung]
-import fs from 'fs'; import vm from 'vm';
+import fs from 'fs'; import vm from 'vm'; import {sammeln, zeilen, FORM} from './sammeln.mjs';
 const [, , ziel, alt] = process.argv, TAGE = 7;
-const c = vm.createContext({console, setTimeout, URL}); vm.runInContext(fs.readFileSync(new URL('quellen.js', import.meta.url), 'utf8') + ';globalThis.X={QUELLEN,quelleLesen}', c);
+const c = vm.createContext({console, setTimeout, URL}); vm.runInContext(fs.readFileSync(new URL('quellen.js', import.meta.url), 'utf8') + ';globalThis.X={QUELLEN,quelleLesen,prospektLesen}', c);
 const holen = async u => { const r = await fetch(u, {headers: {'User-Agent': 'JustCart/1.0 (Android)'}, signal: AbortSignal.timeout(40000)}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); };
 let vorher = {}; if (alt) try { vorher = await (await fetch(alt, {signal: AbortSignal.timeout(20000)})).json(); } catch (e) { console.log('Keine letzte Fassung'); }
 const version = fs.readFileSync(new URL('index.html', import.meta.url), 'utf8').match(/app-version" content="([^"]+)/)[1], aus = {};
@@ -12,4 +12,11 @@ await Promise.all(Object.keys(c.X.QUELLEN).filter(q => q !== 'markt').map(async 
   catch (e) { const v = vorher[q], gut = v && Date.now() - v.z < TAGE * 864e5; if (gut) aus[q] = v; console.log(`::warning::${q}: ${e.message}${gut ? ', nehme den letzten Stand' : ', keine Preise'}`); }
 }));
 if (Object.keys(aus).length < 3) throw new Error('Zu wenige Quellen erreichbar');
-fs.writeFileSync(ziel, JSON.stringify(aus));
+// Prospekte: auf dem letzten veröffentlichten Stand weiterbauen, sonst auf dem aus dem Projekt
+try {
+  let b = JSON.parse(fs.readFileSync(new URL('../daten/prospekte.json', import.meta.url))); if (alt) try { const v = await (await fetch(alt.replace('preise.json', 'prospekte.json'), {signal: AbortSignal.timeout(20000)})).json(); if (v.f === FORM && v.z > b.z) b = v; } catch (e) { console.log('Keine früheren Prospekte online'); }
+  const web = ['penny', 'nord', 'kauf', 'norma', 'edeka'].flatMap(q => aus[q] && aus[q].z > Date.now() - 36e5 ? aus[q].l : []);
+  try { b = await sammeln(b, web); } catch (e) { console.log('::warning::Prospekte: ' + e.message); }
+  fs.writeFileSync(ziel.replace('preise.json', 'prospekte.json'), zeilen(b)); aus.prospekt = {z: b.z, l: c.X.prospektLesen(b)}; console.log('prospekt', aus.prospekt.l.length);
+} catch (e) { console.log('::warning::Prospekte fehlen: ' + e.message); }
+fs.writeFileSync(ziel, JSON.stringify(aus)); process.exit(0); // offene PDF-Verbindungen nicht abwarten

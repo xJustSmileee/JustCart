@@ -1,11 +1,12 @@
 /* ---------- Preisvergleich ---------- */
 let P = [];            // alle geladenen Preise
+let VORBEI = [];       // abgelaufene Angebote aus alten Prospekten, zählen nie in der Rechnung
 const VOLL = new Set(); // Läden, deren ganzes Sortiment bekannt ist
 const merk = new Map(); // Artikel -> passende Preise
 /** Neue Preise übernehmen. quellen = {name: {z, l}} */
 function preiseSetzen(quellen) {
-  P = []; merk.clear(); VOLL.clear(); const fest = {};
-  for (const q of Object.values(quellen)) for (const x of q.l) { x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); P.push(x); if (!x.a && !x.d) fest[x.k] = (fest[x.k] || 0) + 1; }
+  P = []; VORBEI = []; merk.clear(); VOLL.clear(); const fest = {};
+  for (const q of Object.values(quellen)) for (const x of q.l) { x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); if (!x.a && !x.d) fest[x.k] = (fest[x.k] || 0) + 1; }
   for (const k in fest) if (fest[k] > 400) VOLL.add(k);
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
@@ -24,17 +25,17 @@ function textSuche(t, l) {
   return z.some(g => g.length > 1) || z.length > q.length ? l.filter(x => z.every((g, i) => g.some(w => x.f.includes(w)))) : [];
 }
 /** Alle Preise, die zu einem Listeneintrag passen (alle Läden, ohne Datum) */
-function treffer(a) {
-  const s = a.w ? 'w' + a.w : a.c ? 'c' + a.c : 't' + falten(a.t); let l = merk.get(s); if (l) return l;
+function treffer(a, wo = 0) {
+  const s = (wo ? 'v' : '') + (a.w ? 'w' + a.w : a.c ? 'c' + a.c : 't' + falten(a.t)); let l = merk.get(s); if (l) return l; const Q = wo ? VORBEI : P;
   if (a.w) {
-    const w = WAREN[a.w]; l = P.filter(x => passt(w, x.f, x.g, x.h));
+    const w = WAREN[a.w]; l = Q.filter(x => passt(w, x.f, x.g, x.h));
     if (['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
     const klein = /^(bier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
     // Unplausibles raus: Grundpreis weit weg vom Üblichen heißt fast immer, dass es ein anderes Produkt ist
     l = l.filter(x => { const p = x.p || x.x; if (x.m && gleichE(x.e, w.e)) { if (x.m < w.m * klein) return false; const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
   } else {
-    l = textSuche(a.t, P);
-    if (a.c) { const g = P.filter(x => x.c === a.c); if (g.length) l = [...new Set([...g, ...l])]; }
+    l = textSuche(a.t, Q);
+    if (a.c) { const g = Q.filter(x => x.c === a.c); if (g.length) l = [...new Set([...g, ...l])]; }
   }
   merk.set(s, l); return l;
 }
@@ -52,11 +53,17 @@ const mitte = l => { const s = [...l].sort((a, b) => a - b), n = s.length; if (!
 /** Was kostet der Eintrag normalerweise, wenn ein Laden keinen Preis zeigt? */
 function schaetzung(a) {
   // Je Laden der günstigste Normalpreis, davon die Mitte: so wird ein Laden ohne Daten weder bevorzugt noch benachteiligt
-  const l = treffer(a), je = {}; for (const x of l) if (!x.a && x.p) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k]) je[x.k] = p; }
+  const l = treffer(a), je = {}; for (const x of l) if (!x.a && !x.q && x.p) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k]) je[x.k] = p; }
   const fest = Object.values(je); if (fest.length) return mitte(fest);
+  const pro = l.filter(x => x.q && x.p).map(x => x.p * packungen(x, a)); if (pro.length && !a.w) return mitte(pro); // Normalpreise aus Prospekten sind meist Markenware
   if (a.w) return WAREN[a.w].r * a.q;
   const alt = l.filter(x => x.s).map(x => x.s * packungen(x, a)); if (alt.length) return mitte(alt);
   return l.length ? Math.round(mitte(l.map(x => (x.p || x.x) * packungen(x, a))) * 1.25) : 0; // nur Angebote bekannt: der Normalpreis liegt darüber
+}
+/** Abgelaufene Angebote eines Eintrags: je Laden das günstigste [{k, x}] */
+function frueher(a, laeden) {
+  const je = {}; for (const x of treffer(a, 1)) if (laeden.includes(x.k)) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k].p) je[x.k] = {k: x.k, x, p}; }
+  return Object.values(je).sort((x, y) => x.p - y.p);
 }
 const gleicherArtikel = (e, a) => a.w ? e.w === a.w : a.c && e.c ? e.c === a.c : !e.w && falten(e.t) === falten(a.t);
 /** Alle Preise eines Eintrags in einem Laden, günstigster zuerst: [{p gesamt, st Packungen, x Preis}] */
@@ -69,7 +76,7 @@ function preiseIn(a, k, o) {
 function besterPreis(a, k, o) {
   const [b] = preiseIn(a, k, o), ca = schaetzung(a); if (!b) return ca ? {p: ca, ca: 1} : null;
   // Zeigt der Laden nur ein teureres Markenangebot, hat er trotzdem die einfache Variante im Regal (außer wenn das ganze Sortiment bekannt ist)
-  if (a.w && !VOLL.has(k) && b.x.a && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
+  if (a.w && !VOLL.has(k) && (b.x.a || b.x.q) && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
   return b;
 }
 /** Grundpreis einer Packung in Cent: {w, e: 'kg' | 'l' | 'st'}, null wenn die Packungsgröße fehlt oder unsinnig klein ist */

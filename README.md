@@ -10,12 +10,13 @@ Einkaufslisten-App für Android: Artikel aufschreiben oder anklicken, und JustCa
 
 | Laden | Quelle |
 |---|---|
-| ALDI Süd | Sortiment und Angebote der Webseite |
 | ALDI Nord | Ganzes Sortiment mit Normalpreisen und Angeboten |
 | Penny, Kaufland, Norma | Angebotsseiten |
 | Edeka, Marktkauf | Angebote der gewählten Filiale auf edeka.de |
-| Lidl | Teil des Sortiments auf lidl.de, dazu gemeldete Preise |
-| Netto | nur gemeldete Preise |
+| Lidl | Prospekt, Teil des Sortiments auf lidl.de, gemeldete Preise |
+| Netto | Prospekt und gemeldete Preise |
+
+Die Prospekte der letzten Monate (Lidl, Penny, Netto, Kaufland, ALDI Nord) stammen aus einer [öffentlichen Sammlung](https://huggingface.co/datasets/VIEWVIEWVIEW/german-supermarkets-flyers). Übernommen werden nur Name, Packungsgröße, Preis und Zeitraum, und nur, wenn der Preis zum aufgedruckten Kilo- oder Literpreis passt (bei Ware ohne Grundpreis: zu einem üblichen Preis). Abgelaufene Angebote zählen nie im Vergleich.
 
 Gemeldete Preise stammen von [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, Lizenz ODbL). Die Android-App lädt alles direkt bei der Quelle. Für die Webapp holt GitHub die Preise zweimal am Tag (`.github/workflows/webapp.yml`), weil Browser die Ladenseiten nicht lesen dürfen. Fehlende Preise werden geschätzt und mit „ca.“ gezeigt. Preise können je Filiale abweichen. JustCart gehört zu keinem dieser Läden.
 
@@ -24,6 +25,7 @@ Liste, eigene Preise und Kassenbon-Fotos bleiben auf dem Gerät.
 ## Aufbau
 
 - `src/`: Oberfläche. `quellen.js` liest die Preisseiten, `waren.js` ist der Warenkatalog, `rechnen.js` vergleicht, `bon.js` liest Kassenbons
+- `src/prospekt.mjs` liest Preise aus dem Text von Prospekten, `src/sammeln.mjs` sammelt sie über die Wochen, `daten/prospekte.json` ist der Startbestand
 - `justcart.update`: unterschriebene Oberfläche, die sich die App selbst holt
 - `projekt/`: Android-App
 - `test/`: `node test/bon.mjs` prüft die Rechenregeln, `node test/holen.mjs` prüft alle Preisquellen echt

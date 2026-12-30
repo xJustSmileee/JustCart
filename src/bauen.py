@@ -14,7 +14,10 @@ assert '</script>\n' not in js
 js = js.replace('</script', '<\\/script')
 h = lies('index.html').replace('/*CSS*/', lies('style.css')).replace('/*JS*/', js)
 version = re.search('app-version" content="([^"]+)', h)[1]
-schreib(A / 'index.html', h)
+# Prospektpreise reisen in der App mit dem Update; die Webapp lädt sie mit preise.json
+p = R / 'daten/prospekte.json'
+a = h.replace('null/*PROSPEKT*/', json.dumps({'l': json.loads(p.read_text('utf-8'))['l']}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') if p.exists() else 'null')
+schreib(A / 'index.html', a)
 
 # Texterkennung (Tesseract) und Barcode-Leser (ZXing) liegen fest in der APK
 kern = lies('ocr/tesseract-core-simd-lstm.wasm.js') + '\n;self.TesseractCore=self.TesseractCore||TesseractCore;\n' + lies('ocr/worker.min.js')
@@ -38,11 +41,11 @@ for f in (S / 'web').iterdir(): shutil.copyfile(f, W / f.name)
 k = Path('C:/AndroidTools/JustCart-Schluessel')
 if (k / 'keystore.properties').exists():
     e = dict(z.split('=', 1) for z in (k / 'keystore.properties').read_text().split() if '=' in z)
-    roh = h.encode('utf-8')
+    roh = a.encode('utf-8')
     pem = subprocess.run(['openssl', 'pkcs12', '-in', str(k / e['storeFile']), '-nocerts', '-nodes', '-passin', 'env:JCP'], env={**os.environ, 'JCP': e['storePassword']}, capture_output=True, check=True).stdout
     with TemporaryDirectory() as t:
         (Path(t) / 'k').write_bytes(pem)
         sig = subprocess.run(['openssl', 'dgst', '-sha256', '-sign', str(Path(t) / 'k')], input=roh, capture_output=True, check=True).stdout
     (R / 'justcart.update').write_bytes(base64.b64encode(sig) + b'\n' + roh)
     print('Update unterschrieben')
-print('Version', version, '-', len(h) // 1024, 'KB')
+print('Version', version, '-', len(a.encode()) // 1024, 'KB')
