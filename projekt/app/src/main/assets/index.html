@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
-<meta name="app-version" content="1.0.5">
+<meta name="app-version" content="1.0.6">
 <meta name="app-native" content="1">
 <title>JustCart</title>
 <style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
@@ -108,7 +108,7 @@ const zahl = s => parseFloat(String(s).replace(',', '.'));
 const FAKTOR = {kg: ['g', 1000], g: ['g', 1], gr: ['g', 1], l: ['ml', 1000], liter: ['ml', 1000], ml: ['ml', 1], cl: ['ml', 10]};
 /** „je 4 x 75 ml (1 l = 16.63)“ -> {m: 300, e: 'ml'} */
 function mengeAus(text, preis) {
-  const t = String(text || '').toLowerCase().replace(/\u00a0/g, ' '), ohne = t.replace(/\([^)]*=[^)]*\)|\b1\s?(kg|l|liter)\s*=\s*[\d.,]+/g, ' ');
+  const t = String(text || '').toLowerCase().replace(/\u00a0/g, ' ').replace(/(?<![\d.,])([1-9]\d?)\.(\d{3})(?=\s?-?\s?(?:g|gr|ml)(?![a-zäöü]))/g, '$1$2'), ohne = t.replace(/\([^)]*=[^)]*\)|\b1\s?(kg|l|liter)\s*=\s*[\d.,]+/g, ' ');
   let m = ohne.match(/(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*-?\s*(kg|gr|g|ml|cl|liter|l)(?![a-zäöü])/);
   if (m) { const [e, f] = FAKTOR[m[3]]; return {m: Math.round(m[1] * zahl(m[2]) * f), e}; }
   m = ohne.match(/(?<![\d.,])(\d+(?:[.,]\d+)?)\s*-?\s*(kg|gr|g|ml|cl|liter|l)(?![a-zäöü])/);
@@ -124,6 +124,7 @@ function mengeAus(text, preis) {
 const satz = (k, n, b, groesse, p, r = {}) => {
   n = klar(n).replace(/[®™*]+/g, '').trim(); b = klar(b).replace(/[®™*]+/g, '').trim(); if (!n || !p) return null;
   if (b && n.toLowerCase().startsWith(b.toLowerCase() + ' ')) n = n.slice(b.length).trim();
+  if (/müll|abfall|gefrierbeutel|kompostbeutel/i.test(n)) groesse = String(groesse).replace(/[\d.,]+[\s-]?(?:l|liter)(?![a-zäöü])/gi, ' '); // Beutel zählen nach Stück, nicht nach Litern
   const o = {k, n: n.slice(0, 90), b: b.slice(0, 40), p, ...mengeAus(groesse, p)};
   for (const [s, w] of Object.entries(r)) if (w) o[s] = w;
   if (o.s && o.s <= p) delete o.s;
@@ -542,6 +543,16 @@ function besterPreis(a, k, o) {
   if (a.w && k !== 'sued' && b.x.a && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
   return b;
 }
+/** Grundpreis einer Packung in Cent: {w, e: 'kg' | 'l' | 'st'}, null wenn die Packungsgröße fehlt oder unsinnig klein ist */
+const grundpreis = (x, p) => !p || !x.m || x.m < (x.e === 'st' ? 2 : 5) ? null : x.e === 'st' ? {w: p / x.m, e: 'st'} : {w: p / x.m * 1000, e: x.e === 'g' ? 'kg' : 'l'};
+/** Sortierung nach Grundpreis: Kilo und Liter zuerst, dann Stück, Unbekanntes ans Ende */
+const nachGrund = (x, y) => { const r = g => !g ? 2 : g.e === 'st' ? 1 : 0; return r(x) - r(y) || (x && y ? x.w - y.w : 0); };
+/** Günstigster Grundpreis eines Eintrags über alle Läden: {k, x, g} */
+function kiloBester(a, laeden, o) {
+  const l = laeden.flatMap(k => preiseIn(a, k, o).map(({x}) => ({k, x, g: grundpreis(x, zuzahlen(x, o.app))}))).filter(q => q.g); if (!l.length) return null;
+  const st = l.filter(q => q.g.e === 'st').length, will = a.w ? WAREN[a.w].e === 'st' : st > l.length / 2; // Stück und Kilo nicht mischen
+  return l.filter(q => (q.g.e === 'st') === will).sort((p, q) => p.g.w - q.g.w)[0] || null;
+}
 /** Vergleicht eine Liste in allen Läden: {laeden: [...], mix: {1: ..., 2: ..., 3: ...}, ohne: [...]} */
 function vergleichen(liste, laeden, o) {
   const ohne = [], tab = []; 
@@ -741,7 +752,9 @@ const quellenText = () => { const f = Object.keys(status).filter(noetig); return
 
 /* ---------- Preise suchen ---------- */
 const kategorieFrei = x => !/weco|feuerwerk|rakete|batterie|parkside|cleanmaxx|staubsaug|wischmop|dampfrein|socken|hose|jacke|shirt|pullover|spielzeug|matratze|pfanne$/.test(x.f);
-function karteX(x) { const p = zuzahlen(x, D.app) || x.x, app = !x.p || (D.app && x.x && x.x < x.p); return `<button class="zeile" data-a="produkt" data-x="${P.indexOf(x)}"><span class="txt"><b>${esc(produkt(x))}</b><small>${schild(x.k)} ${[groesse(x.m, x.e), app ? 'nur mit App oder Karte' : '', x.a ? (x.v > heute() ? 'ab ' + datum(x.v) : x.t ? 'bis ' + datum(x.t) : 'Angebot') : x.d ? 'gemeldet am ' + datum(x.d) : ''].filter(Boolean).join(' · ')}</small></span><span class="preis"><span class="${x.a ? 'schild' : ''}">${euro(p)}</span>${x.s ? `<small style="text-decoration:line-through;font-weight:400">${euro(x.s)}</small>` : ''}</span></button>`; }
+const GRUND = {kg: 'Kilo', l: 'Liter', st: 'Stück'};
+const grundText = (x, p) => { const g = grundpreis(x, p); return !g ? '' : g.e === 'st' && g.w < 10 ? euro(g.w * 100) + ' pro 100 Stück' : euro(g.w) + ' pro ' + GRUND[g.e]; };
+function karteX(x) { const p = zuzahlen(x, D.app) || x.x, app = !x.p || (D.app && x.x && x.x < x.p); return `<button class="zeile" data-a="produkt" data-x="${P.indexOf(x)}"><span class="txt"><b>${esc(produkt(x))}</b><small>${schild(x.k)} ${[groesse(x.m, x.e), grundText(x, p), app ? 'nur mit App oder Karte' : '', x.a ? (x.v > heute() ? 'ab ' + datum(x.v) : x.t ? 'bis ' + datum(x.t) : 'Angebot') : x.d ? 'gemeldet am ' + datum(x.d) : ''].filter(Boolean).join(' · ')}</small></span><span class="preis"><span class="${x.a ? 'schild' : ''}">${euro(p)}</span>${x.s ? `<small style="text-decoration:line-through;font-weight:400">${euro(x.s)}</small>` : ''}</span></button>`; }
 function ergebnis() {
   const e = $('#erg'); if (!e) return; const tag = heute(), da = x => (filter ? x.k === filter : D.laeden.includes(x.k)) && (!x.t || x.t >= tag);
   if (!suche.trim()) {
@@ -750,8 +763,8 @@ function ergebnis() {
     e.innerHTML = aus.length ? `<h2>Stark reduziert</h2><div class="karte">${aus.map(karteX).join('')}</div>` : `<div class="leer"><b>${P.length ? 'Gerade keine Angebote mit altem Preis' : laeuft ? 'Preise werden geladen' : 'Noch keine Preise'}</b>${P.length ? 'Such oben nach einem Artikel.' : 'Dafür brauchst du kurz Internet.'}</div>`; return;
   }
   const f = falten(suche), w = [...new Set([wareZu(suche), ...Object.values(WAREN).filter(w => falten(w.n).includes(f))])].filter(Boolean).slice(0, 4);
-  const l = textSuche(suche, P.filter(da)).sort((a, b) => (a.p || a.x) - (b.p || b.x));
-  e.innerHTML = (w.length ? `<h2>Preisvergleich</h2><div class="karte">${w.map(w => { const b = bester({w: w.id, q: 1}); return `<button class="zeile" data-a="ware" data-w="${w.id}"><span class="emo">${w.i}</span><span class="txt"><b>${w.n}</b><small>${groesse(w.m, w.e)}${b ? ' · am günstigsten bei ' + LAEDEN[b.k].n : ''}</small></span>${b ? `<span class="preis">${euro(b.p)}</span>` : ''}</button>`; }).join('')}</div>` : '') + (l.length ? `<h2>${l.length} ${l.length === 1 ? 'Treffer' : 'Treffer, günstigste zuerst'}</h2><div class="karte">${l.slice(0, 80).map(karteX).join('')}</div>` : w.length ? '' : `<div class="leer"><b>Nichts gefunden</b>Versuch es mit einem kürzeren Wort.</div>`);
+  const zahl = x => zuzahlen(x, D.app) || x.x, gleich = wareZu(suche), l = [...new Set([...textSuche(suche, P.filter(da)), ...(gleich ? treffer({w: gleich.id, q: 1}).filter(da) : [])])].sort((a, b) => (D.kilo ? nachGrund(grundpreis(a, zahl(a)), grundpreis(b, zahl(b))) : 0) || zahl(a) - zahl(b));
+  e.innerHTML = (w.length ? `<h2>Preisvergleich</h2><div class="karte">${w.map(w => { const b = bester({w: w.id, q: 1}); return `<button class="zeile" data-a="ware" data-w="${w.id}"><span class="emo">${w.i}</span><span class="txt"><b>${w.n}</b><small>${groesse(w.m, w.e)}${b ? ' · am günstigsten bei ' + LAEDEN[b.k].n : ''}</small></span>${b ? `<span class="preis">${euro(b.p)}</span>` : ''}</button>`; }).join('')}</div>` : '') + (l.length ? `<h2>${l.length} Treffer</h2>${l.length > 1 ? `<div class="wahl"><button data-a="kilo" data-k="" aria-pressed="${!D.kilo}">Günstigste Packung</button><button data-a="kilo" data-k="1" aria-pressed="${!!D.kilo}">Günstigster Kilopreis</button></div>` : ''}<div class="karte">${l.slice(0, 80).map(karteX).join('')}</div>` : w.length ? '' : `<div class="leer"><b>Nichts gefunden</b>Versuch es mit einem kürzeren Wort.</div>`);
 }
 
 /* ---------- Fenster ---------- */
@@ -778,9 +791,9 @@ function katListe(f) {
 /** Preise eines Artikels in allen eigenen Läden */
 function artikel(a) {
   const o = opt(), r = D.laeden.map(k => ({k, b: besterPreis(a, k, o), l: preiseIn(a, k, o)})).sort((x, y) => (x.b ? x.b.p + (x.b.ca ? .5 : 0) : 1e9) - (y.b ? y.b.p + (y.b.ca ? .5 : 0) : 1e9)), auf = D.liste.find(x => !x.ok && gleicherArtikel(x, a)), al = D.alarm.some(x => gleicherArtikel(x, a));
-  const bald = treffer(a).filter(x => x.v > o.tag && D.laeden.includes(x.k) && zuzahlen(x, o.app)).sort((x, y) => x.p - y.p).slice(0, 3), erst = r.findIndex(x => x.b && !x.b.ca);
-  blatt(nameVon(a), `<p class="klein">${a.w ? 'Für ' + groesse(WAREN[a.w].m * a.q, WAREN[a.w].e) : a.q > 1 ? a.q + ' Packungen' : ''}</p><div class="karte" style="margin-top:8px">${r.map(({k, b}, i) => { const x = b && !b.ca && b.x, st = b && b.stattdessen; return `<div class="zeile"><span class="txt">${schild(k)} ${i === erst ? '<span class="spar klein" style="display:inline">am günstigsten</span>' : ''}<small style="margin-top:4px">${x ? `${b.st > 1 ? b.st + ' × ' : ''}${esc(produkt(x))}${x.m && !falten(x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.m, x.e) : ''}<br>${x.eigen ? 'Dein Preis vom ' + datum(x.d) : x.d ? 'Gemeldet am ' + datum(x.d) : x.a ? 'Angebot' + (x.t ? ' bis ' + datum(x.t) : '') : 'Normalpreis'}${!x.p || (D.app && x.x && x.x < x.p) ? ', nur mit App oder Karte' : ''}` : st ? `Geschätzt. Im Angebot: ${esc(produkt(st.x))} für ${euro(st.p)}` : b ? 'Geschätzt' : 'Kein Preis bekannt'}</small></span><span class="preis ${b && b.ca ? 'ca' : ''}"><span class="${x && x.a ? 'schild' : ''}">${b ? (b.ca ? 'ca. ' : '') + euro(b.p) : '–'}</span></span></div>`; }).join('')}</div>
-  ${bald.length ? `<h2>Bald im Angebot</h2><div class="karte">${bald.map(karteX).join('')}</div>` : ''}
+  const bald = treffer(a).filter(x => x.v > o.tag && D.laeden.includes(x.k) && zuzahlen(x, o.app)).sort((x, y) => x.p - y.p).slice(0, 3), erst = r.findIndex(x => x.b && !x.b.ca), kb = kiloBester(a, D.laeden, o), kbGleich = kb && erst >= 0 && r[erst].b.x === kb.x;
+  blatt(nameVon(a), `<p class="klein">${a.w ? 'Für ' + groesse(WAREN[a.w].m * a.q, WAREN[a.w].e) : a.q > 1 ? a.q + ' Packungen' : ''}</p><div class="karte" style="margin-top:8px">${r.map(({k, b}, i) => { const x = b && !b.ca && b.x, st = b && b.stattdessen; return `<div class="zeile"><span class="txt">${schild(k)} ${i === erst ? '<span class="spar klein" style="display:inline">am günstigsten' + (kbGleich ? ', auch pro ' + GRUND[kb.g.e] : '') + '</span>' : ''}<small style="margin-top:4px">${x ? `${b.st > 1 ? b.st + ' × ' : ''}${esc(produkt(x))}${x.m && !falten(x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.m, x.e) : ''}<br>${grundText(x, zuzahlen(x, D.app)) ? grundText(x, zuzahlen(x, D.app)) + '<br>' : ''}${x.eigen ? 'Dein Preis vom ' + datum(x.d) : x.d ? 'Gemeldet am ' + datum(x.d) : x.a ? 'Angebot' + (x.t ? ' bis ' + datum(x.t) : '') : 'Normalpreis'}${!x.p || (D.app && x.x && x.x < x.p) ? ', nur mit App oder Karte' : ''}` : st ? `Geschätzt. Im Angebot: ${esc(produkt(st.x))} für ${euro(st.p)}` : b ? 'Geschätzt' : 'Kein Preis bekannt'}</small></span><span class="preis ${b && b.ca ? 'ca' : ''}"><span class="${x && x.a ? 'schild' : ''}">${b ? (b.ca ? 'ca. ' : '') + euro(b.p) : '–'}</span></span></div>`; }).join('')}</div>
+  ${kb && !kbGleich ? `<h2>Pro ${GRUND[kb.g.e]} am günstigsten</h2><div class="karte">${karteX(kb.x)}</div>` : ''}${bald.length ? `<h2>Bald im Angebot</h2><div class="karte">${bald.map(karteX).join('')}</div>` : ''}
   <button class="btn gelb" data-a="drauf">${ic('plus')}${auf ? 'Noch einmal auf die Liste (' + auf.q + ' drauf)' : 'Auf die Liste'}</button>${WEB ? '' : `<button class="btn hell" data-a="alarm-um">${ic('glocke')}${al ? 'Preisalarm ausschalten' : 'Bei Angebot Bescheid sagen'}</button>`}<button class="btn hell" data-a="preis-neu">${ic('bon')}Preis selbst eintragen</button>${auf ? `<button class="btn hell rot" data-a="weg">${ic('muell')}Von der Liste nehmen</button>` : ''}`); jetzt = a;
 }
 let jetzt = null;
@@ -849,7 +862,7 @@ const TUN = {
   minus: d => { const a = D.liste.find(a => a.id == d.i); if (a.q > 1) a.q--; else D.liste = D.liste.filter(x => x !== a); sichern(); malen(); },
   aufraeumen: () => { D.liste = D.liste.filter(a => !a.ok); sichern(); malen(); }, artikel: d => { const a = D.liste.find(a => a.id == d.i); zeigen(() => artikel(a)); }, ware: d => zeigen(() => artikel({w: d.w, q: 1})),
   produkt: d => { const x = P[d.x]; if (x) { const a = {t: produkt(x).slice(0, 60), c: x.c || undefined, q: 1}; zeigen(() => artikel(a)); } },
-  kachel: d => { hinzu({w: d.w}, true); $('#katl').innerHTML = katListe($('#kat').value); }, max: d => { D.max = +d.n; sichern(); malen(); }, filter: d => { filter = d.k; malen(); },
+  kachel: d => { hinzu({w: d.w}, true); $('#katl').innerHTML = katListe($('#kat').value); }, max: d => { D.max = +d.n; sichern(); malen(); }, filter: d => { filter = d.k; malen(); }, kilo: d => { D.kilo = !!d.k; sichern(); ergebnis(); },
   laden: d => { const v = vergleichen(D.liste, [d.k], opt()).mix[1]; zeigen(() => blatt('Alles bei ' + LAEDEN[d.k].n, `<div class="karte">${v.je[d.k].map(x => `<div class="zeile"><span class="txt"><b>${esc(nameVon(x.a))}</b><small>${x.ca ? 'geschätzt' + (x.stattdessen ? `, im Angebot: ${esc(produkt(x.stattdessen.x))} für ${euro(x.stattdessen.p)}` : '') : (x.st > 1 ? x.st + ' × ' : '') + esc(produkt(x.x))}</small></span><span class="preis ${x.ca ? 'ca' : ''}">${x.ca ? 'ca. ' : ''}${euro(x.p)}</span></div>`).join('')}</div><p class="preis" style="font-size:22px;margin-top:14px">${v.ca ? 'ca. ' : ''}${euro(v.p)}</p>`)); },
   'laden-an': d => { D.laeden = D.laeden.includes(d.k) ? D.laeden.filter(k => k !== d.k) : [...D.laeden, d.k]; if (filter === d.k) filter = ''; sichern(); malen(); nochmal(); if (D.start) aktualisieren(); }, app: () => { D.app = !D.app; sichern(); malen(); }, design: d => { D.design = d.k; sichern(); design(); malen(); },
   drauf: () => { hinzu({...jetzt, ok: undefined, q: 1, id: Date.now() + Math.random()}); nochmal(); }, weg: () => { D.liste = D.liste.filter(a => a.ok || !gleicherArtikel(a, jetzt)); sichern(); zu(); },

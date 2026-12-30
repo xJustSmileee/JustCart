@@ -1,6 +1,6 @@
 import fs from 'fs'; import vm from 'vm'; import assert from 'assert';
 const l = n => fs.readFileSync(new URL('../src/' + n, import.meta.url), 'utf8');
-const c = vm.createContext({console, URL}); vm.runInContext(['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={bonZerlegen,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer}', c); const X = c.X;
+const c = vm.createContext({console, URL}); vm.runInContext(['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={bonZerlegen,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
 const g = r => JSON.stringify(r.l.map(x => [x.n, x.p, x.w]));
 let r = X.bonZerlegen(['LIDL', 'Hauptstr. 5', 'EUR', 'H-Milch 3,5% 0,99 x 2 1,98 A', 'Bananen 1,07 A', '0,898 kg x 1,19 EUR/kg', 'Pfand 0,25 B', 'Laugenbrezel 0,49 A', 'zu zahlen 3,79', 'Karte 3,79']); assert.equal(r.k, 'lidl'); assert.equal(g(r), JSON.stringify([['H-Milch 3,5%', 99, 'milch'], ['Bananen', 119, 'banane'], ['Laugenbrezel', 49, '']]));
 r = X.bonZerlegen(['NETTO Marken-Discount', '2 x 1,49', 'Dt. Markenbutter 2,98 A', 'Eier Bodenhaltung 1,99 A', 'SUMME 4,97', 'MwSt 0,33']); assert.equal(r.k, 'netto'); assert.equal(g(r), JSON.stringify([['Dt. Markenbutter', 149, 'butter'], ['Eier Bodenhaltung', 199, 'eier']]));
@@ -16,4 +16,8 @@ assert.equal(X.wareZu('Kerrygold'), undefined);
 X.preiseSetzen({a: {l: [{k: 'sued', n: 'Proteinbrot 500 g', b: 'GOLDÄHREN', p: 179, m: 500, e: 'g'}, {k: 'lidl', n: 'Eiweißreiches Weizenvollkornbrot', b: '', p: 199, m: 500, e: 'g'}, {k: 'sued', n: 'Protein Brötchen', b: '', p: 139, m: 300, e: 'g'}]}});
 assert.deepEqual([...X.treffer({w: 'proteinbrot', q: 1})].map(x => x.p), [179, 199]); assert.equal(X.treffer({t: 'Eiweißbrötchen', q: 1})[0].p, 139);
 assert.equal(X.besterPreis({w: 'proteinbrot', q: 1}, 'penny', o).p, 189);
+assert.equal(m('je 1.200-g-Packung (1 kg = 5.83)', 699), '{"m":1200,"e":"g"}'); assert.equal(m('je 1.170 ml (1 l = 2.56)', 299), '{"m":1170,"e":"ml"}'); assert.equal(m('1.5 l', 99), '{"m":1500,"e":"ml"}'); assert.equal(m('0.75 l', 99), '{"m":750,"e":"ml"}');
+assert.deepEqual({...X.grundpreis({m: 400, e: 'g'}, 119)}, {w: 297.5, e: 'kg'}); assert.equal(X.grundpreis({m: 1, e: 'g'}, 799), null); assert.equal(X.grundpreis({m: 0, e: ''}, 99), null);
+X.preiseSetzen({a: {l: [{k: 'sued', n: 'Vollkornbrot', b: '', p: 119, m: 400, e: 'g'}, {k: 'penny', n: 'Vollkornbrot', b: '', p: 129, m: 500, e: 'g'}]}});
+{ const a = {w: 'vollkornbrot', q: 1}, b = X.kiloBester(a, ['sued', 'penny'], o); assert.deepEqual([b.k, Math.round(b.g.w)], ['penny', 258]); assert.equal(X.besterPreis(a, 'sued', o).p, 119); }
 console.log('Alle Tests bestanden');

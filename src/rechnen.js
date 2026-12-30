@@ -67,6 +67,16 @@ function besterPreis(a, k, o) {
   if (a.w && k !== 'sued' && b.x.a && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
   return b;
 }
+/** Grundpreis einer Packung in Cent: {w, e: 'kg' | 'l' | 'st'}, null wenn die Packungsgröße fehlt oder unsinnig klein ist */
+const grundpreis = (x, p) => !p || !x.m || x.m < (x.e === 'st' ? 2 : 5) ? null : x.e === 'st' ? {w: p / x.m, e: 'st'} : {w: p / x.m * 1000, e: x.e === 'g' ? 'kg' : 'l'};
+/** Sortierung nach Grundpreis: Kilo und Liter zuerst, dann Stück, Unbekanntes ans Ende */
+const nachGrund = (x, y) => { const r = g => !g ? 2 : g.e === 'st' ? 1 : 0; return r(x) - r(y) || (x && y ? x.w - y.w : 0); };
+/** Günstigster Grundpreis eines Eintrags über alle Läden: {k, x, g} */
+function kiloBester(a, laeden, o) {
+  const l = laeden.flatMap(k => preiseIn(a, k, o).map(({x}) => ({k, x, g: grundpreis(x, zuzahlen(x, o.app))}))).filter(q => q.g); if (!l.length) return null;
+  const st = l.filter(q => q.g.e === 'st').length, will = a.w ? WAREN[a.w].e === 'st' : st > l.length / 2; // Stück und Kilo nicht mischen
+  return l.filter(q => (q.g.e === 'st') === will).sort((p, q) => p.g.w - q.g.w)[0] || null;
+}
 /** Vergleicht eine Liste in allen Läden: {laeden: [...], mix: {1: ..., 2: ..., 3: ...}, ohne: [...]} */
 function vergleichen(liste, laeden, o) {
   const ohne = [], tab = []; 

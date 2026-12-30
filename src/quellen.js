@@ -14,7 +14,7 @@ const zahl = s => parseFloat(String(s).replace(',', '.'));
 const FAKTOR = {kg: ['g', 1000], g: ['g', 1], gr: ['g', 1], l: ['ml', 1000], liter: ['ml', 1000], ml: ['ml', 1], cl: ['ml', 10]};
 /** „je 4 x 75 ml (1 l = 16.63)“ -> {m: 300, e: 'ml'} */
 function mengeAus(text, preis) {
-  const t = String(text || '').toLowerCase().replace(/\u00a0/g, ' '), ohne = t.replace(/\([^)]*=[^)]*\)|\b1\s?(kg|l|liter)\s*=\s*[\d.,]+/g, ' ');
+  const t = String(text || '').toLowerCase().replace(/\u00a0/g, ' ').replace(/(?<![\d.,])([1-9]\d?)\.(\d{3})(?=\s?-?\s?(?:g|gr|ml)(?![a-zäöü]))/g, '$1$2'), ohne = t.replace(/\([^)]*=[^)]*\)|\b1\s?(kg|l|liter)\s*=\s*[\d.,]+/g, ' ');
   let m = ohne.match(/(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*-?\s*(kg|gr|g|ml|cl|liter|l)(?![a-zäöü])/);
   if (m) { const [e, f] = FAKTOR[m[3]]; return {m: Math.round(m[1] * zahl(m[2]) * f), e}; }
   m = ohne.match(/(?<![\d.,])(\d+(?:[.,]\d+)?)\s*-?\s*(kg|gr|g|ml|cl|liter|l)(?![a-zäöü])/);
@@ -30,6 +30,7 @@ function mengeAus(text, preis) {
 const satz = (k, n, b, groesse, p, r = {}) => {
   n = klar(n).replace(/[®™*]+/g, '').trim(); b = klar(b).replace(/[®™*]+/g, '').trim(); if (!n || !p) return null;
   if (b && n.toLowerCase().startsWith(b.toLowerCase() + ' ')) n = n.slice(b.length).trim();
+  if (/müll|abfall|gefrierbeutel|kompostbeutel/i.test(n)) groesse = String(groesse).replace(/[\d.,]+[\s-]?(?:l|liter)(?![a-zäöü])/gi, ' '); // Beutel zählen nach Stück, nicht nach Litern
   const o = {k, n: n.slice(0, 90), b: b.slice(0, 40), p, ...mengeAus(groesse, p)};
   for (const [s, w] of Object.entries(r)) if (w) o[s] = w;
   if (o.s && o.s <= p) delete o.s;
