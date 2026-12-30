@@ -28,7 +28,7 @@ ingwer|Ingwer|🫚|og|250|g|99 ~ ^(bio |speise)?-?ingwer$ ~ tee|shot|saft|keks
 toast|Toastbrot|🍞|br|500|g|79 ~ (butter|vollkorn|weizen|american|super|sandwich|mehrkorn|dreikorn|golden|buttermilch)[ -]?toast|toastbrot|^toast\\b ~ kaese|schmelz|toaster|broetchen|schinken|hawaii|geschmack
 brot|Brot (geschnitten)|🍞|br|500|g|129 ~ (misch|vollkorn|roggen|bauern|mehrkorn|korn|dinkel|krusten|schwarz|land|sonnenblumen|kuerbiskern|weizen|saaten|haus)[a-z-]*brot\\b|pumpernickel ~ knaecke|back|aufstrich|abend|broetchen|toast|messer|mischung|chips|butter|eiweiss|protein|haehnchen|sandwich|nuss|huhn
 broetchen|Brötchen zum Aufbacken|🥖|br|450|g|79 ~ (aufback|weizen|baguette|bauern|mehrkorn|roggen|laugen|ofen|krusten|kaiser|sonntags|knack|frische)[ a-z-]*(broetchen|semmeln|brezeln) ~ milch|burger|mett|hot|rosinen|schoko|frikadelle|toast
-nudeln|Nudeln|🍝|vo|500|g|79 ~ spaghetti\\b|penne\\b|fusilli|\\bnudeln\\b|farfalle|spirelli|rigatoni|makkaroni|bandnudeln|\\bpasta\\b ~ sauce|gericht|bolognese|carbonara|instant|sugo|salat|auflauf|mac|suppe|pfanne|snack|asia|mie|gefuellt|linsen|kichererbsen|reis|cup|frisch|pesto|gericht|\\bmit\\b|glasnudel|tiefk|schoko|konjak|gebraten|zucchini|creme|\\bin\\b|geschirr|topf|teller|speisezeit
+nudeln|Nudeln|🍝|vo|500|g|79 ~ spaghetti\\b|penne\\b|fusilli|\\bnudeln\\b|farfalle|spirelli|rigatoni|makkaroni|bandnudeln|\\bpasta\\b ~ sauce|gericht|bolognese|carbonara|instant|sugo|salat|auflauf|mac|suppe|pfanne|snack|asia|mie|gefuellt|linsen|kichererbsen|reis|cup|frisch|pesto|gericht|\\bmit\\b|glasnudel|tiefk|schoko|konjak|gebraten|zucchini|creme|\\bin\\b|geschirr|topf|teller|speisezeit|portionen|tomatensauce
 spaghetti|Spaghetti|🍝|vo|500|g|79 ~ spaghetti(?:ni)?\\b|spagetti\\b ~ sauce|sosse|gericht|eis\\b|eis-|fix|bolognese|haribo|balla|\\bmit\\b|miracoli|protein|carbonara|vollkorn|sugo|speisezeit|snack|instant|konjak|pizza|suppe
 reis|Reis|🍚|vo|1000|g|149 ~ (langkorn|basmati|parboiled|spitzen|jasmin|risotto|natur|duft|sushi|kochbeutel|milch)[ -]?reis\\b|^reis\\b ~ milchreis mit|dessert|waffel|gericht|fertig|drink|express|topping|minute|becher|vanille|zimt|schoko|muellermilch|kokos|pfanne|express|snack|milchreis
 mehl|Weizenmehl|🌾|vo|1000|g|59 ~ weizenmehl|^mehl\\b ~ vollkorn|mandel|kokos|panier|tortilla
@@ -143,7 +143,7 @@ kichererbsen|Kichererbsen|🫘|vo|280|g|99 ~ kichererbsen\\b ~ chips|fusilli|bro
 pesto|Pesto|🌿|vo|190|g|99 ~ pesto\\b ~ pizza|frisch|almette|sauce|dip|nudel|salami|kaese|chicken
 pfeffer|Pfeffer|🧂|vo|50|g|89 ~ (schwarzer |weisser |bunter )pfeffer\\b|pfeffer (gemahlen|ganz)|pfeffermuehle ~ salami|wurst|filet|steak|aufschnitt
 backpulver|Backpulver|🧁|vo|150|g|59 ~ backpulver ~ reiniger
-hefe|Hefe|🧁|vo|42|g|49 ~ (trocken(back)?|frisch(back)?|back)hefe|backzutaten, hefe|^hefe\\b ~ weiss|bier|kloess|flocken|extrakt
+hefe|Hefe|🧁|vo|42|g|49 ~ (trocken(back)?|frisch(back)?|back)hefe|backzutaten, hefe|^hefe\\b|frische hefe ~ weiss|bier|kloess|flocken|extrakt
 rapsoel|Rapsöl|🫒|vo|1000|ml|169 ~ (bio |kaltgepresstes )?rapsoel\\b ~ remoulade|mayo|butter|streich|\\bin\\b|\\bmit\\b
 sonnenblumenoel|Sonnenblumenöl|🫒|vo|1000|ml|169 ~ sonnenblumenoel\\b ~ \\bin\\b|\\bmit\\b|tomaten|thunf
 basmatireis|Basmatireis|🍚|vo|1000|g|299 ~ basmati ~ express|gericht|fertig|minute|becher

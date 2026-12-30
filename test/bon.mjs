@@ -94,5 +94,9 @@ X.preiseSetzen({a: {l: [{k: 'nord', n: 'Spaghetti', b: 'CUCINA', p: 59, m: 500, 
 { const u = X.onlineLesen({d: '2026-12-30', l: [['edeka', 'Weizenmehl Type 405', 'Gut & Günstig', 1000, 'g', 69]]}), o = {tag: '2026-12-30', app: false, eigene: []}; assert.equal(X.preisArt(u[0]), 'online');
   X.preiseSetzen({online: {l: u}}); assert.equal(X.preiseIn({w: 'mehl', q: 1}, 'edeka', o)[0].p, 69);
   X.preiseSetzen({online: {l: u}, b: {l: [{k: 'edeka', n: 'Weizenmehl Type 405', b: '', m: 1000, e: 'g', p: 99}]}}); assert.deepEqual(X.preiseIn({w: 'mehl', q: 1}, 'edeka', o).map(r => r.p), [99]); }
+{ const {zeile: oz, einrechnen: oe} = await import('../src/online.mjs'), z = oz('rewe', 'REWE Beste Wahl Lasagneplatten 500g|500g (1 kg = 3,78 €)|1,89|', '2026-12-30'); assert.deepEqual(z, ['rewe', 'Lasagneplatten', 'REWE Beste Wahl', 500, 'g', 189, '2026-12-30']);
+  assert.equal(oz('rewe', 'Sekt 0,75l|0,75l|5,19|A', '2026-12-30'), null); assert.deepEqual(oe([z], [[...z.slice(0, 5), 199, '2027-01-05']]).map(x => x[5]), [199]); }
+// Mengenrabatt („Ab 4 Stück 10% sparen“) gilt nur beim Bestellen: darf nirgends in den Shop-Preisen stehen
+assert.ok(!/sparen|ab \d+ stück/i.test(l('../daten/online.json')));
 new vm.Script('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js', 'app.js'].map(l).join('\n')); // die ganze Seite muss sich lesen lassen
 console.log('Alle Tests bestanden');
