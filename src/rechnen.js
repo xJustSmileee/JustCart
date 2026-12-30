@@ -8,10 +8,15 @@ function preiseSetzen(quellen) {
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
 const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander
+const TEIL = /^([a-z]{3,}?)-?(brot|broetchen|toast|milch|drink|kaese|joghurt|quark|pudding|riegel|saft|schorle|butter|wurst|schinken|salat|suppe|eintopf|sauce|sosse|pizza|tee|papier|nudeln?|pasta|schokolade|creme|chips|keks|muesli|flocken|bohnen?|mehl|zucker|oel|essig|pulver|shampoo|seife|reiniger|filet|steak|schnitzel|burger|kuchen|eis|wein|bier|wasser|gemuese|beeren?)$/;
+const GLEICH = [['eiweiss', 'protein'], ['milch', 'drink'], ['sauce', 'sosse'], ['nudel', 'nudeln', 'pasta'], ['koerner', 'saaten', 'mehrkorn'], ['brokkoli', 'broccoli'], ['karott', 'moehre'], ['vegetarisch', 'vegan'], ['creme', 'mus'], ['joghurt', 'jogurt', 'ghurt'], ['tk', 'tiefkuehl'], ['laktosefrei', 'lactosefrei', 'minus l'], ['ohne zucker', 'zuckerfrei', 'zero']];
 /** Textsuche: ganze Wörter zuerst („milka“ soll nicht „Milkana“ finden), sonst auch Wortteile */
 function textSuche(t, l) {
   const q = woerter(t); if (!q.length) return []; const r = q.map(w => new RegExp('(?<![a-z0-9])' + w.replace(/[.+]/g, '\\$&') + '(en|er|n|s|e)?(?![a-z0-9])')), g = l.filter(x => r.every(r => r.test(x.f)));
-  return g.length ? g : l.filter(x => q.every(w => x.f.includes(w)));
+  if (g.length) return g; const h = l.filter(x => q.every(w => x.f.includes(w))); if (h.length) return h;
+  // Letzter Versuch: zusammengesetzte Wörter trennen und Gleichbedeutendes zulassen („Dinkelnudeln“ -> dinkel + nudel)
+  const z = falten(t).split(/[\s,-]+/).filter(w => w.length > 1).flatMap(w => { const m = w.match(TEIL); return m ? [m[1].replace(/(?<!s)s$/, ''), m[2]] : [w]; }).map(w => GLEICH.find(g => g.includes(w)) || [woerter(w)[0] || w]);
+  return z.some(g => g.length > 1) || z.length > q.length ? l.filter(x => z.every((g, i) => g.some(w => x.f.includes(w)))) : [];
 }
 /** Alle Preise, die zu einem Listeneintrag passen (alle Läden, ohne Datum) */
 function treffer(a) {
@@ -37,7 +42,8 @@ function packungen(x, a) {
   const w = wunsch(a); if (!w.m || !x.m || !gleichE(x.e, w.e)) return a.q;
   return Math.max(1, Math.ceil(w.m / x.m - .2501));
 }
-const mitte = l => { const s = [...l].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 0; };
+/** Mittlerer Wert. Bei gerader Anzahl zwischen den beiden mittleren, aber nah am kleineren: ein einzelner teurer Preis soll nicht alles verzerren */
+const mitte = l => { const s = [...l].sort((a, b) => a - b), n = s.length; if (!n) return 0; const a = s[(n - 1) >> 1], b = s[n >> 1]; return Math.round(Math.min((a + b) / 2, a * 1.25)); };
 /** Was kostet der Eintrag normalerweise, wenn ein Laden keinen Preis zeigt? */
 function schaetzung(a) {
   // Je Laden der günstigste Normalpreis, davon die Mitte: so wird ein Laden ohne Daten weder bevorzugt noch benachteiligt

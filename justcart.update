@@ -1,11 +1,11 @@
-SRGGaSA3lBrrdWvnmSrjZcXwg6V6AwrtdWuNbGNwYKhJUV9aT99eySJ5Uvlt2+MbU5h/E/iVps70083TCLK9KshfUFAYreSV97lxL4RpfSaR7FS54FaCuAfrLAcc+NBXZQTbX061ZikKaPevGLzPLhbIMAb9Z0RUSq7j+8IZyaphbgxfGh3LLqoJ3QX5ODU5n+/x+LbsHOb4/59YMKClTW7BF94gScl8LoTQKC/W0ivS5nCbVvRRcqT2ayE8avKjZ6UEad+kEyWxzVaFBpp3Ppy6V9MV2Fa54nsHD4NnEdgj0b5Rzw+xOmEqZ6QpxiGLPIqfjOTGxnDJm6xSq81Az5WocYQ6Ba0XVNWbygT2suUiB+tE1CmbxolY+tfEDxHf49k1Iml9CGaXXH39AZt9LtspCEs5Sj+NMEBDtA9EfNNf9uZGZofFiAe9IIpJ/TUE9tULZLqHP7CJ5HWNLEwFp9+/askhXzCYfBkPhzxmj7QvwvLZcu7K+DZWO304qzHhaQ1dCNFbNO3wbeA9oDyNQF4hkRRwaf2aXj0qSIFjLboj+BMc5T4ovceGxcGIrv8+3xDdMgJwrcVmNBNScq+4CU1mUe5Aw+gI89eFg5MUvV1HO+YagHj7PtrV/mKRwHeC3JEfrvgCZEGL9UjeFPByA3mIe7X2eZ4MajKqg4oClds=
+QruAi2joYy1Xw3bmd4Ws4IH84OApT7PQGTenaH+IbLkO+i2klGl3NLFWs59k0ObzOr+zBXeeuDq6LiIfIfJagM5O2eNQL/ViwCycg0upeIEv9ftkl8AautS56l0GA7JxYZ8uLXFb79O9JxRAD9HldM79L6tnJY/B8sQRNr+dMHucokwb0gf6wSMONqUN6pbNXBpEJybH69wXbGzzya5qeci/ffFG1uzmY9S+5UlZAowM3ZKwPKkb4pJmq2Cd1DgwaBGmJCRVHmw41FgJkBGp5Vx5Lsz3LGMlVOo/GDHsIBR18Xsblz6wT440MfSXd5ghUqv6V+VNkxuv8f1J+5ifYPdORfi0l4uSuif3//qGZQpp7IQnAEqYjBYD9dGtv7q4G8Fp+jbylANXqW+t3IYv/ISGir5NMbr7u5Bgi1M1lueXmYNdqd/Mc7C+q82pQHUo7FhfF6x5KJ8+cDnSDITIFknvn/6DKAICmt1fxy67hjTOi4+pIoBjLQPB54Iu9AoD3NcMyiLfK5VtsQT+jM2F8/BrojqvxlMwulrsR6M/lyy48emFVUyBRLfpg2vBk67SvTiDu3BmzLd7b17nJjTfuotCW1ggCMB2bwC+ZDRd4vVas1idXCLc/GKb+eon7M3gFYFAcxdNSt9JPAp1IWeVt3qJg1+MpfNrFwI2/a5QtkI=
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
-<meta name="app-version" content="1.0.4">
+<meta name="app-version" content="1.0.5">
 <meta name="app-native" content="1">
 <title>JustCart</title>
 <style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
@@ -117,6 +117,7 @@ function mengeAus(text, preis) {
   m = t.match(/\b(1|100)\s?-?(kg|g|l|liter|ml)\s*=\s*(?:€\s*)?(\d+(?:[.,]\d+)?)/);
   if (m && preis) { const [e, f] = FAKTOR[m[2]]; return {m: Math.round(preis / (zahl(m[3]) * 100) * m[1] * f), e}; }
   m = ohne.match(/(?:^|\s|je\s?|per\s)(100\s?-?\s?)?(kg|g)(?:[\s,.-]|$)/); if (m && (m[1] || m[2] === 'kg')) return {m: m[1] ? 100 : 1000, e: 'g'};
+  m = ohne.match(/(\d+)\s*[x×]\s*\d+\s*(?:blatt|tücher)/); if (m) return {m: +m[1], e: 'st'}; // „4 x 64 Blatt“ sind 4 Rollen
   m = ohne.match(/(?<![\d.,])(\d+)\s*(?:-?\s*(?:stück|stk|st\b|rollen|blatt|tabs|beutel|wl|anwendungen|waschladungen|eier)|er\b)/);
   if (m && +m[1]) return {m: +m[1], e: 'st'};
   return {m: 0, e: ''};
@@ -256,7 +257,7 @@ birne|Birnen|🍐|og|1000|g|249 ~ birnen?\\b ~ dose|saft|abate|led |gluehb|getro
 orange|Orangen|🍊|og|2000|g|299 ~ orangen\\b ~ saft|nektar|marmelade|limo|schoko|kuchen|tee|drink|bluete|mandarin|tiramisu
 mandarine|Mandarinen|🍊|og|750|g|199 ~ mandarinen|clementinen|satsumas ~ dose|konserve|saft|quark|joghurt|abgetropft
 zitrone|Zitronen|🍋|og|500|g|129 ~ zitronen\\b ~ saft|limonade|tee|kuchen|reiniger|joghurt|gras|\\bduft|backmisch|rolle
-trauben|Trauben|🍇|og|500|g|199 ~ trauben\\b ~ saft|zucker|wein|schoko|rosinen|kern
+trauben|Trauben|🍇|og|500|g|199 ~ (tafel|wein)?trauben\\b ~ saft|zucker|wein|schoko|rosinen|kern
 erdbeere|Erdbeeren|🍓|og|500|g|299 ~ erdbeeren\\b ~ joghurt|tiefk|konf|quark|schoko|getrock|gefriergetr|\\btk\\b|saft|frucht|mix
 heidelbeere|Heidelbeeren|🫐|og|300|g|279 ~ heidelbeeren|blaubeeren ~ joghurt|tiefk|konf|quark|saft|\\btk\\b|glas|gefrier|getrock|schoko|kultur-?joghurt
 avocado|Avocado|🥑|og|1|st|99 ~ avocados?\\b ~ oel|creme|guac|dip|aufstrich|shampoo|maske|handcreme
@@ -274,7 +275,7 @@ zucchini|Zucchini|🥒|og|500|g|119 ~ zucchini\\b ~ gegrillt|puffer|antipasti|nu
 champignon|Champignons|🍄|og|400|g|169 ~ champignons?\\b ~ dose|glas|rahm|konserve|geschnitten|suppe|sauce|gefuellt|scheiben|abgetropft|\\btk\\b|backteig|pizza|1\\. wahl
 ingwer|Ingwer|🫚|og|250|g|99 ~ ^(bio |speise)?-?ingwer$ ~ tee|shot|saft|keks
 toast|Toastbrot|🍞|br|500|g|79 ~ (butter|vollkorn|weizen|american|super|sandwich|mehrkorn|dreikorn|golden|buttermilch)[ -]?toast|toastbrot|^toast\\b ~ kaese|schmelz|toaster|broetchen|schinken|hawaii|geschmack
-brot|Brot (geschnitten)|🍞|br|500|g|129 ~ (misch|vollkorn|roggen|bauern|mehrkorn|korn|dinkel|krusten|schwarz|eiweiss|land|sonnenblumen|kuerbiskern|weizen|saaten|protein|haus)[a-z-]*brot\\b|pumpernickel ~ knaecke|back|aufstrich|abend|broetchen|toast|messer|mischung|chips|butter
+brot|Brot (geschnitten)|🍞|br|500|g|129 ~ (misch|vollkorn|roggen|bauern|mehrkorn|korn|dinkel|krusten|schwarz|land|sonnenblumen|kuerbiskern|weizen|saaten|haus)[a-z-]*brot\\b|pumpernickel ~ knaecke|back|aufstrich|abend|broetchen|toast|messer|mischung|chips|butter|eiweiss|protein|haehnchen|sandwich|nuss|huhn
 broetchen|Brötchen zum Aufbacken|🥖|br|450|g|79 ~ (aufback|weizen|baguette|bauern|mehrkorn|roggen|laugen|ofen|krusten|kaiser|sonntags|knack|frische)[ a-z-]*(broetchen|semmeln|brezeln) ~ milch|burger|mett|hot|rosinen|schoko|frikadelle|toast
 nudeln|Nudeln|🍝|vo|500|g|79 ~ spaghetti\\b|penne\\b|fusilli|\\bnudeln\\b|farfalle|spirelli|rigatoni|makkaroni|bandnudeln|\\bpasta\\b ~ sauce|gericht|bolognese|carbonara|instant|sugo|salat|auflauf|mac|suppe|pfanne|snack|asia|mie|gefuellt|linsen|kichererbsen|reis|cup|frisch|pesto|gericht|\\bmit\\b|glasnudel|tiefk|schoko|konjak|gebraten|zucchini|creme|\\bin\\b|geschirr|topf|teller
 reis|Reis|🍚|vo|1000|g|149 ~ (langkorn|basmati|parboiled|spitzen|jasmin|risotto|natur|duft|sushi|kochbeutel|milch)[ -]?reis\\b|^reis\\b ~ milchreis mit|dessert|waffel|gericht|fertig|drink|express|topping|minute|becher|vanille|zimt|schoko|muellermilch|kokos|pfanne|express|snack
@@ -292,7 +293,7 @@ olivenoel|Olivenöl|🫒|vo|750|ml|599 ~ olivenoel ~ \\bin\\b|\\bmit\\b|thunfisc
 essig|Essig|🍶|vo|750|ml|79 ~ (tafel|weinbrand|apfel|branntwein|kraeuter|weisswein|rotwein)[ -]?essig ~ reiniger|essenz|chips|gurk|creme|zwiebel
 tomatenmark|Tomatenmark|🥫|vo|200|g|69 ~ tomatenmark ~ 
 tomatendose|Tomaten (Dose/passiert)|🥫|vo|400|g|49 ~ (gehackte|passierte|geschaelte|stueckige|ganze)[ a-z-]*tomaten|passata|tomaten (gehackt|passiert|stueckig|geschaelt) ~ sugo|sauce|getrocknet
-kidney|Kidneybohnen|🫘|vo|400|g|59 ~ kidney-?bohnen ~ chili|salat|eintopf
+kidney|Kidneybohnen|🫘|vo|255|g|69 ~ (rote )?kidney[ -]?bohnen ~ chili|salat|eintopf
 mais|Mais (Dose)|🌽|vo|300|g|69 ~ gemuesemais|zuckermais|goldmais|sonnenmais|mais\\b ~ chips|waffel|flips|kolben|snack|popcorn|kidney|griess|staerke|tortilla|mehl|thunfisch|salat|nachos|gebaeck|cracker|frisch|baby|knabber|brot|taco|gebaeck|mix
 thunfisch|Thunfisch (Dose)|🐟|vo|195|g|109 ~ thunfisch\\b ~ pizza|salat|steak|creme|katze|wrap|sushi|tatar|aufstrich|snack|brotaufstrich|pasta|\\btk\\b|kaese|sandwich|baguette|felix|whiskas|vegan|dip|\\btopic|gigante
 ketchup|Ketchup|🍅|vo|500|ml|149 ~ ketchup ~ chips|snack|flips
@@ -309,7 +310,7 @@ fruchtjoghurt|Fruchtjoghurt|🍓|mi|500|g|99 ~ (frucht|erdbeer|kirsch|vanille|pf
 quark|Quark|🥣|mi|500|g|119 ~ (speise|mager)?quark\\b ~ baellchen|kuchen|dessert|kraeuter|erdbeer|frucht|creme|stollen|tasche|vanille|protein|broetchen|mit |strudel|himbeer|keul|ini
 sahne|Schlagsahne|🥛|mi|200|g|89 ~ (schlag|frische )-?sahne|^sahne\\b|schlagsahne ~ sprueh|joghurt|likoer|torte|sauce|hering|steif|kaese|festiger|pudding|bonbon|vegan|kaffee|geschnetz|vollmilch|eis
 schmand|Schmand / Crème fraîche|🥣|mi|200|g|69 ~ schmand|creme fraiche|saure sahne ~ kuchen|kraeuter|flamm|chips
-frischkaese|Frischkäse|🧀|mi|200|g|109 ~ frischkaese|philadelphia|miree ~ torte|gefuellt|ravioli|brot|taler|dip|milka|vegan
+frischkaese|Frischkäse|🧀|mi|200|g|109 ~ frischkaese|philadelphia|miree ~ torte|gefuellt|ravioli|brot|taler|dip|milka|vegan|koernig
 kaese|Käse in Scheiben|🧀|mi|250|g|189 ~ (gouda|emmentaler|edamer|butterkaese|tilsiter|maasdamer|leerdammer)|schnittkaese|kaesescheiben|kaeseaufschnitt ~ gerieben|reibe|streukaese|salami|vegan|sandwich|toast|snack|cracker|wuerfel|schmelz|pizza|stueck|ziege|chips|schaf|wurst|burger|gebaeck|stange|panier|baellchen|gebrieben
 reibekaese|Geriebener Käse|🧀|mi|200|g|169 ~ gerieben(er|e|)\\b.*|reibekaese|streukaese|pizzakaese|kaese gerieben ~ parmes|padano|grana|hartkaese|vegan|apfel|kartoffel|mandel|nuss|pecorino|zitrone|knoblauch|meerrettich
 mozzarella|Mozzarella|🧀|mi|125|g|79 ~ mozzarella ~ gerieben|sticks|pizza|panini|tomaten|baguette|gefuellt|snack|tortelloni|gnocchi|vegan|burger|schnitzel|salat|teig|buffel|bueffel|di bufala|flammk|streif|ravioli
@@ -360,6 +361,58 @@ windeln|Windeln|👶|ti|40|st|599 ~ windeln?\\b|pampers|babydream ~ feucht|eimer
 feuchttuch|Feuchttücher (Baby)|👶|ti|80|st|99 ~ (baby-?)?feuchttuecher ~ toilett|boden|allzweck|moebel|brillen|kosmetik|glas|hygiene|bildschirm|swiffer
 katzenfutter|Katzenfutter nass|🐱|ti|1200|g|349 ~ katzen-?(futter|nahrung|nass)|whiskas|\\bfelix\\b|\\bsheba\\b|kitekat|\\bcat\\b.*(nass|futter|gelee) ~ trocken|snack|streu|milch|sticks|crunch|dreamies|temptations|kissen|fiitz|broet
 hundefutter|Hundefutter|🐶|ti|800|g|149 ~ hunde-?(futter|nahrung|nass)|pedigree|\\bcesar\\b|frolic|\\brinti\\b ~ snack|kau|stick|dentastix|leckerli|bett|salat|dressing|matte|biskuit|trocken|spielzeug
+proteinbrot|Eiweißbrot (Proteinbrot)|🍞|br|500|g|199 ~ (protein|eiweiss|low.?carb)[a-z -]*brot\\b ~ aufstrich|knaecke|chips|backmisch
+vollkornbrot|Vollkornbrot|🍞|br|500|g|129 ~ (weizen|roggen|dinkel|bio-?)*(vollkorn|mehrkorn|saaten|koerner|schwarz)[a-z-]*(brot|schnitten)\\b|pumpernickel|das rustikale saaten ~ knaecke|aufstrich|chips|toast|protein|eiweiss|nuss|backmisch
+knaeckebrot|Knäckebrot|🍘|br|250|g|129 ~ knaecke ~ protein
+wraps|Wraps|🌯|br|400|g|159 ~ (weizen|vollkorn|protein|tortilla|mais)[ -]*wraps?\\b|^wraps?\\b ~ haehnchen|teriyaki|falafel|chips|huhn|chicken
+croissant|Croissants|🥐|br|200|g|129 ~ (butter-?)?croissants?\\b ~ toast|milky|fruehstueck|schinken|meine backwelt
+erdnussbutter|Erdnussbutter|🥜|br|350|g|179 ~ erdnuss-?(creme|butter|mus)\\b|peanut ?butter ~ keks|riegel|\\beis\\b|schoko
+skyr|Skyr|🥛|mi|500|g|129 ~ skyr\\b ~ drink|frucht|erdbeer|vanille|energy|beere|holunder|kirsch|mango|riegel
+huettenkaese|Körniger Frischkäse|🧀|mi|200|g|119 ~ (bio-?)?koerniger frischkaese|huettenkaese|cottage ~ brot
+halloumi|Halloumi / Grillkäse|🧀|mi|200|g|229 ~ hal+oumi|grillkaese ~ burger|pfanne
+parmesan|Parmesan|🧀|mi|200|g|399 ~ parmigiano|parmesan\\b|grana padano ~ mayo|sauce|pizza|chips|pasta|ravioli
+pudding|Pudding|🍮|mi|200|g|59 ~ (sahne|schoko|vanille)?-?pudding\\b ~ pulver|protein|reis|trifft|wackel|griess|dessert-|schokolinsen|marshm|keks|pistach|topping|smarties
+proteinpudding|Proteinpudding|🍮|mi|200|g|89 ~ protein[a-z -]*pudding|pudding[a-z -]*protein ~ pulver
+sojamilch|Sojadrink|🥛|mi|1000|ml|99 ~ soja[ -]?(drink|milch) ~ schoko|vanille
+mandelmilch|Mandeldrink|🥛|mi|1000|ml|149 ~ mandel[ -]?(drink|milch) ~ gebrannt|schoko
+raeucherlachs|Räucherlachs|🐟|fl|200|g|449 ~ raeucherlachs|lachs[ ,]+geraeuchert ~ salat|aufstrich|pizza|frischk|wrap
+pute|Putenbrust|🍗|fl|500|g|699 ~ puten-?(brustfilet|brust|schnitzel|minifilet)\\b ~ finesse|aufschnitt|wiener|koch|gebraten|spezialit|wurst
+leberwurst|Leberwurst|🥓|fl|200|g|129 ~ (hausmacher wurst|(land|sahne|kalbs|haehnchen|bio-?)*leberwurst) ~ vegan|vegetar|blutwurst
+bratwurst|Bratwurst|🌭|fl|400|g|279 ~ (rost|schweine-?|bio-?|grobe |nuernberger )*(rost)?bratwu(e)?rste?\\b ~ vegan|vegetar|brat-?set
+tofu|Tofu|🧊|vo|200|g|119 ~ (bio-?)?tofu\\b ~ burrito|wurst|bowl
+hummus|Hummus|🥣|vo|200|g|89 ~ hummus\\b ~ wrap|falafel|chips
+blumenkohl|Blumenkohl|🥦|og|1000|g|199 ~ blumenkohl\\b ~ suppe|sortiment|br[oc]+oli|gemuese|protein
+aubergine|Auberginen|🍆|og|300|g|99 ~ auberginen?\\b ~ sauce|pasta|creme|eingelegt|tomat
+feldsalat|Feldsalat|🥬|og|100|g|149 ~ feldsalat ~ mischung
+rucola|Rucola|🥬|og|125|g|99 ~ rucola(salat)?\\b ~ pizza
+couscous|Couscous|🍚|vo|500|g|129 ~ cous ?cous\\b ~ salat|thunf
+linsen|Linsen (trocken)|🫘|vo|500|g|149 ~ (rote |berg|teller|beluga|braune |gruene )*linsen\\b ~ chips|eintopf|suppe|schoko|salat|curry|haehn|pasta|nudel
+kichererbsen|Kichererbsen|🫘|vo|280|g|99 ~ kichererbsen\\b ~ chips|fusilli|brot|curry|waffel|pasta|snack
+pesto|Pesto|🌿|vo|190|g|99 ~ pesto\\b ~ pizza|frisch|almette|sauce|dip|nudel|salami|kaese|chicken
+pfeffer|Pfeffer|🧂|vo|50|g|89 ~ (schwarzer |weisser |bunter )pfeffer\\b|pfeffer (gemahlen|ganz)|pfeffermuehle ~ salami|wurst|filet|steak|aufschnitt
+backpulver|Backpulver|🧁|vo|150|g|59 ~ backpulver ~ reiniger
+hefe|Hefe|🧁|vo|42|g|49 ~ (trocken(back)?|frisch|back)hefe|backzutaten, hefe|^hefe\\b ~ weiss|bier|kloess|flocken|extrakt
+rapsoel|Rapsöl|🫒|vo|1000|ml|169 ~ (bio |kaltgepresstes )?rapsoel\\b ~ remoulade|mayo|butter|streich|\\bin\\b|\\bmit\\b
+sonnenblumenoel|Sonnenblumenöl|🫒|vo|1000|ml|169 ~ sonnenblumenoel\\b ~ \\bin\\b|\\bmit\\b|tomaten|thunf
+basmatireis|Basmatireis|🍚|vo|1000|g|299 ~ basmati ~ express|gericht|fertig|minute|becher
+colazero|Cola Zero|🥤|ge|1500|ml|139 ~ (coca-? ?cola|pepsi|\\bcola)[ a-z/-]*(zero|light|ohne zucker) ~ whisk|jim beam|jack|rum\\b|vodka|fanta
+baguette|Baguette|🥖|br|250|g|79 ~ baguettes?\\b ~ kraeuter|bistro|salami|pizza|knoblauch|butter|schinken|belegt|broetchen|thunf
+puderzucker|Puderzucker|🍚|vo|250|g|49 ~ puderzucker ~ mit
+mandeln|Mandeln|🥜|sn|200|g|229 ~ mandeln\\b ~ oliven|honig|schoko|gebrannt|gemahlen|gehackt|gehobelt|gestift|keks|gesalzen
+proteinriegel|Proteinriegel|🍫|sn|45|g|119 ~ protein[ -]?(riegel|bars?)\\b ~ pulver
+kaffeebohnen|Kaffeebohnen|☕|ge|1000|g|999 ~ kaffeebohnen|barista kaffee|caffe crema|ganze bohnen ~ kapsel|pads|schoko|becher
+kaffeekapseln|Kaffeekapseln|☕|ge|104|g|399 ~ kaffee-?kapseln ~ halter
+kaffeepads|Kaffeepads|☕|ge|140|g|239 ~ kaffee-?pads|senseo ~ halter|maschine
+weichspueler|Weichspüler|🧺|ha|1000|ml|149 ~ weichspueler ~ ohne|waschmittel
+backpapier|Backpapier|📜|ha|30|st|99 ~ backpapier ~ (?!)
+alufolie|Alufolie|📜|ha|1|st|249 ~ alu(minium)?-?folie ~ (?!)
+frischhaltefolie|Frischhaltefolie|📜|ha|1|st|99 ~ frischhaltefolie ~ (?!)
+rasierer|Rasierer|🪒|dr|1|st|399 ~ (herren|damen|einweg)[ -]?rasierer ~ haarschneider|elektr
+binden|Binden|🩹|dr|32|st|299 ~ (damen|ultra )?-?binden\\b ~ slip|wund|mull
+tampons|Tampons|🩹|dr|32|st|275 ~ tampons?\\b ~ (?!)
+slipeinlagen|Slipeinlagen|🩹|dr|50|st|249 ~ (hygiene-)?slipeinlagen ~ (?!)
+katzenstreu|Katzenstreu|🐱|ti|6000|ml|395 ~ katzenstreu ~ schaufel
+batterien|Batterien (AA)|🔋|ha|8|st|299 ~ (alkaline|mignon|micro|duracell|varta|activ energy)[ a-z,0-9-]*batterien?\\b|batterien? (aa|aaa|mignon|micro)\\b ~ weco|comet|feuerwerk|knopfzell|wiederaufl|akku
 `;
 const falten = t => String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'´`®™*]/g, '').replace(/[^a-z0-9%&+.,\- ]/g, ' ').replace(/\s+/g, ' ').trim();
 const WAREN = {};
@@ -371,6 +424,55 @@ for (const z of WAREN_ROH.trim().split('\n')) {
   const [kopf, ja, nein] = z.split(' ~ '), [id, n, i, g, m, e, r] = kopf.split('|');
   WAREN[id] = {id, n, i, g, m: +m, e, r: +r, ja: new RegExp('(?<![a-z])(?:' + ja + ')'), nein: nein ? new RegExp(nein) : null};
 }
+/** Andere Namen für dieselbe Ware (ohne Leerzeichen und Bindestriche, wie bei falten) */
+const ANDERS = {};
+for (const z of `proteinbrot:proteinbrot,lowcarbbrot,highproteinbrot
+vollkornbrot:koernerbrot,mehrkornbrot,schwarzbrot
+broetchen:broetchen,aufbackbroetchen,semmel,weckle,schrippe
+huettenkaese:huettenkaese,cottagecheese,koernigerfrischkaese
+halloumi:halloumi,grillkaese
+trauben:weintrauben,tafeltrauben
+heidelbeere:blaubeeren
+moehre:karotten,mohrrueben
+gummi:gummibaerchen,fruchtgummi,weingummi
+quark:magerquark,speisequark
+hafermilch:hafermilch,hafergetraenk
+sojamilch:sojamilch
+mandelmilch:mandelmilch
+milch:vollmilch,hmilch,fettarmemilch
+hack:hackfleisch,gehacktes,gemischteshackfleisch,rinderhack,rinderhackfleisch,hackfleischgemischt
+haehnchen:haehnchenbrust,haehnchenbrustfilet,haehnchenfilet,huehnchen
+pute:putenschnitzel,putenbrustfilet
+erdnussbutter:erdnusscreme,erdnussmus,peanutbutter
+parmesan:parmigiano,granapadano
+tomatendose:passiertetomaten,gehacktetomaten,dosentomaten
+kidney:kidneybohnen
+pizza:tkpizza,pizza
+pommes:pommesfrites
+wasser:mineralwasser,sprudel
+osaft:osaft,orangensaft
+klopapier:klopapier,wcpapier,toilettenpapier
+kuechenrolle:kuechentuecher,kuechenpapier,zewa
+zahnpasta:zahncreme,zahnpasta
+spueltabs:geschirrspueltabs,spuelmaschinentabs,geschirrtabs
+muellbeutel:muellsaecke,muelltueten
+putzmittel:putzmittel
+kaffee:filterkaffee,kaffee
+kaffeekapseln:nespresso
+aubergine:aubergine
+feta:feta,hirtenkaese,schafskaese
+mayo:mayo
+salat:eisbergsalat,kopfsalat
+binden:damenbinden
+colazero:colalight,cocacolazero,pepsimax
+nuesse:nuesse
+batterien:batterien`.split('\n')) { const [id, l] = z.split(':'); if (WAREN[id]) for (const n of l.split(',')) ANDERS[n] = id; }
+const kern = t => falten(t).replace(/[^a-z0-9]/g, ''), stamm = t => t.length > 5 ? t.replace(/(en|n|s|e)$/, '') : t;
+const NAMEN = new Map(); // jede Schreibweise -> Ware
+for (const w of Object.values(WAREN)) for (const n of [w.id, w.n, w.n.replace(/\s*\(.*\)/, ''), ...w.n.replace(/\s*\(.*\)/, '').split(/ \/ | & /)]) if (!NAMEN.has(stamm(kern(n)))) NAMEN.set(stamm(kern(n)), w);
+for (const [n, id] of Object.entries(ANDERS)) NAMEN.set(stamm(kern(n)), WAREN[id]);
+/** Eingetippten Text einer Ware zuordnen: „Milch“ -> Milch, „Eiweiß Brot“ -> Eiweißbrot, „Kerrygold“ bleibt Text */
+const wareZu = t => NAMEN.get(stamm(kern(t)));
 
 /* ---------- Preisvergleich ---------- */
 let P = [];            // alle geladenen Preise
@@ -382,10 +484,15 @@ function preiseSetzen(quellen) {
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
 const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander
+const TEIL = /^([a-z]{3,}?)-?(brot|broetchen|toast|milch|drink|kaese|joghurt|quark|pudding|riegel|saft|schorle|butter|wurst|schinken|salat|suppe|eintopf|sauce|sosse|pizza|tee|papier|nudeln?|pasta|schokolade|creme|chips|keks|muesli|flocken|bohnen?|mehl|zucker|oel|essig|pulver|shampoo|seife|reiniger|filet|steak|schnitzel|burger|kuchen|eis|wein|bier|wasser|gemuese|beeren?)$/;
+const GLEICH = [['eiweiss', 'protein'], ['milch', 'drink'], ['sauce', 'sosse'], ['nudel', 'nudeln', 'pasta'], ['koerner', 'saaten', 'mehrkorn'], ['brokkoli', 'broccoli'], ['karott', 'moehre'], ['vegetarisch', 'vegan'], ['creme', 'mus'], ['joghurt', 'jogurt', 'ghurt'], ['tk', 'tiefkuehl'], ['laktosefrei', 'lactosefrei', 'minus l'], ['ohne zucker', 'zuckerfrei', 'zero']];
 /** Textsuche: ganze Wörter zuerst („milka“ soll nicht „Milkana“ finden), sonst auch Wortteile */
 function textSuche(t, l) {
   const q = woerter(t); if (!q.length) return []; const r = q.map(w => new RegExp('(?<![a-z0-9])' + w.replace(/[.+]/g, '\\$&') + '(en|er|n|s|e)?(?![a-z0-9])')), g = l.filter(x => r.every(r => r.test(x.f)));
-  return g.length ? g : l.filter(x => q.every(w => x.f.includes(w)));
+  if (g.length) return g; const h = l.filter(x => q.every(w => x.f.includes(w))); if (h.length) return h;
+  // Letzter Versuch: zusammengesetzte Wörter trennen und Gleichbedeutendes zulassen („Dinkelnudeln“ -> dinkel + nudel)
+  const z = falten(t).split(/[\s,-]+/).filter(w => w.length > 1).flatMap(w => { const m = w.match(TEIL); return m ? [m[1].replace(/(?<!s)s$/, ''), m[2]] : [w]; }).map(w => GLEICH.find(g => g.includes(w)) || [woerter(w)[0] || w]);
+  return z.some(g => g.length > 1) || z.length > q.length ? l.filter(x => z.every((g, i) => g.some(w => x.f.includes(w)))) : [];
 }
 /** Alle Preise, die zu einem Listeneintrag passen (alle Läden, ohne Datum) */
 function treffer(a) {
@@ -411,7 +518,8 @@ function packungen(x, a) {
   const w = wunsch(a); if (!w.m || !x.m || !gleichE(x.e, w.e)) return a.q;
   return Math.max(1, Math.ceil(w.m / x.m - .2501));
 }
-const mitte = l => { const s = [...l].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 0; };
+/** Mittlerer Wert. Bei gerader Anzahl zwischen den beiden mittleren, aber nah am kleineren: ein einzelner teurer Preis soll nicht alles verzerren */
+const mitte = l => { const s = [...l].sort((a, b) => a - b), n = s.length; if (!n) return 0; const a = s[(n - 1) >> 1], b = s[n >> 1]; return Math.round(Math.min((a + b) / 2, a * 1.25)); };
 /** Was kostet der Eintrag normalerweise, wenn ein Laden keinen Preis zeigt? */
 function schaetzung(a) {
   // Je Laden der günstigste Normalpreis, davon die Mitte: so wird ein Laden ohne Daten weder bevorzugt noch benachteiligt
@@ -545,7 +653,8 @@ let toastZ; const melden = t => { const e = $('#toast'); e.textContent = t; e.cl
 /* ---------- Daten ---------- */
 const lager = {lies: n => { try { return N ? N.lies(n) : localStorage.getItem('jc_' + n) || ''; } catch (e) { return ''; } }, schreib: (n, t) => { try { return N ? N.schreib(n, t) : (localStorage.setItem('jc_' + n, t), true); } catch (e) { return false; } }};
 const LEER = {v: 1, start: false, liste: [], laeden: ['lidl', 'penny', 'sued', 'netto', 'kauf', 'edeka', 'markt'], max: 1, app: false, edeka: null, markt: null, eigene: [], alarm: [], gemeldet: [], oft: {}, design: 'auto'};
-const pruefen = d => { if (!d || d.v !== 1 || !Array.isArray(d.liste)) return null; const n = {...LEER, ...d}; for (const k of ['liste', 'laeden', 'eigene', 'alarm', 'gemeldet']) if (!Array.isArray(n[k])) n[k] = [...LEER[k]]; n.laeden = n.laeden.filter(k => Object.hasOwn(LAEDEN, k)); const gut = a => a && (a.w ? Object.hasOwn(WAREN, a.w) : typeof a.t === 'string' && a.t); n.liste = n.liste.filter(gut).map(a => ({...a, id: +a.id || Math.random(), q: Math.min(99, Math.max(1, Math.round(+a.q) || 1))})); n.alarm = n.alarm.filter(gut); n.eigene = n.eigene.filter(e => gut(e) && Object.hasOwn(LAEDEN, e.k) && +e.p > 0); if (!n.oft || typeof n.oft !== 'object') n.oft = {}; return n; };
+const pruefen = d => { if (!d || d.v !== 1 || !Array.isArray(d.liste)) return null; const n = {...LEER, ...d}; for (const k of ['liste', 'laeden', 'eigene', 'alarm', 'gemeldet']) if (!Array.isArray(n[k])) n[k] = [...LEER[k]]; n.laeden = n.laeden.filter(k => Object.hasOwn(LAEDEN, k)); const gut = a => a && (a.w ? Object.hasOwn(WAREN, a.w) : typeof a.t === 'string' && a.t); const neu = a => { const w = !a.w && !a.c && wareZu(a.t); if (!w) return a; const {t, ...r} = a; return {...r, w: w.id}; }; // inzwischen bekannte Artikel zuordnen
+  n.liste = n.liste.filter(gut).map(neu).map(a => ({...a, id: +a.id || Math.random(), q: Math.min(99, Math.max(1, Math.round(+a.q) || 1))})); n.alarm = n.alarm.filter(gut).map(neu); n.eigene = n.eigene.filter(e => gut(e) && Object.hasOwn(LAEDEN, e.k) && +e.p > 0); if (!n.oft || typeof n.oft !== 'object') n.oft = {}; return n; };
 const json = t => { try { return JSON.parse(t); } catch (e) { return null; } };
 let D = pruefen(json(lager.lies('daten'))) || pruefen(json(lager.lies('daten_alt'))) || structuredClone(LEER), Q = json(lager.lies('preise')) || {};
 const sichern = () => { if (!lager.schreib('daten', JSON.stringify(D))) melden('Speichern hat nicht geklappt. Ist der Speicher voll?'); };
@@ -641,7 +750,7 @@ function ergebnis() {
     for (const [r, x] of l) { je[x.k] = (je[x.k] || 0) + 1; if (filter || je[x.k] <= 8) aus.push(x); if (aus.length >= 40) break; }
     e.innerHTML = aus.length ? `<h2>Stark reduziert</h2><div class="karte">${aus.map(karteX).join('')}</div>` : `<div class="leer"><b>${P.length ? 'Gerade keine Angebote mit altem Preis' : laeuft ? 'Preise werden geladen' : 'Noch keine Preise'}</b>${P.length ? 'Such oben nach einem Artikel.' : 'Dafür brauchst du kurz Internet.'}</div>`; return;
   }
-  const f = falten(suche), w = Object.values(WAREN).filter(w => falten(w.n).includes(f)).slice(0, 4);
+  const f = falten(suche), w = [...new Set([wareZu(suche), ...Object.values(WAREN).filter(w => falten(w.n).includes(f))])].filter(Boolean).slice(0, 4);
   const l = textSuche(suche, P.filter(da)).sort((a, b) => (a.p || a.x) - (b.p || b.x));
   e.innerHTML = (w.length ? `<h2>Preisvergleich</h2><div class="karte">${w.map(w => { const b = bester({w: w.id, q: 1}); return `<button class="zeile" data-a="ware" data-w="${w.id}"><span class="emo">${w.i}</span><span class="txt"><b>${w.n}</b><small>${groesse(w.m, w.e)}${b ? ' · am günstigsten bei ' + LAEDEN[b.k].n : ''}</small></span>${b ? `<span class="preis">${euro(b.p)}</span>` : ''}</button>`; }).join('')}</div>` : '') + (l.length ? `<h2>${l.length} ${l.length === 1 ? 'Treffer' : 'Treffer, günstigste zuerst'}</h2><div class="karte">${l.slice(0, 80).map(karteX).join('')}</div>` : w.length ? '' : `<div class="leer"><b>Nichts gefunden</b>Versuch es mit einem kürzeren Wort.</div>`);
 }
@@ -658,8 +767,6 @@ function hinzu(a, still) {
   const da = D.liste.find(x => !x.ok && gleicherArtikel(x, a)); if (da) da.q = Math.min(99, da.q + 1); else D.liste.push({id: Date.now() + Math.random(), q: 1, ...a});
   if (a.w) D.oft[a.w] = (D.oft[a.w] || 0) + 1; sichern(); if (!still) melden(nameVon(a) + ' steht auf der Liste');
 }
-/** Eingetippten Text einer Ware zuordnen: „Milch“ -> Milch, „Kerrygold“ bleibt Text */
-const wareZu = t => { const f = falten(t); return Object.values(WAREN).find(w => { const n = falten(w.n), k = n.replace(/ \(?[^ ]*\)?$/, ''); return n === f || falten(w.n.replace(/\s*\(.*\)/, '')) === f || w.id === f || (w.n + '').split(/ \/ | & /).some(s => falten(s.replace(/\s*\(.*\)/, '')) === f) || (k === f && f.length > 3); }); };
 function eintippen(t) {
   t = t.trim(); if (!t) return; for (let s of t.split(/\s*[,;\n]\s*/)) { const m = s.match(/^(\d{1,2})\s*[x×]?\s+(.+)$/), q = m ? Math.max(1, +m[1]) : 1; if (m) s = m[2]; if (!s) continue; const w = wareZu(s); hinzu(w ? {w: w.id, q} : {t: s.slice(0, 60), q}, true); }
 }
@@ -758,7 +865,7 @@ const TUN = {
 };
 document.addEventListener('click', e => { if (e.target.id === 'ov' && D.start) return zu(); const b = e.target.closest('[data-a],[data-s]'); if (!b) return; if (b.dataset.s) return gehe(b.dataset.s); const f = TUN[b.dataset.a]; if (f) f(b.dataset); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; if (f === 'neu') { eintippen($('#neu').value); malen(); $('#neu').focus(); } else if (f === 'code') { const c = $('#code').value.replace(/\D/g, ''); if (!/^\d{8}$|^\d{12,14}$/.test(c)) return melden('Ein Barcode hat 8 oder 13 Ziffern'); if (raus) { raus(); raus = null; } gescannt(c); } else if (f === 'filnr') { const n = $('#filnr').value.trim(); if (!/^\d{4,8}$/.test(n)) return melden('Die Nummer hat meist 6 Ziffern'); filialeOk({id: n, n: (fil.k === 'markt' ? 'Marktkauf' : 'Edeka') + ' Nr. ' + n, o: ''}); } });
-document.addEventListener('input', e => { const t = e.target; if (t.id === 'such') { suche = t.value; ergebnis(); } else if (t.id === 'kat') $('#katl').innerHTML = katListe(t.value); else if (t.id === 'stadt') { fil.f = t.value; $('#staedte').innerHTML = staedte(); } else if (t.id === 'neu') { const f = falten(t.value), l = f.length > 1 ? Object.values(WAREN).filter(w => falten(w.n).split(/[ /(-]+/).some(s => s.startsWith(f))).slice(0, 6) : []; $('#vor').innerHTML = l.length ? `<div class="chips">${l.map(w => `<button class="chip" data-a="vor" data-w="${w.id}">${w.i} ${esc(w.n)}</button>`).join('')}</div>` : ''; } else if (t.dataset.b) { const x = B.l[t.dataset.i]; x[t.dataset.b] = t.dataset.b === 'p' ? cent(t.value) : t.value; } else if (t.id === 'bk') B.k = t.value; });
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'such') { suche = t.value; ergebnis(); } else if (t.id === 'kat') $('#katl').innerHTML = katListe(t.value); else if (t.id === 'stadt') { fil.f = t.value; $('#staedte').innerHTML = staedte(); } else if (t.id === 'neu') { const f = falten(t.value), l = f.length > 1 ? [...new Set([wareZu(t.value), ...Object.values(WAREN).filter(w => falten(w.n).split(/[ /(-]+/).some(s => s.startsWith(f))), ...Object.keys(ANDERS).filter(n => n.startsWith(kern(t.value))).map(n => WAREN[ANDERS[n]])])].filter(Boolean).slice(0, 6) : []; $('#vor').innerHTML = l.length ? `<div class="chips">${l.map(w => `<button class="chip" data-a="vor" data-w="${w.id}">${w.i} ${esc(w.n)}</button>`).join('')}</div>` : ''; } else if (t.dataset.b) { const x = B.l[t.dataset.i]; x[t.dataset.b] = t.dataset.b === 'p' ? cent(t.value) : t.value; } else if (t.id === 'bk') B.k = t.value; });
 TUN.vor = d => { hinzu({w: d.w}, true); malen(); $('#neu').focus(); };
 document.addEventListener('change', async e => { const t = e.target; if ((t.id === 'bonf' || t.id === 'bong') && t.files[0]) bonDatei(t.files[0]); else if (t.id === 'zurueck' && t.files[0]) { const d = pruefen(json(await t.files[0].text())); t.value = ''; if (!d) return melden('Das ist keine JustCart-Sicherung'); fragen('Sicherung einlesen?', 'Deine jetzige Liste und Einstellungen werden ersetzt.', 'Ersetzen', () => { D = d; sichern(); design(); alarmStellen(); malen(); aktualisieren(); }); } });
 

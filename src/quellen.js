@@ -22,6 +22,7 @@ function mengeAus(text, preis) {
   m = t.match(/\b(1|100)\s?-?(kg|g|l|liter|ml)\s*=\s*(?:€\s*)?(\d+(?:[.,]\d+)?)/);
   if (m && preis) { const [e, f] = FAKTOR[m[2]]; return {m: Math.round(preis / (zahl(m[3]) * 100) * m[1] * f), e}; }
   m = ohne.match(/(?:^|\s|je\s?|per\s)(100\s?-?\s?)?(kg|g)(?:[\s,.-]|$)/); if (m && (m[1] || m[2] === 'kg')) return {m: m[1] ? 100 : 1000, e: 'g'};
+  m = ohne.match(/(\d+)\s*[x×]\s*\d+\s*(?:blatt|tücher)/); if (m) return {m: +m[1], e: 'st'}; // „4 x 64 Blatt“ sind 4 Rollen
   m = ohne.match(/(?<![\d.,])(\d+)\s*(?:-?\s*(?:stück|stk|st\b|rollen|blatt|tabs|beutel|wl|anwendungen|waschladungen|eier)|er\b)/);
   if (m && +m[1]) return {m: +m[1], e: 'st'};
   return {m: 0, e: ''};
