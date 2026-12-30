@@ -68,23 +68,54 @@ class Bruecke(private val c: Context, private val web: WebView, private val app:
                     try {
                         status = v.responseCode
                         if (status == 200 && erlaubt(v.url)) {
-                            val aus = ByteArrayOutputStream()
-                            v.inputStream.use { ein ->
-                                val b = ByteArray(32768)
-                                while (true) {
-                                    val n = ein.read(b)
-                                    if (n < 0) break
-                                    aus.write(b, 0, n)
-                                    if (aus.size() > MAX) throw IllegalStateException("zu gross")
-                                }
-                            }
-                            antworten[id] = aus.toString("UTF-8")
+                            antworten[id] = lesen(v)
                         } else if (status == 200) status = 0
                     } finally { v.disconnect() }
                 }
             } catch (e: Exception) { status = 0 }
             haupt.post { if (!zu) web.evaluateJavascript("jcAntwort('$id',$status)", null) }
         }
+    }
+
+    /** Speicher für geteilte Kassenbons. Nur diese eine Adresse, nur die zwei Funktionen aus server/supabase.sql. Antwort wie bei holen(). */
+    @JavascriptInterface fun server(id: String, funktion: String, schluessel: String, json: String) {
+        if (zu || !Regex("[a-z0-9]{1,12}").matches(id)) return
+        pool.execute {
+            var status = 0
+            try {
+                if (funktion in SERVER_FUNKTIONEN && Regex("[A-Za-z0-9_.-]{1,300}").matches(schluessel) && json.length < 30000) {
+                    val v = URL(SERVER + funktion).openConnection() as HttpURLConnection
+                    v.connectTimeout = 15000
+                    v.readTimeout = 30000
+                    v.instanceFollowRedirects = false
+                    v.requestMethod = "POST"
+                    v.doOutput = true
+                    v.setRequestProperty("apikey", schluessel)
+                    v.setRequestProperty("Content-Type", "application/json")
+                    v.setRequestProperty("User-Agent", "JustCart/1.0 (Android)")
+                    try {
+                        v.outputStream.use { it.write(json.toByteArray()) }
+                        status = v.responseCode
+                        if (status == 200) antworten[id] = lesen(v)
+                    } finally { v.disconnect() }
+                }
+            } catch (e: Exception) { status = 0 }
+            haupt.post { if (!zu) web.evaluateJavascript("jcAntwort('$id',$status)", null) }
+        }
+    }
+
+    private fun lesen(v: HttpURLConnection): String {
+        val aus = ByteArrayOutputStream()
+        v.inputStream.use { ein ->
+            val b = ByteArray(32768)
+            while (true) {
+                val n = ein.read(b)
+                if (n < 0) break
+                aus.write(b, 0, n)
+                if (aus.size() > MAX) throw IllegalStateException("zu gross")
+            }
+        }
+        return aus.toString("UTF-8")
     }
 
     @JavascriptInterface fun abholen(id: String): String = antworten.remove(id) ?: ""
@@ -135,6 +166,8 @@ class Bruecke(private val c: Context, private val web: WebView, private val app:
         private const val MAX = 15000000
         private val SPERRE = Any()
         // Auch Läden, die noch nicht ausgelesen werden: So reicht später ein Update ohne neue APK
+        private const val SERVER = "https://qfthudqxzqwcbtqjuawr.supabase.co/rest/v1/rpc/"
+        private val SERVER_FUNKTIONEN = setOf("bon_teilen", "bons_lesen")
         private val LAEDEN = listOf("penny.de", "aldi-nord.de", "aldi-sued.de", "kaufland.de", "lidl.de", "leaflets.schwarz", "edeka.de", "marktkauf.de",
             "netto-online.de", "netto.de", "rewe.de", "norma-online.de", "globus.de", "dm.de", "rossmann.de", "openfoodfacts.org")
     }

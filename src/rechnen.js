@@ -95,9 +95,11 @@ function preiseIn(a, k, o) {
   let q = l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; });
   // Der Online-Shop kann andere Preise haben als die Filiale: zählt nur, wenn sonst nichts bekannt ist (u: 1). Der Edeka-Shop ist meist rund 20 % teurer als das Regal.
   // Von Rewe ist fast das ganze Sortiment bekannt (u: 2): zählt neben Angeboten und geht fremden Kassenbons vor
-  if (q.some(z => z.x.u === 2)) q = q.filter(z => !z.x.r); else if (q.some(z => !z.x.u)) q = q.filter(z => !z.x.u);
+  // In JustCart geteilte Bons mit Packungsgröße zählen 30 Tage lang wie andere Preise, danach (und ohne Größe) nur für Lücken
+  const frisch = z => z.x.j && z.x.m && Date.parse(o.tag) - Date.parse(z.x.d) <= 30 * 864e5;
+  if (q.some(z => z.x.u === 2)) q = q.filter(z => !z.x.r || frisch(z)); else if (q.some(z => !z.x.u)) q = q.filter(z => !z.x.u);
   // Fremde Kassenbons füllen vor allem Lücken. Neben anderen Preisen zählen nur Eigenmarken, ohne Menge nur, wenn sonst keine einzelne Packung bekannt ist
-  const sonst = q.filter(z => !z.x.r); if (sonst.length) q = q.filter(z => !z.x.r || (z.x.b && (z.x.m || !sonst.some(s => s.st === 1))));
+  const sonst = q.filter(z => !z.x.r || frisch(z)); if (sonst.length) q = q.filter(z => !z.x.r || frisch(z) || (z.x.b && (z.x.m || !sonst.some(s => s.st === 1))));
   return q.sort((x, y) => x.p - y.p || (y.x.m || 0) - (x.x.m || 0));
 }
 /** Bester bekannter Preis in einem Laden: {p, st, x} oder null. Es wird nichts geschätzt. */

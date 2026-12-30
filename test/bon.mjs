@@ -1,6 +1,6 @@
 import fs from 'fs'; import vm from 'vm'; import assert from 'assert'; import {zeile, einrechnen, bonsHolen, laden} from '../src/bons.mjs';
 const l = n => fs.readFileSync(new URL('../src/' + n, import.meta.url), 'utf8');
-const c = vm.createContext({console, URL}); vm.runInContext('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={bonsLesen,reweLesen,onlineLesen,preiseIn,festPreis,katalogSuche,preisArt,ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
+const c = vm.createContext({console, URL}); vm.runInContext('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={bonsLesen,bonTag,geteiltLesen,reweLesen,onlineLesen,preiseIn,festPreis,katalogSuche,preisArt,ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
 const g = r => JSON.stringify(r.l.map(x => [x.n, x.p, x.w]));
 let r = X.bonZerlegen(['LIDL', 'Hauptstr. 5', 'EUR', 'H-Milch 3,5% 0,99 x 2 1,98 A', 'Bananen 1,07 A', '0,898 kg x 1,19 EUR/kg', 'Pfand 0,25 B', 'Laugenbrezel 0,49 A', 'zu zahlen 3,79', 'Karte 3,79']); assert.equal(r.k, 'lidl'); assert.equal(g(r), JSON.stringify([['H-Milch 3,5%', 99, 'milch'], ['Bananen', 119, 'banane'], ['Laugenbrezel', 49, 'laugenbrezel']]));
 r = X.bonZerlegen(['NETTO Marken-Discount', '2 x 1,49', 'Dt. Markenbutter 2,98 A', 'Eier Bodenhaltung 1,99 A', 'SUMME 4,97', 'MwSt 0,33']); assert.equal(r.k, 'netto'); assert.equal(g(r), JSON.stringify([['Dt. Markenbutter', 149, 'butter'], ['Eier Bodenhaltung', 199, 'eier']]));
@@ -108,4 +108,12 @@ for (const zeilen of [['PENNY', 'EUR', 'TOASTBROT', 'KETCHUP 0,99 B', 'HAFERFLOC
   const r = X.bonZerlegen(zeilen); assert.equal(r.stimmt, false); assert.deepEqual([...r.l].slice(0, 3).map(x => [x.w, x.p]), [['toast', 99], ['ketchup', 159], ['haferflocken', 69]]); assert.ok(r.l[1].f && r.l[2].f);
 }
 { const r = X.bonZerlegen(['EDEKA', 'EUR', 'G66G ZUCKER 1KG 0,89 B', 'SUMME 0,89']); assert.equal(r.l[0].n, 'G&G ZUCKER 1KG'); }
+// Geteilte Bons: Kaufdatum, Prüfung fremder Daten
+{ const jetzt = Date.parse('2026-12-30T12:00'); assert.equal(X.bonTag(['Tel 01.23.45', '29.12.2026 17:42'], jetzt), '2026-12-29'); assert.equal(X.bonTag(['29.12.26'], jetzt), '2026-12-29'); assert.equal(X.bonTag(['27.12.2024', '31.02.2026', '15.01.2027'], jetzt), '');
+  const gut = ['penny', 'Eiweißbrot', '', 500, 'g', 199, '2026-12-30', 'eiweissbrot']; assert.equal(X.geteiltLesen([gut, null, 5, ['dm', ...gut.slice(1)], ['constructor', ...gut.slice(1)], [...gut.slice(0, 5), -1, ...gut.slice(6)], [...gut.slice(0, 7), '<b>']]).length, 1); assert.equal(X.geteiltLesen({}).length, 0); assert.equal(X.geteiltLesen([gut])[0].r, 1);
+  const zeig = (tag, ...l) => { X.preiseSetzen({a: {l: [{k: 'penny', n: 'Butter', b: '', m: 250, e: 'g', p: 169}]}, g: {l: X.geteiltLesen(l)}}); return X.preiseIn({w: 'butter', q: 1}, 'penny', {tag, eigene: []}).map(q => q.p); };
+  const b = (m, w = 'butter', n = 'Butter mild') => ['penny', n, '', m, m ? 'g' : '', 149, '2026-12-20', w];
+  assert.deepEqual([...zeig('2026-12-30', b(250))], [149, 169]); assert.deepEqual([...zeig('2027-02-10', b(250))], [169]); assert.deepEqual([...zeig('2026-12-30', b(0))], [169]); // frisch mit Größe zählt mit, alt oder ohne Größe nur für Lücken
+  zeig('2026-12-30', b(0, 'ketchup', 'KETCHUP')); assert.equal(X.preiseIn({w: 'ketchup', q: 1}, 'penny', {tag: '2026-12-30', eigene: []})[0].p, 149);
+  assert.ok(Object.keys(X.WAREN).every(w => /^[a-z0-9]{1,30}$/.test(w))); }
 console.log('Alle Tests bestanden');

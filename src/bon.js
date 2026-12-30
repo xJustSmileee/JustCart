@@ -13,6 +13,11 @@ function bonPreis(z) {
   m = z.match(/(?<![\d.,])(\d{1,3})[.,](\d{2})[84]\s*$/); if (m) return {i: m.index, p: +m[1] * 100 + +m[2], u: true}; // Steuerbuchstabe klebt am Preis: „1,57B“ -> „1,578“
   m = z.match(BON_OHNE); return m ? {i: m.index, p: +m[1] * 100 + +m[2], u: true} : null;
 }
+/** Kaufdatum vom Bon, höchstens 60 Tage alt, sonst '' */
+function bonTag(zeilen, jetzt = Date.now()) {
+  for (const z of zeilen) for (const m of z.matchAll(/(?<!\d)(\d\d)[.,\/ -]{1,2}(\d\d)[.,\/ -]{1,2}(20\d\d|\d\d)(?!\d)/g)) { const d = `${m[3].length < 4 ? '20' + m[3] : m[3]}-${m[2]}-${m[1]}`, t = Date.parse(d); if (t && new Date(t).toISOString().slice(0, 10) === d && t <= jetzt + 864e5 / 2 && t > jetzt - 60 * 864e5) return d; }
+  return '';
+}
 /** Laden im Kopf des Bons suchen. „Netto“ steht auch in jeder Steuertabelle, darum zählt es nur oben oder ausgeschrieben. */
 function bonLaden(zeilen) {
   const f = zeilen.map(z => z.toLowerCase().replace(/0/g, 'o').replace(/[1|!]/g, 'l'));
@@ -73,7 +78,7 @@ function bonZerlegen(zeilen) {
     if (w && (w.x.q === 1 || w.x.kg || Number.isInteger(w.v / w.x.q))) { w.x.roh = w.v; if (!w.x.kg) w.x.p = w.v / w.x.q; w.x.f = false; w.x.s = 1; stimmt = true; }
   }
   if (stimmt) for (const x of l) if (x.kg ? Math.abs(x.p * x.q - x.roh) <= 1 : x.p * x.q === x.roh) x.f = false;
-  return {k, summe, stimmt, rutsch, fehlt: stimmt || rutsch ? 0 : summe - stand(), l: l.map(({n, p, kg, w, f, s, roh}) => ({n, p, roh, kg: !!kg, w, f, ...(s ? {s: 1} : {})}))};
+  return {k, d: bonTag(zeilen), summe, stimmt, rutsch, fehlt: stimmt || rutsch ? 0 : summe - stand(), l: l.map(({n, p, kg, w, f, s, roh}) => ({n, p, roh, kg: !!kg, w, f, ...(s ? {s: 1} : {})}))};
 }
 /** Übliche Abkürzungen auf Bons (nach „falten“) */
 const BON_LANG = [[/\b(?:dt|ital|span|holl|niederl|frz|franz|hkl|kl|sb)\. ?/g, ''], [/\bhae?hn?(?:ch)?\. ?-?/g, 'haehnchen'], [/\bgefl\. ?/g, 'gefluegel'], [/\bjog(?:h|hu|hur)?\. ?/g, 'joghurt '], [/\bkart\. ?/g, 'kartoffel'], [/\bschok?\. ?/g, 'schoko'], [/\b(?:vollk|vk)\. ?/g, 'vollkorn'], [/\bgem\. ?(?=hack|rind)/g, 'gemischtes '], [/\bhackfl\b\.? ?/g, 'hackfleisch '], [/\bschw\. ?/g, 'schweine'], [/\bri\. ?/g, 'rinder'], [/\berdb\. ?/g, 'erdbeer'], [/\bvollm\. ?/g, 'vollmilch'], [/\bfr\. ?/g, 'frische '], [/\blakt?\.? ?-?fr\.? ?/g, 'laktosefreie '], [/\bmin(?:eral)?\.? ?w(?:asser)?\b\.?/g, 'mineralwasser'], [/\bo-?saft/g, 'orangensaft'], [/\ba-?saft/g, 'apfelsaft'], [/\btoil?\.? ?-?pap(?:ier)?\b\.?/g, 'toilettenpapier'], [/\bwc-?papier/g, 'toilettenpapier'], [/\bkue?chent\w*/g, 'kuechentuecher'], [/\bmoz+\.? ?|\bmozar\w*|\bmozz?ar\b/g, 'mozzarella '], [/\bfrischk\. ?/g, 'frischkaese '], [/\bspueh?lm\. ?/g, 'spuelmittel '], [/\bwaschm\. ?/g, 'waschmittel '], [/\bbutt\. ?/g, 'butter '], [/\bbroe?t(?:ch)?\. ?/g, 'broetchen '], [/\bzwieb\. ?/g, 'zwiebeln '], [/\btom\. ?/g, 'tomaten '], [/\bpapr\. ?/g, 'paprika '], [/\bban\. ?/g, 'bananen '], [/\bger\. ?(?=gouda|kaes|emment|mozz)/g, 'geriebener '], [/\bspagh\w*\.?/g, 'spaghetti '], [/\bbod(?:en)?h(?:altung)?\b\.?|\bfreil(?:and)?\b\.?/g, 'eier '], [/\bspeiseq\w*|\bmagerq\w*/g, 'magerquark '], [/\bs\. ?sahne/g, 'saure sahne'], [/\bweichsp\. ?/g, 'weichspueler '], [/\bthunf\. ?/g, 'thunfisch ']];
@@ -211,6 +216,6 @@ async function bonLesen(datei, stand) {
       if (!best || bonGuete(r) > bonGuete(best)) best = r; if ((best.stimmt && best.k && best.l.length > 1) || Date.now() > ende) break;
     }
     if (!best.stimmt) best = bonMischen(best, alle);
-    return {...best, k: best.k || k};
+    return {...best, k: best.k || k, d: best.d || (alle.find(r => r.d) || {}).d || ''};
   } finally { if (w) w.terminate(); URL.revokeObjectURL(blob); }
 }

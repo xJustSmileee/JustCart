@@ -23,11 +23,12 @@ Die Prospekte der letzten Monate (seit Juli 2026: Lidl, Penny, Netto, Kaufland, 
 
 Gemeldete Preise stammen von [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, Lizenz ODbL). Von dort kommen auch Preise aus öffentlich geteilten Kassenbons (`src/bons.mjs`); gespeichert werden nur Laden, Artikel, Preis und Datum. Die Android-App lädt alles direkt bei der Quelle. Für die Webapp holt GitHub die Preise zweimal am Tag (`.github/workflows/webapp.yml`), weil Browser die Ladenseiten nicht lesen dürfen. Geschätzt wird nichts: Fehlt ein Preis, steht das dabei, und der Artikel fehlt in der Summe des Ladens. Preise können je Filiale abweichen. JustCart gehört zu keinem dieser Läden.
 
-Liste, eigene Preise und Kassenbon-Fotos bleiben auf dem Gerät.
+Liste, eigene Preise und Kassenbon-Fotos bleiben auf dem Gerät. Nur wer nach dem Lesen auf „Mit allen teilen“ tippt, sendet Laden, Datum und die angehakten Artikel mit Preis.
 
 ## Aufbau
 
 - `src/`: Oberfläche. `quellen.js` liest die Preisseiten, `waren.js` ist der Warenkatalog, `rechnen.js` vergleicht, `bon.js` liest Kassenbons
+- `server/supabase.sql` richtet den Speicher für geteilte Kassenbons ein (nur Laden, Tag, Artikel, Menge und Preis, kein Konto, keine Gerätekennung)
 - `src/prospekt.mjs` liest Preise aus dem Text von Prospekten, `src/sammeln.mjs` sammelt sie über die Wochen, `daten/prospekte.json` ist der Startbestand
 - `justcart.update`: unterschriebene Oberfläche, die sich die App selbst holt
 - `projekt/`: Android-App

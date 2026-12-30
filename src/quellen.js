@@ -152,6 +152,10 @@ const reweLesen = (d, tag = tagIso(new Date())) => d.l.map(([n, m, e, p, s, o]) 
 const onlineLesen = d => d.l.filter(z => LAEDEN[z[0]]).map(([k, n, b, m, e, p, t, g]) => ({k, n, b, m, e, p, d: t || d.d, u: k === 'rewe' ? 2 : 1, ...(g ? g.length > 2 ? {w: g} : {g} : {})}));
 /** Öffentliche Kassenbons (daten/bons.json, gebaut von src/bons.mjs) -> Preise. Zeile: [Laden, Name, Marke, Menge, Einheit, Preis, Datum, Ware] */
 const bonsLesen = d => d.l.filter(z => LAEDEN[z[0]]).map(([k, n, b, m, e, p, d, w]) => ({k, n, b, m, e, p, d, w, r: 1}));
+/** Speicher für geteilte Kassenbons (server/supabase.sql). Der Schlüssel ist öffentlich, er erlaubt nur bon_teilen und bons_lesen. */
+const GETEILT = {u: 'https://qfthudqxzqwcbtqjuawr.supabase.co/rest/v1/rpc/', k: 'sb_publishable_ZBzQ5DDXy2KXeaXiil3Cjw_v5WbDKuv'};
+/** Von anderen geteilte Preise prüfen, sie kommen von Fremden */
+const geteiltLesen = l => bonsLesen({l: (Array.isArray(l) ? l : []).filter(z => Array.isArray(z) && Object.hasOwn(LAEDEN, z[0]) && typeof z[1] === 'string' && z[1].length <= 60 && Number.isInteger(z[3]) && ['', 'g', 'ml', 'st'].includes(z[4]) && z[5] > 0 && /^\d{4}-\d\d-\d\d$/.test(z[6]) && /^[a-z0-9]{0,30}$/.test(z[7])).map(z => [z[0], z[1], '', ...z.slice(3, 8)])}).map(x => ({...x, j: 1}));
 /** Lädt eine Quelle. holen(url) -> Text */
 async function quelleLesen(q, einst, holen, stand = () => {}) {
   const Q = QUELLEN[q], erste = Q.u(einst), l = []; let fertig = 0, fehler = 0, gesamt = erste.length;
