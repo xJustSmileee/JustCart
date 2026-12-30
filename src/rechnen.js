@@ -20,6 +20,13 @@ const KLEINES = /\b(?:backpulver|trocken(?:back)?hefe|vanille-?zucker|vanillinzu
 function preiseSetzen(quellen) {
   P = []; VORBEI = []; merk.clear(); const alle = Object.values(quellen).flatMap(q => q.l), dazu = ohneApp(alle, alle.filter(x => x.y));
   for (let x of alle) { if (x.y || !LAEDEN[x.k]) continue; if (dazu.has(x)) x = {...x, p: dazu.get(x)}; x.f = falten(x.b + ' ' + x.n); if (x.m > 1000 && x.e === 'g' && KLEINES.test(x.f)) x = {...x, m: 0, e: ''}; Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); }
+  P = neueste(P);
+}
+/** Derselbe Artikel in derselben Größe steht mit Datum mehrfach da (Prospekt, Kassenbon, gemeldet): der neueste Preis zählt. Angebote bleiben, sie gelten nur kurz. */
+function neueste(l) {
+  const key = x => !x.a && x.d && x.m && x.p ? [x.k, x.f.replace(/[^a-z0-9]/g, ''), x.m, x.e].join('|') : '', m = new Map();
+  for (const x of l) { const s = key(x); if (s && (!m.has(s) || x.d > m.get(s))) m.set(s, x.d); }
+  return l.filter(x => { const s = key(x); return !s || x.d === m.get(s); });
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
 const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander
@@ -86,7 +93,7 @@ function preiseIn(a, k, o) {
   const eig = (o.eigene || []).filter(e => e.k === k && gleicherArtikel(e, a)).map(e => ({...e, eigen: 1}));
   let l = treffer(a).filter(x => x.k === k && gilt(x, o.tag) && zuzahlen(x, o.app)); if (eig.length) l = l.filter(x => !x.d).concat(eig);
   let q = l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; });
-  // Der Online-Shop kann andere Preise haben als die Filiale: zählt nur, wenn sonst nichts bekannt ist (u: 1).
+  // Der Online-Shop kann andere Preise haben als die Filiale: zählt nur, wenn sonst nichts bekannt ist (u: 1). Der Edeka-Shop ist meist rund 20 % teurer als das Regal.
   // Von Rewe ist fast das ganze Sortiment bekannt (u: 2): zählt neben Angeboten und geht fremden Kassenbons vor
   if (q.some(z => z.x.u === 2)) q = q.filter(z => !z.x.r); else if (q.some(z => !z.x.u)) q = q.filter(z => !z.x.u);
   // Fremde Kassenbons füllen vor allem Lücken. Neben anderen Preisen zählen nur Eigenmarken, ohne Menge nur, wenn sonst keine einzelne Packung bekannt ist

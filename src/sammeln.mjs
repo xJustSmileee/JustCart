@@ -1,6 +1,6 @@
 // Sammelt Prospektpreise über die Wochen. Ergebnis: daten/prospekte.json (Startbestand) und web/prospekte.json
 // Prospekt-PDFs: öffentliche Sammlung auf Hugging Face. Geladen wird nur der Text, nicht die Bilder; übernommen werden nur Name, Größe und Preis.
-import fs from 'fs'; import vm from 'vm'; import {seiteLesen, dauerhaft, zeitraum} from './prospekt.mjs';
+import fs from 'fs'; import vm from 'vm'; import {seiteLesen, dauerhaft, zeitraum, ausProzent} from './prospekt.mjs';
 const ORT = 'https://huggingface.co/', SATZ = 'datasets/VIEWVIEWVIEW/german-supermarkets-flyers', KOPF = {'User-Agent': 'JustCart/1.0'};
 export const ORDNER = {lidl: 'lidl', penny: 'penny', 'netto-markendiscount': 'netto', kaufland: 'kauf', 'aldi-nord': 'nord'}, FORM = 1, TAGE = 200;
 const c = vm.createContext({console, URL}); vm.runInContext(['quellen.js', 'waren.js'].map(n => fs.readFileSync(new URL(n, import.meta.url), 'utf8')).join('\n') + ';globalThis.X={WAREN,passt,falten,tagIso}', c); const {WAREN, passt, falten, tagIso} = c.X;
@@ -24,7 +24,7 @@ export function auswerten(k, datei, seiten) {
       const passend = Object.values(WAREN).filter(w => passt(w, f, '', falten(o.n))); // Ohne Rechenprobe nur bekannte Waren zu einem glaubhaften Preis
       if (o.u && !passend.some(w => (w.e === 'st') === (o.e === 'st') && (r => r > .35 && r < 3)(p / o.m / (w.r / w.m)))) continue;
       if (o.e === 'st' && !passend.length) continue;
-      aus.push({k, n: o.n, b: o.b, m: o.m, e: o.e, p: o.p, x: o.x || 0, v, t, s: o.s && !o.uvp ? o.s : 0, fest: d && !o.s});
+      aus.push({k, n: o.n, b: o.b, m: o.m, e: o.e, p: o.p, x: o.x || 0, v, t, s: o.s && !o.uvp ? o.s : o.pz && o.p ? ausProzent(o.p, o.pz) : 0, fest: d && !o.s});
     }
   }
   return aus;
@@ -45,7 +45,7 @@ export function einrechnen(bestand, funde) {
   const ab = plus(tagIso(new Date()), -TAGE); return [...m.values()].filter(z => z[7] > ab || z[11] > ab);
 }
 /** Text eines PDFs mit Positionen. Es wird nur geladen, was für den Text nötig ist. */
-async function pdfText(pfad) {
+export async function pdfText(pfad) {
   const pdf = await import('pdfjs-dist/legacy/build/pdf.mjs'), k = await fetch(ORT + SATZ + '/resolve/main/' + pfad, {method: 'HEAD', headers: KOPF, signal: AbortSignal.timeout(20000)}); if (!k.ok) throw new Error('HTTP ' + k.status);
   const d = await pdf.getDocument({url: k.url, httpHeaders: KOPF, disableAutoFetch: true, disableStream: true, rangeChunkSize: 262144, verbosity: 0, isEvalSupported: false}).promise, S = []; let nr = 1;
   await Promise.all(Array.from({length: 8}, async () => { while (nr <= d.numPages) { const i = nr++, p = await d.getPage(i), v = p.getViewport({scale: 1}), t = await p.getTextContent(); S[i - 1] = {w: v.width, h: v.height, i: t.items.filter(x => x.str.trim()).map(x => { const [a, b, , , X, Y] = x.transform; return {t: x.str, x: Math.round(X - v.viewBox[0]), y: Math.round(v.height - (Y - v.viewBox[1])), g: Math.round(Math.hypot(a, b) * 10) / 10, b: Math.round(x.width), r: Math.abs(b) > .05 ? 1 : 0}; })}; p.cleanup(); } }));

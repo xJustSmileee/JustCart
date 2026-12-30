@@ -35,7 +35,8 @@ export const text = b => `{"z":${b.z},"id":${b.id},"offen":${JSON.stringify(b.of
 /** Holt neue Bons und arbeitet den Rückstand ab (b.offen: [Nummer, Laden, Datum]). Einer nach dem anderen mit Pause; lehnt der Server ab, ist sofort Schluss und der Rest wartet auf den nächsten Lauf. */
 export async function bonsHolen(b, {hoechstens = 30, pause = 3000, hol = async u => { const r = await fetch(API + u, {headers: {'User-Agent': 'JustCart/1.0'}, signal: AbortSignal.timeout(20000)}); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }} = {}) {
   const j = await hol('proofs?type=RECEIPT&location__osm_address_country_code=DE&order_by=-id&size=100'), dazu = j.items.filter(x => x.id > b.id && x.date && laden(x.location)).map(x => [x.id, laden(x.location), x.date]);
-  const offen = [...dazu, ...(b.offen || [])], neu = []; let n = 0;
+  const offen = [...dazu, ...(b.offen || [])].sort((x, y) => (y[1] === 'markt') - (x[1] === 'markt')), neu = []; let n = 0;
+  // Marktkauf zuerst: von dort ist sonst kaum etwas bekannt
   while (offen.length && n < hoechstens) { const [id, k, d] = offen[0]; await new Promise(r => setTimeout(r, pause));
     try { const i = await hol('receipt-items?size=100&proof_id=' + id); neu.push(...i.items.filter(z => !z.price_id && z.predicted_data).map(z => zeile(k, d, z.predicted_data)).filter(Boolean)); offen.shift(); n++; } catch (e) { console.log('::warning::Kassenbons: ' + e.message); break; } }
   console.log('Kassenbons gelesen', n, 'warten', offen.length, 'Preise', neu.length); return {z: Date.now(), id: Math.max(b.id, ...j.items.map(x => x.id)), offen, l: einrechnen(b.l, neu)};

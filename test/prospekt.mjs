@@ -25,3 +25,5 @@ assert.equal(auswerten('netto', 'kw53_2026_netto_x.pdf', [T(netto)])[0].t, '2027
 { const f = (v, t, p, x = 0) => ({k: 'penny', n: 'Schokolade', b: 'MILKA', m: 90, e: 'g', p, x, v, t, s: 0}), l = einrechnen(einrechnen([], [f('2026-12-28', '2027-01-02', 95)]), [f('2026-12-28', '2027-01-02', 0, 75)]);
   assert.deepEqual([l[0][5], l[0][12], l[0][9]], [95, 75, 1]); assert.deepEqual((z => [z[5], z[12], z[9]])(einrechnen(l, [f('2027-01-04', '2027-01-09', 0, 69)])[0]), [0, 69, 2]); }
 console.log('Prospekt-Leser: alle Tests bestanden');
+// Alter Preis aus dem Prozentwert: nur wenn er eindeutig ist
+{ const {ausProzent} = await import('../src/prospekt.mjs'); const a = (await import('assert')).default; a.equal(ausProzent(179, 56), 409); a.equal(ausProzent(299, 37), 0); a.equal(ausProzent(99, 50), 199); }

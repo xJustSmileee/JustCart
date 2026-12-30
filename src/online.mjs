@@ -2,7 +2,7 @@
 // Die Textdatei stammt von Shop-Seiten, die der Nutzer selbst geöffnet hat. Je Zeile: Name|Menge|Preis|A bei Angebot|Warengruppe oder feste Ware (wenn bekannt)
 import fs from 'fs'; import vm from 'vm'; import {pathToFileURL} from 'url';
 const c = vm.createContext({console, URL}); vm.runInContext(['quellen.js', 'waren.js', 'rechnen.js'].map(n => fs.readFileSync(new URL(n, import.meta.url), 'utf8')).join('\n') + ';globalThis.X={satz,cent,WAREN,preiseSetzen,treffer}', c);
-const MARKE = /^(ja!|REWE (?:Beste Wahl|Bio|Feine Welt|Regional|to go|frei von)|REWE) /i;
+const MARKE = /^(ja!|GUT ?& ?GÜNSTIG|EDEKA (?:Bio\+? ?Vegan|Bio|Herzstücke|zuhause|elkos|My Veggie)|EDEKA|elkos(?: [a-z]+)?|REWE (?:Beste Wahl|Bio|Feine Welt|Regional|to go|frei von)|REWE) /i;
 /** Eine Zeile -> [Laden, Name, Marke, Menge, Einheit, Preis, Datum] oder null (Angebot oder unlesbar) */
 export function zeile(k, z, d) {
   const [n, m = '', p = '', a, g] = z.split('|'); if (a || !p) return null; const b = (n.match(MARKE) || [])[1] || '';

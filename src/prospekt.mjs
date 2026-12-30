@@ -52,7 +52,12 @@ function name(b) {
   if (m) { k = m[1].trim(); n = n.slice(m[0].length).trim(); } if (n === n.toUpperCase() && !k) n = n.charAt(0) + n.slice(1).toLowerCase();
   return n.length < 3 || n.length > 80 || !/[a-zäöü]{3}/i.test(n) || /^(mo|di|mi|do|fr|sa)[.,]|angebot|gültig|filiale|\bwww|lidl\.de|preis|artikel|sparen|rabatt|payback|coupon|gewinn|\d{1,2}\.\d{1,2}\.|pfand|entspricht|lidl plus|je stück|kaufen|gratis|geschenk/i.test(n) ? null : {n, b: k};
 }
-/** Eine Seite -> [{n, b, p, m, e, s alter Preis, uvp, x Preis nur mit App}] */
+/** Alter Preis aus „-58 %“: nur wenn beim gerundeten Prozentwert genau ein üblicher Preis (endet auf 9) möglich ist */
+export function ausProzent(p, w) {
+  const l = []; for (let s = p + 1; s <= p / (1 - (w + .5) / 100) + 1; s++) if (Math.abs((1 - p / s) * 100 - w) <= .5 && s % 10 === 9) l.push(s);
+  return l.length === 1 ? l[0] : 0;
+}
+/** Eine Seite -> [{n, b, p, m, e, s alter Preis, uvp, x Preis nur mit App, pz Rabatt ohne aufgedruckten alten Preis}] */
 export function seiteLesen(s) {
   const {preise, weg} = preiseFinden(s.i), bl = bloecke(s.i.filter(a => !weg.has(a))), aus = [], belegt = new Set();
   const fern = (b, q) => { const px = q.x + q.b / 2, dx = Math.max(b.x - px, 0, px - (b.x + b.w)), dy = Math.max(b.y - q.y, 0, q.y - b.u); return Math.hypot(dx, dy); };
@@ -67,6 +72,8 @@ export function seiteLesen(s) {
     // Alter Preis: steht daneben, ist höher und passt zum Prozentzeichen
     const alt = preise.filter(a => a !== h && a.p > h.p * 1.04 && a.g < h.g && Math.hypot(a.x - h.x, a.y - h.y) < h.g * 1.6 + 25).map(a => ({a, w: prozent.filter(r => Math.hypot(r.x - h.x, r.y - h.y) < h.g * 2 + 40).some(r => Math.abs((1 - h.p / a.p) * 100 - r.w) <= 1.01)})).filter(a => a.w)[0];
     if (alt) { o.s = alt.a.p; if (alt.a.uvp) o.uvp = 1; }
+    else if (q) { const r = prozent.filter(r => Math.hypot(r.x - h.x, r.y - h.y) < h.g * 1.6 + 20); // steht irgendein höherer Preis daneben, ist unklar, worauf sich der Rabatt bezieht
+      if (r.length === 1 && !preise.some(a => a !== h && a.p > h.p && Math.hypot(a.x - h.x, a.y - h.y) < h.g * 2 + 40) && !s.i.some(a => /UVP|statt|einzelpreis|ab \d/i.test(a.t) && Math.hypot(a.x - h.x, a.y - h.y) < h.g * 2 + 40)) o.pz = r[0].w; }
     aus.push(o);
   }
   // Ohne Grundpreis (je Stück, je kg): nur wenn genau ein freier Preis ganz in der Nähe steht und dieser Block ihm am nächsten ist

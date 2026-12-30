@@ -13,8 +13,8 @@ Einkaufslisten-App für Android: Artikel aufschreiben oder anklicken, und JustCa
 | ALDI Nord | Ganzes Sortiment mit Normalpreisen und Angeboten |
 | Penny, Kaufland | Angebotsseiten |
 | Rewe | gemeldete Preise und Kassenbons, dazu Wochenangebote eines Marktes, von Hand eingetragen (die Webseite lässt keine automatischen Abfragen zu) |
-| Online-Shop Edeka24 | einzelne Artikel, füllen nur Lücken und sind so beschriftet |
-| Online-Shop von Rewe | günstigste Artikel je Ware aus einer Liste des Nutzers (`src/rewecsv.mjs`), gehen Kassenbons vor |
+| Online-Shop eines Edeka-Markts in Rostock | günstigste Artikel je Ware (`src/liste.mjs`), füllen nur Lücken, weil der Shop meist rund 20 % teurer ist als das Regal |
+| Online-Shop von Rewe | günstigste Artikel je Ware aus einer Liste des Nutzers (`src/liste.mjs`), gehen Kassenbons vor |
 | Edeka, Marktkauf | Angebote der gewählten Filiale auf edeka.de |
 | Lidl | Prospekt, Teil des Sortiments auf lidl.de, gemeldete Preise |
 | Netto | Prospekt und gemeldete Preise |
