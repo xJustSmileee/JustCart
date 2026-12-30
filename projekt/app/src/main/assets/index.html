@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
-<meta name="app-version" content="1.1.0">
+<meta name="app-version" content="1.1.1">
 <meta name="app-native" content="1">
 <title>JustCart</title>
 <style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
@@ -374,7 +374,7 @@ spueltabs|Spülmaschinentabs|🧽|ha|40|st|349 ~ (geschirr|spuel|maschinen)[ a-z
 muellbeutel|Müllbeutel|🗑️|ha|20|st|129 ~ muellbeutel|muellsaecke|abfallbeutel ~ kosmetik|bio-?muell|hund|eimer
 putzmittel|Allzweckreiniger|🧽|ha|1000|ml|129 ~ (allzweck|universal|neutral|haushalts)[ -]?reiniger|\\bajax\\b|meister proper|der general ~ tuecher|glas|bad|wc|teppich|backofen|schwamm|pistole
 windeln|Windeln|👶|ti|40|st|599 ~ windeln?\\b|pampers|babydream ~ feucht|eimer|schwimm|unterlagen|beutel|wipes|inkontinenz
-feuchttuch|Feuchttücher (Baby)|👶|ti|80|st|99 ~ (baby-?)?feuchttuecher ~ toilett|boden|allzweck|moebel|brillen|kosmetik|glas|hygiene|bildschirm|swiffer
+feuchttuch|Feuchttücher (Baby)|👶|ti|80|st|99 ~ (baby-?)?feuchttuecher|baby-?(?:pflege)?tuecher ~ toilett|boden|allzweck|moebel|brillen|kosmetik|glas|hygiene|bildschirm|swiffer
 katzenfutter|Katzenfutter nass|🐱|ti|1200|g|349 ~ katzen-?(futter|nahrung|nass)|whiskas|\\bfelix\\b|\\bsheba\\b|kitekat|\\bcat\\b.*(nass|futter|gelee) ~ trocken|snack|streu|milch|sticks|crunch|dreamies|temptations|kissen|fiitz|broet
 hundefutter|Hundefutter|🐶|ti|800|g|149 ~ hunde-?(futter|nahrung|nass)|pedigree|\\bcesar\\b|frolic|\\brinti\\b ~ snack|kau|stick|dentastix|leckerli|bett|salat|dressing|matte|biskuit|trocken|spielzeug
 proteinbrot|Eiweißbrot (Proteinbrot)|🍞|br|500|g|199 ~ (protein|eiweiss|low.?carb)[a-z -]*brot\\b ~ aufstrich|knaecke|chips|backmisch
@@ -535,7 +535,7 @@ staerke|Speisestärke|🥣|vo|400|g|99 ~ (?:speise|mais|kartoffel)-?staerke|mond
 vanillezucker|Vanillezucker|🧁|vo|80|g|69 ~ (?:vanill?e|vanillin|bourbon)[ a-z-]*zucker ~ (?!)
 rohrzucker|Brauner Zucker|🍬|vo|500|g|149 ~ (?:brauner|roh|rohr|roh-?rohr)[ -]*(?:rohr)?zucker|brauner zucker ~ (?!)
 gelierzucker|Gelierzucker|🍬|vo|500|g|139 ~ gelierzucker ~ (?!)
-puddingpulver|Puddingpulver|🍮|vo|111|g|129 ~ pudding-?pulver|puddings?[ a-z-]*(?:zum kochen|3er|5er)|dessertcreme pulver|gala pudding ~ protein
+puddingpulver|Puddingpulver|🍮|vo|185|g|49 ~ pudding-?pulver|puddings?[ a-z-]*(?:zum kochen|3er|5er)|dessertcreme pulver|gala pudding ~ protein
 kuvertuere|Kuvertüre|🍫|vo|200|g|179 ~ kuvertuere|blockschokolade|kuchenglasur|backschokolade|schoko-?(?:tropfen|raspeln?) ~ (?!)
 backmischung|Backmischung|🧁|vo|450|g|279 ~ backmischung|brotbackmischung|kuchenmischung ~ (?!)
 gemahlenemandeln|Mandeln (gemahlen)|🥜|vo|200|g|199 ~ (?:mandeln|haselnuess?e|haselnusskerne|nuesse)[ ,a-z-]*gemahlen|gemahlene (?:mandeln|haselnuess?e|haselnusskerne)|mandeln[ ,a-z-]*(?:gehackt|gehobelt|gestiftelt) ~ (?!)
@@ -658,7 +658,7 @@ raumduft|Lufterfrischer|🌸|ha|300|ml|349 ~ luft-?erfrischer|raum-?(?:duft|spra
 babybrei|Babybrei|🍼|ti|190|g|119 ~ baby-?(?:brei|menue|glaeschen)|(?:abend|milch|getreide|griess|obst|gute-?nacht)-?brei|\\bhipp\\b|\\balete\\b|bebivita|junior-?menue ~ milchnahrung|pre\\b|folgemilch|anfangsmilch|shampoo|tuecher|creme|quetsch|dusch|combiotik|windel|snack
 babymilch|Babymilch|🍼|ti|600|g|999 ~ (?:folge|anfangs|kinder|pre)-?(?:milch|nahrung)|milchnahrung|\\baptamil|\\bmilasan|\\bcombiotik|humana ~ brei|riegel|schokolade
 katzentrocken|Katzenfutter trocken|🐱|ti|1000|g|249 ~ katzen-?(?:trocken-?(?:futter|nahrung|voll[a-z]*))|trocken-?(?:futter|nahrung)[ a-z-]*katze|(?:whiskas|felix|purina|perfect fit|one)[ a-z-]*trocken ~ hund
-hundetrocken|Hundefutter trocken|🐶|ti|3000|g|499 ~ hunde-?(?:trocken-?(?:futter|nahrung|voll[a-z]*))|trocken-?(?:futter|nahrung)[ a-z-]*hund ~ katze
+hundetrocken|Hundefutter trocken|🐶|ti|3000|g|499 ~ hundenahrung kroketten|hunde-?(?:trocken-?(?:futter|nahrung|voll[a-z]*))|trocken-?(?:futter|nahrung)[ a-z-]*hund ~ katze
 tiersnack|Tiersnacks|🦴|ti|100|g|169 ~ (?:hunde|katzen)-?(?:snacks?|leckerli|kuchen|sticks|milch|biskuits?)|dentastix|dreamies|kau-?(?:knochen|stangen|rollen|streifen|snack)|leckerlis? ~ (?!)
 fleischsalat|Fleisch- & Feinkostsalat|🥗|fl|400|g|199 ~ (?:fleisch|eier|gefluegel|nudel|kartoffel|kraut|farmer|gurken|thunfisch|feinkost|budapester|krabben)-?salat\\b|cole ?slaw ~ gewuerz|dressing|vegan|creme|mayo|aufstrich
 kasseler|Kasseler|🥩|fl|600|g|499 ~ kasseler|kassler ~ aufschnitt|pfanne|gericht
@@ -880,15 +880,18 @@ function textSuche(t, l) {
   const z = falten(t).split(/[\s,-]+/).filter(w => w.length > 1).flatMap(w => { const m = w.match(TEIL); return m ? [m[1].replace(/(?<!s)s$/, ''), m[2]] : [w]; }).map(w => GLEICH.find(g => g.includes(w)) || [woerter(w)[0] || w]);
   return z.some(g => g.length > 1) || z.length > q.length ? l.filter(x => z.every((g, i) => g.some(w => x.f.includes(w)))) : [];
 }
+/** Stückzahl unbrauchbar? „1 Stück“ meint oft die ganze Packung, bei Küchenrollen stehen die Blätter da */
+const stUnklar = (x, w) => x.e === 'st' && w.e === 'st' && w.m > 2 && (x.m === 1 || (x.p || x.x) / x.m / (w.r / w.m) <= .3);
 /** Alle Preise, die zu einem Listeneintrag passen (alle Läden, ohne Datum) */
 function treffer(a, wo = 0) {
   const s = (wo ? 'v' : '') + (a.w ? 'w' + a.w : a.c ? 'c' + a.c : 't' + falten(a.t)); let l = merk.get(s); if (l) return l; const Q = wo ? VORBEI : P;
   if (a.w) {
     const w = WAREN[a.w]; l = Q.filter(x => passt(w, x.f, x.g, x.h));
-    if (['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
-    const klein = /^(bier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
+    if (w.e !== 'ml' && ['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
+    const klein = /^(bier|radler|alkoholfreibier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
     // Unplausibles raus: Grundpreis weit weg vom Üblichen heißt fast immer, dass es ein anderes Produkt ist
-    l = l.filter(x => { const p = x.p || x.x; if (x.m && gleichE(x.e, w.e)) { if (x.m < w.m * klein) return false; const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
+    l = l.filter(x => { const p = x.p || x.x; if (x.m && gleichE(x.e, w.e) && !stUnklar(x, w) && !(x.e === 'ml' && /^(bruehe|puddingpulver)$/.test(w.id))) { // dort steht, wie viel Liter es ergibt
+      if (x.m < w.m * klein) return false; const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
   } else {
     l = textSuche(a.t, Q);
     if (a.c) { const g = Q.filter(x => x.c === a.c); if (g.length) l = [...new Set([...g, ...l])]; }
@@ -901,7 +904,7 @@ const zuzahlen = (x, app) => app && x.x ? (x.p ? Math.min(x.p, x.x) : x.x) : x.p
 const wunsch = a => a.w ? {m: WAREN[a.w].m * a.q, e: WAREN[a.w].e} : {m: 0, e: ''};
 /** Wie viele Packungen braucht man? Fehlt am Ende höchstens eine Viertelpackung, reicht es trotzdem. */
 function packungen(x, a) {
-  const w = wunsch(a); if (!w.m || !x.m || !gleichE(x.e, w.e)) return a.q;
+  const w = wunsch(a); if (!w.m || !x.m || !gleichE(x.e, w.e) || (a.w && stUnklar(x, WAREN[a.w]))) return a.q;
   return Math.max(1, Math.ceil(w.m / x.m - .2501));
 }
 /** Mittlerer Wert. Bei gerader Anzahl zwischen den beiden mittleren, aber nah am kleineren: ein einzelner teurer Preis soll nicht alles verzerren */

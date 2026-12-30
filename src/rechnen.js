@@ -34,15 +34,18 @@ function textSuche(t, l) {
   const z = falten(t).split(/[\s,-]+/).filter(w => w.length > 1).flatMap(w => { const m = w.match(TEIL); return m ? [m[1].replace(/(?<!s)s$/, ''), m[2]] : [w]; }).map(w => GLEICH.find(g => g.includes(w)) || [woerter(w)[0] || w]);
   return z.some(g => g.length > 1) || z.length > q.length ? l.filter(x => z.every((g, i) => g.some(w => x.f.includes(w)))) : [];
 }
+/** Stückzahl unbrauchbar? „1 Stück“ meint oft die ganze Packung, bei Küchenrollen stehen die Blätter da */
+const stUnklar = (x, w) => x.e === 'st' && w.e === 'st' && w.m > 2 && (x.m === 1 || (x.p || x.x) / x.m / (w.r / w.m) <= .3);
 /** Alle Preise, die zu einem Listeneintrag passen (alle Läden, ohne Datum) */
 function treffer(a, wo = 0) {
   const s = (wo ? 'v' : '') + (a.w ? 'w' + a.w : a.c ? 'c' + a.c : 't' + falten(a.t)); let l = merk.get(s); if (l) return l; const Q = wo ? VORBEI : P;
   if (a.w) {
     const w = WAREN[a.w]; l = Q.filter(x => passt(w, x.f, x.g, x.h));
-    if (['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
-    const klein = /^(bier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
+    if (w.e !== 'ml' && ['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
+    const klein = /^(bier|radler|alkoholfreibier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
     // Unplausibles raus: Grundpreis weit weg vom Üblichen heißt fast immer, dass es ein anderes Produkt ist
-    l = l.filter(x => { const p = x.p || x.x; if (x.m && gleichE(x.e, w.e)) { if (x.m < w.m * klein) return false; const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
+    l = l.filter(x => { const p = x.p || x.x; if (x.m && gleichE(x.e, w.e) && !stUnklar(x, w) && !(x.e === 'ml' && /^(bruehe|puddingpulver)$/.test(w.id))) { // dort steht, wie viel Liter es ergibt
+      if (x.m < w.m * klein) return false; const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
   } else {
     l = textSuche(a.t, Q);
     if (a.c) { const g = Q.filter(x => x.c === a.c); if (g.length) l = [...new Set([...g, ...l])]; }
@@ -55,7 +58,7 @@ const zuzahlen = (x, app) => app && x.x ? (x.p ? Math.min(x.p, x.x) : x.x) : x.p
 const wunsch = a => a.w ? {m: WAREN[a.w].m * a.q, e: WAREN[a.w].e} : {m: 0, e: ''};
 /** Wie viele Packungen braucht man? Fehlt am Ende höchstens eine Viertelpackung, reicht es trotzdem. */
 function packungen(x, a) {
-  const w = wunsch(a); if (!w.m || !x.m || !gleichE(x.e, w.e)) return a.q;
+  const w = wunsch(a); if (!w.m || !x.m || !gleichE(x.e, w.e) || (a.w && stUnklar(x, WAREN[a.w]))) return a.q;
   return Math.max(1, Math.ceil(w.m / x.m - .2501));
 }
 /** Mittlerer Wert. Bei gerader Anzahl zwischen den beiden mittleren, aber nah am kleineren: ein einzelner teurer Preis soll nicht alles verzerren */

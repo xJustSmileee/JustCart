@@ -48,4 +48,7 @@ assert.equal(m('x'), '{"m":0,"e":""}'); assert.equal(X.bonMenge({n: 'Spaghetti 5
   assert.deepEqual([...r([y('Selection/Mix it', 750, 499)])], [0, 0]);
   assert.deepEqual([...r([y('Selection/Mix it', 750, 169, '2027-01-04', '2027-01-09')])], [0, 0]);
   assert.deepEqual([...r([y('Selection/Mix it', 2000, 169)])], [0, 0]); }
+// Stückzahl „1“ oder Blattzahl, Sirup in ml, einzelne Flasche: nicht als unplausibel aussortieren
+X.preiseSetzen({a: {l: [{k: 'nord', n: 'Tampons', b: '', p: 275, m: 1, e: 'st'}, {k: 'nord', n: 'Küchenrollen', b: 'KOKETT', p: 265, m: 64, e: 'st'}, {k: 'nord', n: 'Ahornsirup', b: '', p: 375, m: 250, e: 'ml'}, {k: 'nord', n: 'Naturradler', b: '', p: 49, m: 500, e: 'ml'}]}});
+assert.deepEqual(['tampons', 'kuechenrolle', 'ahornsirup', 'radler'].map(w => (X.besterPreis({w, q: 1}, 'nord', o) || {}).p), [275, 265, 375, 294]); assert.equal(X.besterPreis({w: 'kuechenrolle', q: 2}, 'nord', o).p, 530);
 console.log('Alle Tests bestanden');

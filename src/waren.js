@@ -109,7 +109,7 @@ spueltabs|Spülmaschinentabs|🧽|ha|40|st|349 ~ (geschirr|spuel|maschinen)[ a-z
 muellbeutel|Müllbeutel|🗑️|ha|20|st|129 ~ muellbeutel|muellsaecke|abfallbeutel ~ kosmetik|bio-?muell|hund|eimer
 putzmittel|Allzweckreiniger|🧽|ha|1000|ml|129 ~ (allzweck|universal|neutral|haushalts)[ -]?reiniger|\\bajax\\b|meister proper|der general ~ tuecher|glas|bad|wc|teppich|backofen|schwamm|pistole
 windeln|Windeln|👶|ti|40|st|599 ~ windeln?\\b|pampers|babydream ~ feucht|eimer|schwimm|unterlagen|beutel|wipes|inkontinenz
-feuchttuch|Feuchttücher (Baby)|👶|ti|80|st|99 ~ (baby-?)?feuchttuecher ~ toilett|boden|allzweck|moebel|brillen|kosmetik|glas|hygiene|bildschirm|swiffer
+feuchttuch|Feuchttücher (Baby)|👶|ti|80|st|99 ~ (baby-?)?feuchttuecher|baby-?(?:pflege)?tuecher ~ toilett|boden|allzweck|moebel|brillen|kosmetik|glas|hygiene|bildschirm|swiffer
 katzenfutter|Katzenfutter nass|🐱|ti|1200|g|349 ~ katzen-?(futter|nahrung|nass)|whiskas|\\bfelix\\b|\\bsheba\\b|kitekat|\\bcat\\b.*(nass|futter|gelee) ~ trocken|snack|streu|milch|sticks|crunch|dreamies|temptations|kissen|fiitz|broet
 hundefutter|Hundefutter|🐶|ti|800|g|149 ~ hunde-?(futter|nahrung|nass)|pedigree|\\bcesar\\b|frolic|\\brinti\\b ~ snack|kau|stick|dentastix|leckerli|bett|salat|dressing|matte|biskuit|trocken|spielzeug
 proteinbrot|Eiweißbrot (Proteinbrot)|🍞|br|500|g|199 ~ (protein|eiweiss|low.?carb)[a-z -]*brot\\b ~ aufstrich|knaecke|chips|backmisch
@@ -270,7 +270,7 @@ staerke|Speisestärke|🥣|vo|400|g|99 ~ (?:speise|mais|kartoffel)-?staerke|mond
 vanillezucker|Vanillezucker|🧁|vo|80|g|69 ~ (?:vanill?e|vanillin|bourbon)[ a-z-]*zucker ~ (?!)
 rohrzucker|Brauner Zucker|🍬|vo|500|g|149 ~ (?:brauner|roh|rohr|roh-?rohr)[ -]*(?:rohr)?zucker|brauner zucker ~ (?!)
 gelierzucker|Gelierzucker|🍬|vo|500|g|139 ~ gelierzucker ~ (?!)
-puddingpulver|Puddingpulver|🍮|vo|111|g|129 ~ pudding-?pulver|puddings?[ a-z-]*(?:zum kochen|3er|5er)|dessertcreme pulver|gala pudding ~ protein
+puddingpulver|Puddingpulver|🍮|vo|185|g|49 ~ pudding-?pulver|puddings?[ a-z-]*(?:zum kochen|3er|5er)|dessertcreme pulver|gala pudding ~ protein
 kuvertuere|Kuvertüre|🍫|vo|200|g|179 ~ kuvertuere|blockschokolade|kuchenglasur|backschokolade|schoko-?(?:tropfen|raspeln?) ~ (?!)
 backmischung|Backmischung|🧁|vo|450|g|279 ~ backmischung|brotbackmischung|kuchenmischung ~ (?!)
 gemahlenemandeln|Mandeln (gemahlen)|🥜|vo|200|g|199 ~ (?:mandeln|haselnuess?e|haselnusskerne|nuesse)[ ,a-z-]*gemahlen|gemahlene (?:mandeln|haselnuess?e|haselnusskerne)|mandeln[ ,a-z-]*(?:gehackt|gehobelt|gestiftelt) ~ (?!)
@@ -393,7 +393,7 @@ raumduft|Lufterfrischer|🌸|ha|300|ml|349 ~ luft-?erfrischer|raum-?(?:duft|spra
 babybrei|Babybrei|🍼|ti|190|g|119 ~ baby-?(?:brei|menue|glaeschen)|(?:abend|milch|getreide|griess|obst|gute-?nacht)-?brei|\\bhipp\\b|\\balete\\b|bebivita|junior-?menue ~ milchnahrung|pre\\b|folgemilch|anfangsmilch|shampoo|tuecher|creme|quetsch|dusch|combiotik|windel|snack
 babymilch|Babymilch|🍼|ti|600|g|999 ~ (?:folge|anfangs|kinder|pre)-?(?:milch|nahrung)|milchnahrung|\\baptamil|\\bmilasan|\\bcombiotik|humana ~ brei|riegel|schokolade
 katzentrocken|Katzenfutter trocken|🐱|ti|1000|g|249 ~ katzen-?(?:trocken-?(?:futter|nahrung|voll[a-z]*))|trocken-?(?:futter|nahrung)[ a-z-]*katze|(?:whiskas|felix|purina|perfect fit|one)[ a-z-]*trocken ~ hund
-hundetrocken|Hundefutter trocken|🐶|ti|3000|g|499 ~ hunde-?(?:trocken-?(?:futter|nahrung|voll[a-z]*))|trocken-?(?:futter|nahrung)[ a-z-]*hund ~ katze
+hundetrocken|Hundefutter trocken|🐶|ti|3000|g|499 ~ hundenahrung kroketten|hunde-?(?:trocken-?(?:futter|nahrung|voll[a-z]*))|trocken-?(?:futter|nahrung)[ a-z-]*hund ~ katze
 tiersnack|Tiersnacks|🦴|ti|100|g|169 ~ (?:hunde|katzen)-?(?:snacks?|leckerli|kuchen|sticks|milch|biskuits?)|dentastix|dreamies|kau-?(?:knochen|stangen|rollen|streifen|snack)|leckerlis? ~ (?!)
 fleischsalat|Fleisch- & Feinkostsalat|🥗|fl|400|g|199 ~ (?:fleisch|eier|gefluegel|nudel|kartoffel|kraut|farmer|gurken|thunfisch|feinkost|budapester|krabben)-?salat\\b|cole ?slaw ~ gewuerz|dressing|vegan|creme|mayo|aufstrich
 kasseler|Kasseler|🥩|fl|600|g|499 ~ kasseler|kassler ~ aufschnitt|pfanne|gericht
