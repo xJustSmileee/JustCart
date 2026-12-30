@@ -97,6 +97,10 @@ X.preiseSetzen({a: {l: [{k: 'nord', n: 'Spaghetti', b: 'CUCINA', p: 59, m: 500, 
 { const {zeile: oz, einrechnen: oe} = await import('../src/online.mjs'), z = oz('rewe', 'REWE Beste Wahl Lasagneplatten 500g|500g (1 kg = 3,78 €)|1,89|', '2026-12-30'); assert.deepEqual(z, ['rewe', 'Lasagneplatten', 'REWE Beste Wahl', 500, 'g', 189, '2026-12-30']);
   assert.equal(oz('rewe', 'Sekt 0,75l|0,75l|5,19|A', '2026-12-30'), null); assert.deepEqual(oe([z], [[...z.slice(0, 5), 199, '2027-01-05']]).map(x => x[5]), [199]); }
 // Mengenrabatt („Ab 4 Stück 10% sparen“) gilt nur beim Bestellen: darf nirgends in den Shop-Preisen stehen
-assert.ok(!/sparen|ab \d+ stück/i.test(l('../daten/online.json')));
+{ const o = {tag: '2026-12-30', app: false, eigene: []}, u = X.onlineLesen({d: '2026-12-30', l: [['rewe', 'Frische Vollmilch 3,5%', 'ja!', 1000, 'ml', 95, '', 'mi'], ['rewe', 'Milde Seife Avocado', 'CD', 100, 'g', 99, '', 'dr'], ['rewe', 'Tortelloni Käse', 'ja!', 250, 'g', 99, '', 'tortellini']]});
+  X.preiseSetzen({online: {l: u}, bons: {l: [{k: 'rewe', n: 'BIO H-MILCH', b: '', m: 0, e: '', p: 115, w: 'milch', r: 1}]}, rewe: {l: [{k: 'rewe', n: 'Frische Milch', b: 'Weihenstephan', m: 1000, e: 'ml', p: 111, a: 1}]}});
+  assert.deepEqual(X.preiseIn({w: 'milch', q: 1}, 'rewe', o).map(r => r.p), [95, 111]); assert.equal(X.preiseIn({w: 'avocado', q: 1}, 'rewe', o).length, 0); assert.equal(X.preiseIn({w: 'tortellini', q: 1}, 'rewe', o)[0].x.p, 99); }
+for (const [w, n, b, m, e, p, ja] of [['hack', 'Hackfleisch gemischt zum Braten', 'ja!', 500, 'g', 449, 1], ['schinken', 'Delikatess Bierschinken', 'ja!', 150, 'g', 119, 0], ['cherrytomate', 'Cherry Rispentomate', '', 350, 'g', 399, 1], ['olivenoel', 'Raps & Olivenöl', 'Bertolli', 750, 'ml', 499, 0]]) { X.preiseSetzen({a: {l: [{k: 'rewe', n, b, m, e, p}]}}); assert.equal(X.treffer({w, q: 1}).length, ja, n); }
+assert.ok(!/\bsparen|ab \d+ stück/i.test(l('../daten/online.json')));
 new vm.Script('"use strict";' + ['quellen.js', 'waren.js', 'rechnen.js', 'bon.js', 'app.js'].map(l).join('\n')); // die ganze Seite muss sich lesen lassen
 console.log('Alle Tests bestanden');

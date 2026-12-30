@@ -11,8 +11,8 @@ zitrone|Zitronen|🍋|og|500|g|129 ~ zitronen\\b ~ saft|limonade|tee|kuchen|rein
 trauben|Trauben|🍇|og|500|g|199 ~ (tafel|wein)?trauben\\b ~ saft|zucker|wein|schoko|rosinen|kern(?!los)
 erdbeere|Erdbeeren|🍓|og|500|g|299 ~ erdbeeren\\b ~ joghurt|tiefk|konf|quark|schoko|getrock|gefriergetr|\\btk\\b|saft|frucht|mix|^k-classic erdbeeren$
 heidelbeere|Heidelbeeren|🫐|og|300|g|279 ~ heidelbeeren|blaubeeren ~ joghurt|tiefk|konf|quark|saft|\\btk\\b|glas|gefrier|getrock|schoko|kultur-?joghurt
-avocado|Avocado|🥑|og|1|st|99 ~ avocados?\\b ~ oel|creme|guac|dip|aufstrich|shampoo|maske|handcreme
-kartoffel|Kartoffeln|🥔|og|2000|g|229 ~ (?:speise|bio-?|frueh)?-?kartoffeln\\b|drillinge ~ suess|chips|salat|puffer|brat|kloss|kroketten|suppe|sticks|ecken|gratin|puree|ofen|schael|stampf|rosmarin|fertig|wedges
+avocado|Avocado|🥑|og|1|st|99 ~ avocados?\\b ~ oel|creme|guac|dip|aufstrich|shampoo|maske|handcreme|topping|seife
+kartoffel|Kartoffeln|🥔|og|2000|g|229 ~ (?:speise|bio-?|frueh)?-?kartoffeln\\b|drillinge ~ suess|chips|salat|puffer|brat|kloss|kroketten|suppe|sticks|ecken|gratin|puree|ofen|schael|stampf|rosmarin|fertig|wedges|air ?fryer
 suesskartoffel|Süßkartoffeln|🍠|og|1000|g|199 ~ suesskartoffeln?\\b ~ pommes|chips|fries|suppe|puree
 zwiebel|Zwiebeln|🧅|og|1000|g|129 ~ (?:gemuese|speise)?-?zwiebeln\\b ~ roest|ringe|brot|mett|suppe|silber|baguette|gewuerfelt|wurst|perl|blumen|granul|lauch|frueh
 knoblauch|Knoblauch|🧄|og|200|g|149 ~ knoblauch\\b ~ brot|baguette|sauce|pulver|butter|granul|dip|wurst|oel|creme|kraeuter|pfeffer|oliven|garnelen|salz|gewuerz|presse
@@ -39,15 +39,15 @@ muesli|Müsli|🥣|br|750|g|229 ~ muesli ~ riegel|joghurt|schale|drink|fries|erd
 cornflakes|Cornflakes|🥣|br|500|g|149 ~ corn ?flakes ~ schoko|riegel|panier
 marmelade|Marmelade|🍓|br|450|g|149 ~ konfituere|marmelade|fruchtaufstrich ~ glas leer|gelierzucker|kuchen
 nusscreme|Nuss-Nougat-Creme|🍫|br|400|g|199 ~ nuss-? ?nougat|nutella|nusspli|haselnuss-?creme|schokocreme ~ eis|riegel|waffel|b ready|biscuit|keks|croissant|kugel|praline|tafel|protein|marzipan|gebaeck|muffin|pudding|berliner|\\bgo\\b|ei\\b|hoernchen
-honig|Honig|🍯|br|500|g|349 ~ honig\\b ~ melone|tomate|senf|muesli|nuss|bonbon|lebkuchen|tee|drink|whisk|shampoo|brust|duft|huhn|marinade|bbq|dusch|likoer|creme|wein|salz|milch|tortell
+honig|Honig|🍯|br|500|g|349 ~ honig\\b ~ melone|tomate|senf|muesli|nuss|bonbon|lebkuchen|tee|drink|whisk|shampoo|brust|duft|huhn|marinade|bbq|dusch|likoer|creme|wein|salz|milch|tortell|cornichon|quitte|hafer
 oel|Speiseöl|🫒|vo|1000|ml|159 ~ (sonnenblumen|raps|speise|pflanzen|brat)oel ~ kern|creme|thunfisch|makrele|spray|\\bin\\b|tomaten|sardine
-olivenoel|Olivenöl|🫒|vo|750|ml|599 ~ olivenoel ~ \\bin\\b|\\bmit\\b|thunfisch|seife|creme|sardine|antipasti|chips|dusch|shampoo|cracker|margarine|butter|streich
+olivenoel|Olivenöl|🫒|vo|750|ml|599 ~ olivenoel ~ \\bin\\b|\\bmit\\b|thunfisch|seife|creme|sardine|antipasti|chips|dusch|shampoo|cracker|margarine|butter|streich|(raps|sonne) & oliven
 essig|Essig|🍶|vo|750|ml|79 ~ (tafel|reis|delikatess|altmeister|weinbrand|apfel|branntwein|kraeuter|weisswein|rotwein)[ -]?essig ~ reiniger|essenz|chips|gurk|creme|zwiebel
 tomatenmark|Tomatenmark|🥫|vo|200|g|69 ~ tomatenmark ~ 
 tomatendose|Tomaten (Dose/passiert)|🥫|vo|400|g|49 ~ (gehackte|passierte|geschaelte|stueckige|ganze)[ a-z-]*tomaten|passata|tomaten (gehackt|passiert|stueckig|geschaelt) ~ sugo|sauce|getrocknet
 kidney|Kidneybohnen|🫘|vo|255|g|69 ~ (rote )?kidney[ -]?bohnen ~ chili|salat|eintopf
 mais|Mais (Dose)|🌽|vo|300|g|69 ~ gemuesemais|zuckermais|goldmais|sonnenmais|mais\\b ~ chips|waffel|flips|kolben|snack|popcorn|kidney|griess|staerke|tortilla|mehl|thunfisch|salat|nachos|gebaeck|cracker|frisch|baby|knabber|brot|taco|gebaeck|mix
-thunfisch|Thunfisch (Dose)|🐟|vo|195|g|109 ~ thunfisch\\b ~ pizza|salat|steak|creme|katze|wrap|sushi|tatar|aufstrich|snack|brotaufstrich|pasta|\\btk\\b|kaese|sandwich|baguette|felix|whiskas|vegan|dip|\\btopic|gigante
+thunfisch|Thunfisch (Dose)|🐟|vo|195|g|109 ~ thunfisch\\b ~ pizza|salat|steak|creme|katze|wrap|sushi|tatar|aufstrich|snack|brotaufstrich|pasta|\\btk\\b|kaese|sandwich|baguette|felix|whiskas|vegan|dip|\\btopic|gigante|bowl
 ketchup|Ketchup|🍅|vo|500|ml|149 ~ (?:tomaten|curry|gewuerz|kinder|bio)?-?ketchup|tomatenket(?:ch)?\\b ~ chips|snack|flips
 mayo|Mayonnaise|🥚|vo|500|ml|179 ~ mayonnaise|\\bmayo\\b ~ salat|thunfisch|chips|hering
 senf|Senf|🌭|vo|200|ml|59 ~ senf\\b ~ gurk|hering|sauce|dressing|rouladen|honig|eier|kruste|braten|filet|brezel|cracker|matjes|frikadelle|steak|ei\\b
@@ -58,7 +58,7 @@ butter|Butter|🧈|mi|250|g|149 ~ (marken|suessrahm|sauerrahm|weide|irische|mild
 margarine|Margarine|🧈|mi|500|g|119 ~ margarine|\\brama\\b|lätta|laetta|becel|sanella ~ cremefine|kochcreme|culinaire
 eier|Eier (10 Stück)|🥚|mi|10|st|199 ~ \\beier\\b|(freiland|bio-?|bodenhaltungs?|huehner|frische)-?eier ~ likoer|nudeln|salat|schoko|ostern|spaetzle|gefuellt|gekocht|bunt|farbe|kocher|ueberrasch|pfann|waffel|stich|hering|senf
 joghurt|Joghurt Natur|🥣|mi|500|g|79 ~ (natur-?|griechischer |fettarmer |cremiger |milder |sahne)[ a-z]*joghurt|joghurt (natur|mild|pur|griechischer)|naturjoghurt ~ frucht|erdbeer|drink|honig|vanille|dressing|schoko|muesli|dip|kirsch|pfirsich|hafer|soja|kokos|tzatziki|eis|protein|gums|pflanz|vegan|sahne
-fruchtjoghurt|Fruchtjoghurt|🍓|mi|500|g|99 ~ (frucht|erdbeer|kirsch|vanille|pfirsich|sahne|rahm)[ a-z-]*joghurt|joghurt[ a-z]* (erdbeer|frucht|kirsch|vanille|pfirsich|himbeer)|almighurt ~ fruchtzwerge|drink|eis|riegel|schoko|gums|muesli|getrocknet|natur|bonbon|tafel
+fruchtjoghurt|Fruchtjoghurt|🍓|mi|500|g|99 ~ (frucht|erdbeer|kirsch|vanille|pfirsich|sahne|rahm)[ a-z-]*joghurt|joghurt[ a-z]* (erdbeer|frucht|kirsch|vanille|pfirsich|himbeer)|almighurt ~ fruchtzwerge|drink|eis|riegel|schoko|gums|muesli|getrocknet|natur|bonbon|tafel|soja
 quark|Quark|🥣|mi|500|g|119 ~ (speise|mager)?quark\\b ~ baellchen|kuchen|dessert|kraeuter|erdbeer|frucht|creme|stollen|tasche|vanille|protein|broetchen|mit |strudel|himbeer|keul|ini
 sahne|Schlagsahne|🥛|mi|200|g|89 ~ (schlag|frische )-?sahne|^sahne\\b|schlagsahne ~ kefir|meerrettich|yoghurt|sprueh|joghurt|likoer|torte|sauce|hering|steif|kaese|festiger|pudding|bonbon|vegan|kaffee|geschnetz|vollmilch|eis
 schmand|Schmand / Crème fraîche|🥣|mi|200|g|69 ~ schmand|creme fraiche|saure sahne ~ kuchen|kraeuter|flamm|chips
@@ -67,23 +67,23 @@ kaese|Käse in Scheiben|🧀|mi|250|g|189 ~ (gouda|emmentaler|edamer|butterkaese
 reibekaese|Geriebener Käse|🧀|mi|200|g|169 ~ gerieben(er|e|)\\b.*|reibekaese|streukaese|pizzakaese|kaese gerieben ~ parmes|padano|grana|hartkaese|vegan|apfel|kartoffel|mandel|nuss|pecorino|zitrone|knoblauch|meerrettich
 mozzarella|Mozzarella|🧀|mi|125|g|79 ~ mozzarella ~ gerieben|sticks|pizza|panini|tomaten|baguette|gefuellt|snack|tortelloni|gnocchi|vegan|burger|schnitzel|salat|teig|buffel|bueffel|di bufala|flammk|streif|ravioli
 feta|Feta / Hirtenkäse|🧀|mi|200|g|149 ~ \\bfeta\\b|hirtenkaese|salakis|patros ~ creme|oliven|gefuellt|gewuerfelt|dip|wuerfel|tasche|vegan|\\bmit\\b|spinat|burek|pide|salat|krainer
-hack|Hackfleisch|🥩|fl|500|g|449 ~ hackfleisch|rinderhack|schweinehack|\\bhack\\b ~ vegan|vegetar|like|sauce|baellchen|gewuerz|topf|braten|pflanz|soja|erbsen|wurzer|steak|puten|veg|suppe|nudel
-haehnchen|Hähnchenbrust|🍗|fl|600|g|599 ~ haehnchen-?(brust|innen)[ a-z-]*|haehnchenbrustfilet ~ aufschnitt|hauchzart|wurst|nugget|geraeuch|gebrat|gegart|in scheiben|salat|snack|paniert|schnitzel|curry|minuten|gewuerz|streifen gebr|hauch|spiess|gefuellt|\\bbrustscheiben|delikatess|vegan|trocken|pfanne|wrap|baguette|sandwich
+hack|Hackfleisch|🥩|fl|500|g|449 ~ hackfleisch|rinderhack|schweinehack|\\bhack\\b ~ vegan|vegetar|like|sauce|baellchen|gewuerz|topf|(?<!zum )braten|pflanz|soja|erbsen|wurzer|steak|puten|veg|suppe|nudel
+haehnchen|Hähnchenbrust|🍗|fl|600|g|599 ~ haehnchen-?(brust|innen)[ a-z-]*|haehnchenbrustfilet ~ aufschnitt|hauchzart|wurst|nugget|geraeuch|gebrat|gegart|in scheiben|salat|snack|paniert|schnitzel|curry|minuten|gewuerz|streifen gebr|hauch|spiess|gefuellt|\\bbrustscheiben|delikatess|vegan|trocken|pfanne|wrap|baguette|sandwich|rustipani|toasty|dino|intermezzo
 lachs|Lachsfilet|🐟|fl|250|g|499 ~ lachsfilets?\\b|lachs-?(filet|portion) ~ geraeuchert|raeucher|kasseler|schinken|burger|katze|sahne|creme|spinat|pfanne|wuerfel|gratin|blaetterteig|stremel|graved|alaska|pastete|salat|seelachs
 fischstaebchen|Fischstäbchen|🐟|tk|450|g|249 ~ fischstaebchen ~ vegan|vegetar|burger
 salami|Salami|🥓|fl|200|g|189 ~ salami\\b ~ pizza|baguette|snack|vegan|piccolini|sticks|mini|kaese|flammk|vegetar|panini|brot|cabanossi|croissant|stange|chips|taler|bifi|steinofen|mühlen|sandwich|style|wheaty|aufschnitt
-schinken|Kochschinken|🥓|fl|200|g|199 ~ (koch|hinter|form|delikatess|vorder|saftig)[ a-z-]*schinken\\b ~ nudel|pizza|baguette|wuerfel|wurst|vegan|toast|roh|vegetar|schwarzw|salat|kaese|croissant|kruste|schinkenbraten
+schinken|Kochschinken|🥓|fl|200|g|199 ~ (koch|hinter|form|delikatess|vorder|saftig)[ a-z-]*schinken\\b ~ nudel|pizza|baguette|wuerfel|wurst|vegan|toast|roh|vegetar|schwarzw|salat|kaese|croissant|kruste|schinkenbraten|bierschinken
 speck|Speckwürfel|🥓|fl|250|g|199 ~ speck-?wuerfel|schinken-?wuerfel|bacon-?wuerfel|baconwuerfel ~ vegan|vegetar
-wuerstchen|Wiener Würstchen|🌭|fl|400|g|299 ~ wiener\\b|wuerstchen|bockwurst|frankfurter ~ vegan|vegetar|schlafrock|kranz|kaffee|walzer|snack|dose|glas|mini|kaese|hund|kartoffel|katze|eintopf|suppe|boden|sauce|schnitzel|gruene
+wuerstchen|Wiener Würstchen|🌭|fl|400|g|299 ~ wiener\\b|wuerstchen|bockwurst|frankfurter ~ vegan|vegetar|schlafrock|kranz|kaffee|walzer|snack|dose|glas|mini|kaese|hund|kartoffel|katze|eintopf|suppe|boden|sauce|schnitzel|gruene|salat
 pommes|Pommes|🍟|tk|1000|g|229 ~ pommes|backofen ?frites ~ suess|chips|sauce|snack|gewuerz|salz|dino|flips|sticks|gemuese|schneider
 pizza|Tiefkühlpizza|🍕|tk|350|g|249 ~ (steinofen|holzofen|ristorante|stein|salami|tk|tradizionale|die ofenfrische|unsere natur|big city|margherita|speciale|mozzarella)[ a-z-]*pizza|pizza (salami|margherita|speciale|mozzarella|tonno|hawaii|prosciutto|funghi|spinaci|thunfisch|verdura|4|vier|diavolo)|dr\\.? oetker (ristorante|die ofenfrische|tradizionale)|wagner (big|steinofen|original|die backfrische) ~ teig|snack|broetchen|sauce|gewuerz|baguette|flammk|kaese\\b|schneider|mini|piccolini|chips|stein$|cracker|schnecke|dog|cup|kuchen|tasche|suppe
 spinat|Rahmspinat|🥬|tk|450|g|139 ~ (rahm|blatt)?-?spinat\\b ~ gnocchi|tortell|pizza|lachs|tasche|baby|ravioli|feta|ricotta|schupf|lasagne|maultasche|burek|quiche|kaese|pide|borek|nugget|pelmeni
 tkgemuese|Buttergemüse / Gemüsemix|🥦|tk|750|g|199 ~ (butter|pfannen|kaiser|suppen|sommer|wok|asia|rahm)[ -]?gemuese|gemuese-?(mix|pfanne|mischung) ~ maultasche|chips|konserve|reis|haehnchen|glas|dose|frites|snack|bruehe|gyoza
 eis|Eis (Becher)|🍨|tk|900|ml|299 ~ (vanille|schoko|erdbeer|sahne|familien|eis|cremissimo)[ a-z-]*eis\\b|eiscreme|cremissimo|landliebe eis ~ kaffee|tee|maschine|wuerfel|reis\\b|waffel|schokolinsen|preis|hoernchen|konfekt|stiel|riegel|bergsalat|mix|likoer|weiss|sandwich|protein
-schokolade|Schokolade (Tafel)|🍫|sn|100|g|129 ~ schokolade\\b|\\bmilka\\b|ritter sport|tafelschokolade|alpenmilch ~ heiss|trink|keks|eis|pudding|riegel|kuchen|likoer|drink|pralin|getraenk|osterh|weihn|figur|mousse|dragee|banane|croissant|creme|zarte momente|nuss-|kugel|broetchen|waffel|mandeln|loeffel|snack|nikol|brezel|kakao|herzen|linsen|joghurt|dessert|cookie|philadelphia|adventsk|dose|bonbon|lebkuch|muffin|fondue|wuerfel|kuvert|block|back|toffee|spritz|muellermilch|milbona alpenmilch|mandelhoern|brownie|sticks|eszet
-chips|Chips|🥔|sn|150|g|129 ~ (?:kartoffel-?)?chips\\b|chipsfrisch|crunchips|pringles|stapelchips ~ gemuese|tortilla|linsen|banane|kokos|nacho|protein|mais|apfel|cookie|schoko|lauch|kichererb|brot|holz|fish|raeucher|salsa|pita|shrimps|krabben|tomatenchips|poppadom|raffinierte|rote bete|choclait
-kekse|Kekse|🍪|sn|300|g|149 ~ \\bkekse?\\b|butterkeks|cookies|leibniz|prinzenrolle|doppelkeks ~ eis|teig|riegel|hund|dose$|glueck|backmisch|ausstech|katze|baby|protein|crunch|creme$|cookie dough|aufstrich
-gummi|Fruchtgummi|🍬|sn|200|g|99 ~ fruchtgummis?|haribo|gummibaer|katjes|trolli|weingummi ~ vitamin|handsch|hustenb|calcium
+schokolade|Schokolade (Tafel)|🍫|sn|100|g|129 ~ schokolade\\b|\\bmilka\\b|ritter sport|tafelschokolade|alpenmilch ~ heiss|trink|keks|eis|pudding|riegel|kuchen|likoer|drink|pralin|getraenk|osterh|weihn|figur|mousse|dragee|banane|croissant|creme|zarte momente|nuss-|kugel|broetchen|waffel|mandeln|loeffel|snack|nikol|brezel|kakao|herzen|linsen|joghurt|dessert|cookie|philadelphia|adventsk|dose|bonbon|lebkuch|muffin|fondue|wuerfel|kuvert|block|back|toffee|spritz|muellermilch|milbona alpenmilch|mandelhoern|brownie|sticks|eszet|\\bvla\\b|woelkchen
+chips|Chips|🥔|sn|150|g|129 ~ (?:kartoffel-?)?chips\\b|chipsfrisch|crunchips|pringles|stapelchips ~ gemuese|tortilla|linsen|banane|kokos|nacho|protein|mais|apfel|cookie|schoko|lauch|kichererb|brot|holz|fish|raeucher|salsa|pita|shrimps|krabben|tomatenchips|poppadom|raffinierte|rote bete|choclait|choco
+kekse|Kekse|🍪|sn|300|g|149 ~ \\bkekse?\\b|butterkeks|cookies|leibniz|prinzenrolle|doppelkeks ~ eis|teig|riegel|hund|dose$|glueck|backmisch|ausstech|katze|baby|protein|crunch|creme$|cookie dough|aufstrich|creme|joghurt
+gummi|Fruchtgummi|🍬|sn|200|g|99 ~ fruchtgummis?|haribo|gummibaer|katjes|trolli|weingummi ~ vitamin|handsch|hustenb|calcium|brezel
 nuesse|Erdnüsse / Nüsse|🥜|sn|200|g|149 ~ erdnuesse|erdnuss-?kerne|nussmix|nuss-? ?mix|cashew(kerne|s)\\b|studentenfutter ~ schoko|flips|creme|butter|riegel|eis|mus|nougat|drink|keks|locken|wasabi|dragee|sauce|m&m
 wasser|Mineralwasser (6 × 1,5 l)|💧|ge|9000|ml|174 ~ mineralwasser|sprudel\\b|(stilles|medium|classic|natuerliches)[ a-z]* ?(mineral)?wasser ~ \\+|mit geschmack|zitrone|koch|badezusatz|flavou?r|aroma|himbeere|spender|sprudler|apfel|gurke
 cola|Cola|🥤|ge|1500|ml|139 ~ \\bcola\\b|coca-? ?cola|\\bpepsi\\b ~ gummi|schnaps|bonbon|kracher|whisk|rum\\b|mix$|flaschen haribo|eis|fanta oder$|dose haribo|jack|lutsch|sirup|vodka|korn
@@ -94,7 +94,7 @@ eistee|Eistee|🧊|ge|1500|ml|119 ~ eistee|ice ?tea ~ pulver|gummi|likoer|vodka|
 energy|Energydrink|⚡|ge|250|ml|89 ~ energy ?-?drink|red bull|\\bmonster\\b|rockstar energy ~ gel|riegel|gummi|pulver|shot|vodka
 kaffee|Kaffee (gemahlen)|☕|ge|500|g|599 ~ (filter|roest|crema|gemahlener|bohnen|melitta|jacobs|dallmayr|tchibo|eduscho)[ a-z-]*(kaffee|kroenung|prodomo|bohnen|auslese|crema)\\b|kaffee gemahlen ~ ganze bohnen|kaffeebohnen|caffe crema|pads?\\b|kapsel|loeslich|instant|weisser|becher|tasse|drink|milch|likoer|eis|maschine|latte|cappuccino|kaffeefilter|tabs|filtertuet|creamer|getraenk|muehle|classic mild 3|schoko|bueffel|sahne|3in1|2in1|gold
 tee|Tee|🍵|ge|40|g|99 ~ (kraeuter|pfefferminz|fruechte|schwarz|gruen|kamillen|fenchel|rooibos|ingwer|earl)[ a-z-]*tee\\b|teebeutel ~ eistee|ei\\b|licht|tasse|drink|kanne|glas|likoer|kombucha|pulver
-bier|Bier (Kasten 20 × 0,5 l)|🍺|ge|10000|ml|1299 ~ \\bpils(e?ner)?\\b|\\bbier\\b|export\\b|\\bhelles\\b|weissbier|krombacher|bitburger|veltins|warsteiner|becks|hasseroeder|radeberger|paulaner|oettinger ~ teig|schinken|wurst|brot|glas|gulasch|shampoo|cola|alkoholfrei|radler|limo|kaese|senf|knacker|spezi|bierfass
+bier|Bier (Kasten 20 × 0,5 l)|🍺|ge|10000|ml|1299 ~ \\bpils(e?ner)?\\b|\\bbier\\b|export\\b|\\bhelles\\b|weissbier|krombacher|bitburger|veltins|warsteiner|becks|hasseroeder|radeberger|paulaner|oettinger ~ teig|schinken|wurst|brot|glas|gulasch|shampoo|cola|alkoholfrei|radler|limo|kaese|senf|knacker|spezi|bierfass|\\bmalz\\b
 wein|Wein|🍷|ge|750|ml|299 ~ (rot|weiss|rose)-?wein\\b|merlot|riesling|grauburgunder|dornfelder|chardonnay|primitivo|tempranillo ~ gluehwein|essig|gummi|sauce|hefe|alkoholfrei|schorle|weinpaket|rinder|creme|braten|glas|gulasch|kaese|sekt|frizz|sauerkraut|salami|hering|sprizz|entrecote
 klopapier|Toilettenpapier|🧻|dr|10|st|395 ~ toilettenpapier|klopapier|toilettentissue ~ feucht|halter|staender|reiniger
 kuechenrolle|Küchenrolle|🧻|ha|4|st|249 ~ kuechenrollen?|kuechentuecher|haushaltsrolle|zewa wisch ~ halter|staender|alu
@@ -104,14 +104,14 @@ duschgel|Duschgel|🚿|dr|300|ml|99 ~ dusch(gel|e|bad|creme)?\\b|cremedusch|dusc
 shampoo|Shampoo|🧴|dr|300|ml|129 ~ shampoo\\b ~ trocken|hund|auto|teppich|baby|katze|tier|festes
 seife|Handseife|🧼|dr|500|ml|99 ~ (fluessig|hand|creme)-?seife|handwasch ~ spender|nachfuellbeutel gross|no-?touch|buerste
 deo|Deo|🧴|dr|150|ml|149 ~ \\bdeo\\b|deodorant|deospray|antitranspirant ~ stein|wc|raum|schuh|duschgel
-waschmittel|Waschmittel|🧺|ha|20|st|399 ~ (voll|color|fein|fluessig|universal|bunt)?waschmittel|waschpulver|\\bpersil\\b|\\bariel\\b|\\bspee\\b|\\blenor\\b.*wasch|weisser riese|waschgel ~ hygiene|tablett reini|weichsp|entfaerb|maschinen|wollwasch|duftperl|hand$
+waschmittel|Waschmittel|🧺|ha|20|st|399 ~ (voll|color|fein|fluessig|universal|bunt)?waschmittel|waschpulver|\\bpersil\\b|\\bariel\\b|\\bspee\\b|\\blenor\\b.*wasch|weisser riese|waschgel ~ hygiene|tablett reini|weichsp|entfaerb|maschinen|wollwasch|duftperl|hand$|waschgel
 spuelmittel|Spülmittel|🧽|ha|500|ml|89 ~ spuelmittel|\\bpril\\b|\\bfairy\\b|handspuel ~ tabs|maschinen|klarspuel|caps|all in|platinum|geschirrreiniger|salz|platin|power
 spueltabs|Spülmaschinentabs|🧽|ha|40|st|349 ~ (geschirr|spuel|maschinen)[ a-z-]*(tabs|caps)|\\bsomat\\b|finish (quantum|ultimate|power|all) ~ tabs all in|pfleger|klarspuel|salz|deo|reiniger ?gel|wasch|fairy konzentrat
 muellbeutel|Müllbeutel|🗑️|ha|20|st|129 ~ muellbeutel|muellsaecke|abfallbeutel ~ kosmetik|bio-?muell|hund|eimer
 putzmittel|Allzweckreiniger|🧽|ha|1000|ml|129 ~ (allzweck|universal|neutral|haushalts)[ -]?reiniger|\\bajax\\b|meister proper|der general ~ tuecher|glas|bad|wc|teppich|backofen|schwamm|pistole
 windeln|Windeln|👶|ti|40|st|599 ~ windeln?\\b|pampers|babydream ~ feucht|eimer|schwimm|unterlagen|beutel|wipes|inkontinenz
 feuchttuch|Feuchttücher (Baby)|👶|ti|80|st|99 ~ (baby-?)?feuchttuecher|baby-?(?:pflege)?tuecher ~ toilett|boden|allzweck|moebel|brillen|kosmetik|glas|hygiene|bildschirm|swiffer
-katzenfutter|Katzenfutter nass|🐱|ti|1200|g|349 ~ katzen-?(futter|nahrung|nass)|whiskas|\\bfelix\\b|\\bsheba\\b|kitekat|\\bcat\\b.*(nass|futter|gelee) ~ trocken|snack|streu|milch|sticks|crunch|dreamies|temptations|kissen|fiitz|broet
+katzenfutter|Katzenfutter nass|🐱|ti|1200|g|349 ~ katzen-?(futter|nahrung|nass)|whiskas|\\bfelix\\b|\\bsheba\\b|kitekat|\\bcat\\b.*(nass|futter|gelee) ~ trocken|snack|streu|milch|sticks|crunch|dreamies|temptations|kissen|fiitz|broet|knabbermix|felix solis
 hundefutter|Hundefutter|🐶|ti|800|g|149 ~ hunde-?(futter|nahrung|nass)|pedigree|\\bcesar\\b|frolic|\\brinti\\b ~ snack|kau|stick|dentastix|leckerli|bett|salat|dressing|matte|biskuit|trocken|spielzeug
 proteinbrot|Eiweißbrot (Proteinbrot)|🍞|br|500|g|199 ~ (protein|eiweiss|low.?carb)[a-z -]*brot\\b ~ aufstrich|knaecke|chips|backmisch
 vollkornbrot|Vollkornbrot|🍞|br|500|g|129 ~ (weizen|roggen|dinkel|bio-?)*(vollkorn|mehrkorn|saaten|koerner|schwarz)[a-z-]*(brot|schnitten)\\b|pumpernickel|das rustikale saaten ~ knaecke|aufstrich|chips|toast|protein|eiweiss|nuss|backmisch
@@ -122,7 +122,7 @@ erdnussbutter|Erdnussbutter|🥜|br|350|g|179 ~ erdnuss-?(creme|butter|mus)\\b|p
 skyr|Skyr|🥛|mi|500|g|129 ~ skyr\\b ~ drink|frucht|erdbeer|vanille|energy|beere|holunder|kirsch|mango|riegel
 huettenkaese|Körniger Frischkäse|🧀|mi|200|g|119 ~ (bio-?)?koerniger frischkaese|huettenkaese|cottage ~ brot
 halloumi|Halloumi / Grillkäse|🧀|mi|200|g|229 ~ hal+oumi|grillkaese ~ burger|pfanne
-parmesan|Parmesan|🧀|mi|200|g|399 ~ parmigiano|parmesan\\b|grana padano ~ mayo|sauce|pizza|chips|pasta|ravioli
+parmesan|Parmesan|🧀|mi|200|g|399 ~ parmigiano|parmesan\\b|grana padano ~ mayo|sauce|pizza|chips|pasta|ravioli|dressing|crema
 pudding|Pudding|🍮|mi|200|g|59 ~ (sahne|schoko|vanille)?-?pudding\\b ~ pulver|protein|reis|trifft|wackel|griess|dessert-|schokolinsen|marshm|keks|pistach|topping|smarties
 proteinpudding|Proteinpudding|🍮|mi|200|g|89 ~ protein[a-z -]*pudding|pudding[a-z -]*protein ~ pulver
 sojamilch|Sojadrink|🥛|mi|1000|ml|99 ~ soja[ -]?(drink|milch) ~ schoko|vanille
@@ -131,7 +131,7 @@ raeucherlachs|Räucherlachs|🐟|fl|200|g|449 ~ raeucherlachs|stremel-?lachs|lac
 pute|Putenbrust|🍗|fl|500|g|699 ~ puten-?(brustfilet|brust|schnitzel|minifilet)\\b ~ finesse|aufschnitt|wiener|koch|gebraten|spezialit|wurst
 leberwurst|Leberwurst|🥓|fl|200|g|129 ~ (hausmacher wurst|(land|sahne|kalbs|haehnchen|bio-?)*leberwurst) ~ vegan|vegetar|blutwurst
 bratwurst|Bratwurst|🌭|fl|400|g|279 ~ (rost|schweine-?|bio-?|grobe |nuernberger )*(rost)?bratwu(e)?rste?\\b ~ vegan|vegetar|brat-?set
-tofu|Tofu|🧊|vo|200|g|119 ~ (bio-?)?tofu\\b ~ burrito|wurst|bowl
+tofu|Tofu|🧊|vo|200|g|119 ~ (bio-?)?tofu\\b ~ burrito|wurst|bowl|gyoza
 hummus|Hummus|🥣|vo|200|g|89 ~ hummus\\b ~ wrap|falafel|chips
 blumenkohl|Blumenkohl|🥦|og|1000|g|199 ~ blumenkohl\\b ~ suppe|sortiment|br[oc]+oli|gemuese|protein
 aubergine|Auberginen|🍆|og|300|g|99 ~ auberginen?\\b ~ sauce|pasta|creme|eingelegt|tomat
@@ -140,7 +140,7 @@ rucola|Rucola|🥬|og|125|g|99 ~ rucola(salat)?\\b ~ pizza
 couscous|Couscous|🍚|vo|500|g|129 ~ cous ?cous\\b ~ salat|thunf
 linsen|Linsen (trocken)|🫘|vo|500|g|149 ~ (rote |berg|teller|beluga|braune |gruene )*linsen\\b ~ chips|eintopf|suppe|schoko|salat|curry|haehn|pasta|nudel
 kichererbsen|Kichererbsen|🫘|vo|280|g|99 ~ kichererbsen\\b ~ chips|fusilli|brot|curry|waffel|pasta|snack
-pesto|Pesto|🌿|vo|190|g|99 ~ pesto\\b ~ pizza|frisch|almette|sauce|dip|nudel|salami|kaese|chicken
+pesto|Pesto|🌿|vo|190|g|99 ~ pesto\\b ~ pizza|frisch|almette|sauce|dip|nudel|salami|kaese|chicken|gnocchi
 pfeffer|Pfeffer|🧂|vo|50|g|89 ~ (schwarzer |weisser |bunter )pfeffer\\b|pfeffer (gemahlen|ganz)|pfeffermuehle ~ salami|wurst|filet|steak|aufschnitt
 backpulver|Backpulver|🧁|vo|150|g|59 ~ backpulver ~ reiniger
 hefe|Hefe|🧁|vo|42|g|49 ~ (trocken(back)?|frisch(back)?|back)hefe|backzutaten, hefe|^hefe\\b|frische hefe ~ weiss|bier|kloess|flocken|extrakt
@@ -148,9 +148,9 @@ rapsoel|Rapsöl|🫒|vo|1000|ml|169 ~ (bio |kaltgepresstes )?rapsoel\\b ~ remoul
 sonnenblumenoel|Sonnenblumenöl|🫒|vo|1000|ml|169 ~ sonnenblumenoel\\b ~ \\bin\\b|\\bmit\\b|tomaten|thunf
 basmatireis|Basmatireis|🍚|vo|1000|g|299 ~ basmati ~ express|gericht|fertig|minute|becher
 colazero|Cola Zero|🥤|ge|1500|ml|139 ~ (coca-? ?cola|pepsi|\\bcola)[ a-z/-]*(zero|light|ohne zucker) ~ whisk|jim beam|jack|rum\\b|vodka|fanta
-baguette|Baguette|🥖|br|250|g|79 ~ baguettes?\\b ~ kraeuter|bistro|salami|pizza|knoblauch|butter|schinken|belegt|broetchen|thunf
+baguette|Baguette|🥖|br|250|g|79 ~ baguettes?\\b ~ kraeuter|bistro|salami|pizza|knoblauch|butter|schinken|belegt|broetchen|thunf|tomate|champignon|salami
 puderzucker|Puderzucker|🍚|vo|250|g|49 ~ puderzucker ~ mit
-mandeln|Mandeln|🥜|sn|200|g|229 ~ (?:mandeln|mandelkerne|snackmandeln)\\b ~ oliven|honig|schoko|gebrannt|gemahlen|gehackt|gehobelt|gestift|keks|gesalzen
+mandeln|Mandeln|🥜|sn|200|g|229 ~ (?:mandeln|mandelkerne|snackmandeln)\\b ~ oliven|honig|schoko|gebrannt|gemahlen|gehackt|gehobelt|gestift|keks|gesalzen|granola
 proteinriegel|Proteinriegel|🍫|sn|45|g|119 ~ protein[ -]?(riegel|bars?)\\b ~ pulver
 kaffeebohnen|Kaffeebohnen|☕|ge|1000|g|999 ~ kaffeebohnen|barista kaffee|caffe crema|ganze bohnen ~ kapsel|pads|schoko|becher
 kaffeekapseln|Kaffeekapseln|☕|ge|104|g|399 ~ kaffee-?kapseln ~ halter
@@ -163,7 +163,7 @@ rasierer|Rasierer|🪒|dr|1|st|399 ~ (herren|damen|einweg)[ -]?rasierer ~ haarsc
 binden|Binden|🩹|dr|32|st|299 ~ (damen|ultra )?-?binden\\b ~ slip|wund|mull
 tampons|Tampons|🩹|dr|32|st|275 ~ tampons?\\b ~ (?!)
 slipeinlagen|Slipeinlagen|🩹|dr|50|st|249 ~ (hygiene-)?slipeinlagen ~ (?!)
-katzenstreu|Katzenstreu|🐱|ti|6000|ml|395 ~ katzenstreu ~ schaufel
+katzenstreu|Katzenstreu|🐱|ti|6000|ml|395 ~ ultra-streu|katzenstreu ~ schaufel
 batterien|Batterien (AA)|🔋|ha|8|st|299 ~ (alkaline|mignon|micro|duracell|varta|activ energy)[ a-z,0-9-]*batterien?\\b|batterien? (aa|aaa|mignon|micro)\\b ~ weco|comet|feuerwerk|knopfzell|wiederaufl|akku
 kiwi|Kiwis|🥝|og|500|g|299 ~ kiwis?\\b ~ quetsch
 ananas|Ananas|🍍|og|1|st|199 ~ ananas\\b ~ beutel|salat|ighurt|stuecke|scheiben|in saft|ringe|getrocknet
@@ -185,7 +185,7 @@ wirsing|Wirsing|🥬|og|1000|g|149 ~ wirsing ~ rahm|roulade
 rosenkohl|Rosenkohl|🥬|og|500|g|149 ~ rosenkohl ~ rahm
 chinakohl|Chinakohl|🥬|og|1000|g|149 ~ chinakohl|pak ?choi ~ kimchi
 kuerbis|Kürbis|🎃|og|1000|g|189 ~ (?:speise|hokkaido|butternuss?t?-?)?kuerbis\\b|hokkaido ~ meal|linsen|risotto|suppe|kern|brot|creme
-cherrytomate|Cherrytomaten|🍅|og|250|g|129 ~ (?:cherry|kirsch|snack|dattel|cocktail|cherrydattel|dattelcherry|cherrystrauch|cherryrispen)-?tomaten\\b ~ getrocknet|eingelegt|sugo|passiert
+cherrytomate|Cherrytomaten|🍅|og|250|g|129 ~ cherry (?:rispen|roma)-?tomaten?\\b|tomaten? cherry|cherrytomate\\b|(?:cherry|kirsch|snack|dattel|cocktail|cherrydattel|dattelcherry|cherrystrauch|cherryrispen)-?tomaten\\b ~ getrocknet|eingelegt|sugo|passiert
 rotebete|Rote Bete|🟣|og|500|g|129 ~ rote bee?te\\b ~ creme|aufstrich|salat|chips|scheiben|burger
 bohnen|Grüne Bohnen|🫛|og|500|g|199 ~ (?:busch|prinzess|brech)bohnen|gruene bohnen ~ salat|speckmantel
 petersilie|Petersilie|🌿|og|25|g|89 ~ petersilie\\b ~ kartoffel|gerebelt|getrocknet|butter
@@ -223,7 +223,7 @@ bergkaese|Bergkäse|🧀|mi|200|g|299 ~ bergkaese|appenzeller|gruyere|alpkaese ~
 raclette|Raclettekäse|🧀|mi|400|g|449 ~ raclette[ a-z-]*(?:kaese|scheiben)|raclette\\b ~ mix|kartoffel|gewuerz|grill|sauce|pfaenn|geraet|gemuese|platte|wurst|fleisch|baguette
 schmelzkaese|Schmelzkäse / Toastscheiben|🧀|mi|250|g|199 ~ schmelzkaese|schmelz-?scheiben|sandwich-?scheiben|toast-?scheiben|burger-?scheiben|scheibletten|toastkaese ~ vegan
 veganerkaese|Veganer Käse|🧀|mi|160|g|179 ~ (?:vegan[a-z]*|pflanzlich[a-z]*)[ a-z-]*(?:kaese|scheiben|genuss|gouda|reibe|cheddar|streukaese)\\b|simply v ~ wurst|schinken|salami|mortadella|lyoner|frikad|aufschnitt|schnitzel|frisch|burger|leber
-mascarpone|Mascarpone|🧀|mi|250|g|199 ~ mascarpone ~ sauce|torte|creme|dessert|ravioli|tortell|sugo
+mascarpone|Mascarpone|🧀|mi|250|g|199 ~ mascarpone ~ sauce|torte|creme|dessert|ravioli|tortell|sugo|joghurt|almighurt
 ricotta|Ricotta|🧀|mi|250|g|149 ~ ricotta ~ spinat|ravioli|tortell|cannell|gefuellt|sauce|pesto|sugo
 kraeuterbutter|Kräuterbutter|🧈|mi|100|g|119 ~ kraeuter[ a-z/-]*butter ~ baguette|steak|fluegel|haehn|champ
 actimel|Joghurtdrink|🥛|mi|800|g|229 ~ actimel|joghurt-?drink|trinkjoghurt|yakult ~ (?!)
@@ -236,20 +236,20 @@ paniertesschnitzel|Paniertes Schnitzel|🍗|fl|400|g|399 ~ (?:paniert|wiener|knu
 kotelett|Koteletts / Nackensteaks|🥩|fl|600|g|499 ~ (?:schweine-?)?koteletts?\\b|(?:schweine-?)?nacken-?(?:steaks?|koteletts?) ~ lamm|vegan
 schweinefilet|Schweinefilet|🥩|fl|500|g|449 ~ schweine-?(?:filets?|lachs(?:e|braten)?)\\b ~ minuten|gewuerz|pfanne|topf
 braten|Braten|🥩|fl|1000|g|1199 ~ (?:schweine|rinder|krusten|sauer|roll|nacken|schmor|kamm)-?braten\\b|rouladen ~ sauce|gewuerz|aufschnitt|fertig|fix|kohl|scheiben|hering|fond
-haehnchenschenkel|Hähnchenschenkel|🍗|fl|1000|g|499 ~ haehnchen-?(?:unter|ober)?-?(?:schenkel|keulen?|fluegel) ~ pfanne|gericht|snack|vegan
-ganzeshaehnchen|Ganzes Hähnchen|🍗|fl|1300|g|599 ~ (?:brat|grill)?-?haehnchen(?: ganz)?$|ganzes haehnchen|brathaehnchen|haehnchen frisch|maispoularde|suppenhuhn ~ fondue|gewuerz|sauce|raclette
+haehnchenschenkel|Hähnchenschenkel|🍗|fl|1000|g|499 ~ haehnchen-?(?:unter|ober)?-?(?:schenkel|keulen?|fluegel) ~ pfanne|gericht|snack|vegan|fluegel
+ganzeshaehnchen|Ganzes Hähnchen|🍗|fl|1300|g|599 ~ (?:brat|grill)?-?haehnchen(?: ganz)?$|ganzes haehnchen|brathaehnchen|haehnchen frisch|maispoularde|suppenhuhn ~ fondue|gewuerz|sauce|raclette|fruehlingsrolle|mahlzeit|tagliatelle
 nuggets|Chicken Nuggets|🍗|tk|500|g|349 ~ nuggets ~ cheese|schwein|vegan|veget|kaese|broccoli|pflanz|fisch|spinat|gemuese|like|veg
-frikadellen|Frikadellen|🍖|fl|500|g|349 ~ frikadellen?\\b|buletten?\\b|hackbaellchen|koettbullar ~ vegan|veget|gewuerz|fix|fisch|pflanz|sauce
+frikadellen|Frikadellen|🍖|fl|500|g|349 ~ frikadellen?\\b|buletten?\\b|hackbaellchen|koettbullar ~ vegan|veget|gewuerz|fix|fisch|pflanz|sauce|pfanne\\b(?!ngeb)
 burgerpatties|Burger-Patties|🍔|fl|400|g|499 ~ (?:burger|beef|hamburger)[ -]?patt(?:ies|y)|beefburger|rinder-?burger|hamburger ~ chicken|cornflakes|huhn|vegan|veget|pflanz|gewuerz|sauce|gurken|brot|broet|buns
 veganerburger|Vegane Burger / Schnitzel|🌱|fl|200|g|249 ~ (?:vegan|vegetar|veggie|pflanzlich|like ?meat|beyond|garden gourmet|ruegenwalder)[ a-z-]*(?:burger|schnitzel|nuggets|hack|frikadellen|bratwurst|steak|gyros|geschnetzeltes|filet|cordon bleu|baellchen) ~ chili|sauce|kaese|scheiben
 bacon|Bacon|🥓|fl|150|g|199 ~ \\bbacon\\b|fruehstuecksspeck|bauchspeck ~ aufstrich|\\bei\\b|wuerfel|chips|burger|snack|sauce|vegan|kaese|dattel|taler|pizza|baguette|mayo|cracker
-rohschinken|Rohschinken|🥓|fl|150|g|229 ~ schwarzwaelder[ a-z]*schinken|serrano|parma|prosciutto|rohschinken|lachsschinken|nussschinken|katenschinken ~ wuerfel|pizza|gefuellt|tortell|cracker|kaese|grissini|chips|tomaten
+rohschinken|Rohschinken|🥓|fl|150|g|229 ~ schwarzwaelder[ a-z]*schinken|serrano|parma|prosciutto|rohschinken|lachsschinken|nussschinken|katenschinken ~ wuerfel|pizza|gefuellt|tortell|cracker|kaese|grissini|chips|tomaten|girasoli|sucuk|cotto|vegan
 lyoner|Fleischwurst / Lyoner|🥓|fl|200|g|129 ~ lyoner|fleischwurst|jagdwurst|bierschinken|mortadella|gelbwurst ~ sortiment|vegan|veget|salat|pizza
 gefluegelaufschnitt|Geflügelaufschnitt|🥓|fl|150|g|159 ~ (?:puten|haehnchen|gefluegel|truthahn)-?(?:brust)?[ a-z-]*(?:aufschnitt|wurst|mortadella|lyoner|salami)\\b|(?:puten|haehnchen)brust[ a-z,-]*(?:scheiben|gebraten|gegart|hauchzart|geraeuchert) ~ vegan|leber|brat|snack|wiener|pizza
-mettwurst|Mettwurst / Teewurst|🥓|fl|200|g|189 ~ mett-?wurst|teewurst|zwiebelmett|streich-?mett|schweinemett|mettenden ~ vegan|gewuerz|schweinemett
+mettwurst|Mettwurst / Teewurst|🥓|fl|200|g|189 ~ mett-?wurst|teewurst|zwiebelmett|streich-?mett|schweinemett|mettenden ~ vegan|gewuerz|schweinemett|gruenkohl
 leberkaese|Leberkäse|🍖|fl|400|g|349 ~ leberkaese?|fleischkaese ~ semmel|pizza|vegan
 cabanossi|Cabanossi / Snacksalami|🥓|fl|200|g|299 ~ cabanossi|kabanos|snack-?salami|mini-?salami|salami-?(?:sticks|snack)|landjaeger|bifi|minisalami|pfefferbeisser ~ vegan|pizza|roll|kaese|vegan|peas of
-garnelen|Garnelen|🦐|fl|225|g|449 ~ garnelen|shrimps|riesengarnelen|gambas ~ chips|salat|sushi|wan ?tan|ravioli|cocktailsauce|teig|cracker|pasta|suppe|pfanne|spiess|tempura|panier|dim|gyoza|roll|cocktail|chili|carte
+garnelen|Garnelen|🦐|fl|225|g|449 ~ garnelen|shrimps|riesengarnelen|gambas ~ chips|salat|sushi|wan ?tan|ravioli|cocktailsauce|teig|cracker|pasta|suppe|pfanne|spiess|tempura|panier|dim|gyoza|roll|cocktail|chili|carte|surimi
 forelle|Forelle|🐟|fl|125|g|249 ~ forellen?-?(?:filets?)?\\b ~ creme|kaviar|salat
 seelachs|Seelachs / Kabeljau|🐟|tk|400|g|379 ~ seelachs|kabeljau|rotbarsch|pangasius|zanderfilet|schollen?filet ~ schnitzel|salat|burger|panier|schlemmer|staebchen|knusper|back|pfanne|brot|gratin|bordelaise|in oel|scheiben|sauce|mit|ersatz
 schlemmerfilet|Schlemmerfilet|🐟|tk|380|g|249 ~ schlemmer-?filet|filegro|fischfilet[ a-z]*(?:bordelaise|gratin) ~ (?!)
@@ -260,14 +260,14 @@ tortellini|Tortellini / Ravioli (Kühlregal)|🥟|mi|500|g|249 ~ tortell?(?:ini|
 gnocchi|Gnocchi|🥔|vo|500|g|119 ~ gnocchi ~ sauce|gefuellt|gericht|pfanne|\\bmit\\b|tomate|spinat|sardi
 schupfnudeln|Schupfnudeln / Spätzle|🍝|vo|500|g|149 ~ schupfnudeln|spaetzle\\b|knoepfle ~ pfanne|kaese|gericht|\\bmit\\b|rahm|gulasch
 lasagneplatten|Lasagneplatten|🍝|vo|500|g|119 ~ lasagne-?(?:platten|blaetter)|lasagne al uovo|lasagne al bronzo ~ (?!)
-lasagne|Lasagne (fertig)|🍝|tk|400|g|249 ~ lasagne\\b ~ platten|blaetter|fix|gewuerz|sauce|uovo|suppe|bronzo|barilla|platten
+lasagne|Lasagne (fertig)|🍝|tk|400|g|249 ~ lasagne\\b ~ platten|blaetter|fix|gewuerz|sauce|uovo|suppe|bronzo|barilla|platten|\\bnr\\b
 vollkornnudeln|Vollkornnudeln|🍝|vo|500|g|99 ~ vollkorn[ -]*(?:nudeln|spaghetti|penne|fusilli|pasta)|(?:nudeln|spaghetti|penne|fusilli|pasta|spirelli)[ a-z-]*vollkorn|dinkel-?(?:nudeln|spiralen|pasta) ~ sauce|gericht
 asianudeln|Instantnudeln|🍜|vo|65|g|69 ~ instant-?nudeln|yum yum|ramen|cup noodles?|gebratene nudeln|nudelsnack|5 minuten terrine|nudelsuppe asia|mie-?nudeln|asia[ -]?nudeln ~ (?!)
 milchreistrocken|Milchreis (trocken)|🍚|vo|500|g|129 ~ milchreis\\b ~ protein|mahlzeit|\\bmit\\b|pur\\b|200 g|becher|vanille|zimt|schoko|kirsch|apfel|erdbeer|mueller|karamell|classic|natur|lieblings
 griess|Grieß|🌾|vo|500|g|99 ~ (?:weich|hart|mais|dinkel|speise)?-?(?:weizen)?-?griess\\b|polenta ~ pudding|dessert|brei|becher|kloess|zimt|kirsch|fusilli|nudel|spaghetti|penne|pasta|pudding
 dinkelmehl|Dinkelmehl|🌾|vo|1000|g|149 ~ dinkel[ a-z-]*mehl\\b ~ brot|mandel
 paniermehl|Paniermehl|🍞|vo|400|g|79 ~ paniermehl|semmelbroesel|panko ~ (?!)
-staerke|Speisestärke|🥣|vo|400|g|99 ~ (?:speise|mais|kartoffel)-?staerke|mondamin ~ sauce|milchreis|griessbrei
+staerke|Speisestärke|🥣|vo|400|g|99 ~ (?:speise|mais|kartoffel)-?staerke|mondamin ~ sauce|milchreis|griessbrei|mehlschwitze|teig
 vanillezucker|Vanillezucker|🧁|vo|80|g|69 ~ (?:vanill?e|vanillin|bourbon)[ a-z-]*zucker ~ (?!)
 rohrzucker|Brauner Zucker|🍬|vo|500|g|149 ~ (?:brauner|roh|rohr|roh-?rohr)[ -]*(?:rohr)?zucker|brauner zucker ~ (?!)
 gelierzucker|Gelierzucker|🍬|vo|500|g|139 ~ gelierzucker ~ (?!)
@@ -277,19 +277,19 @@ backmischung|Backmischung|🧁|vo|450|g|279 ~ backmischung|brotbackmischung|kuch
 gemahlenemandeln|Mandeln (gemahlen)|🥜|vo|200|g|199 ~ (?:mandeln|haselnuess?e|haselnusskerne|nuesse)[ ,a-z-]*gemahlen|gemahlene (?:mandeln|haselnuess?e|haselnusskerne)|mandeln[ ,a-z-]*(?:gehackt|gehobelt|gestiftelt) ~ (?!)
 kokosmilch|Kokosmilch|🥥|vo|400|ml|129 ~ kokos-?(?:nuss)?-?milch\\b ~ milchreis|reis|curry|suppe|drink
 kokosoel|Kokosöl|🥥|vo|250|ml|299 ~ kokos-?(?:oel|fett)\\b|palmin ~ shampoo|creme|dusch
-tomatensauce|Tomatensauce / Bolognese|🥫|vo|400|g|189 ~ (?:kirschtomaten|tomaten|pasta|nudel|spaghetti|bolognese)-?(?:sauce|sosse|sugo)|\\bsugo\\b|sauce bolognese|bolognese\\b ~ bohnen|fix|gericht|lasagne|tortell|pizza|gnocchi|\\bmit\\b|ravioli|hering|veg|fertig|spaghetti bolo|nudeln
+tomatensauce|Tomatensauce / Bolognese|🥫|vo|400|g|189 ~ (?:kirschtomaten|tomaten|pasta|nudel|spaghetti|bolognese)-?(?:sauce|sosse|sugo)|\\bsugo\\b|sauce bolognese|bolognese\\b ~ bohnen|fix|gericht|lasagne|tortell|pizza|gnocchi|\\bmit\\b|ravioli|hering|veg|fertig|spaghetti bolo|nudeln|fusilli|bohnen|beans
 sojasauce|Sojasauce|🍶|vo|250|ml|149 ~ soja[ -]?(?:sauce|sosse)|soy sauce|kikkoman ~ onigiri
-bbqsauce|Grillsauce / BBQ|🍖|vo|300|ml|189 ~ (?:bbq|barbecue|grill|knoblauch|burger|curry|chili|cocktail|schaschlik|zigeuner|hot|sweet chili|suess-sauer)[ a-z&-]*(?:sauce|sosse)\\b|sriracha|sambal|tabasco ~ shrimps|garnelen|chips|fleisch|nudeln|haehn|wuerst|schnitz|wings
+bbqsauce|Grillsauce / BBQ|🍖|vo|300|ml|189 ~ (?:bbq|barbecue|grill|knoblauch|burger|curry|chili|cocktail|schaschlik|zigeuner|hot|sweet chili|suess-sauer)[ a-z&-]*(?:sauce|sosse)\\b|sriracha|sambal|tabasco ~ shrimps|garnelen|chips|fleisch|nudeln|haehn|wuerst|schnitz|wings|bohnen|beans
 remoulade|Remoulade|🥚|vo|300|ml|129 ~ remoulade|salatcreme|miracel ~ (?!)
 dressing|Salatdressing|🥗|vo|500|ml|129 ~ (?:salat-?)?dressing\\b|vinaigrette|salat-?(?:sauce|fix|kroenung|kraeuter) ~ mit|bowl|menue|kit
 balsamico|Balsamico-Essig|🍶|vo|500|ml|299 ~ balsami(?:co|c)|aceto ~ gurken|senf|creme|chips|zwiebel|dressing|glasur
 oliven|Oliven|🫒|vo|200|g|149 ~ \\boliven\\b ~ oel|creme|brot|pesto|frischk|kaese|feta|tomaten|ciabatta|cracker|salat|margarine
-gewuerzgurken|Gewürzgurken|🥒|vo|360|g|129 ~ gewuerzgurken|cornichons|(?:delikatess|senf|essig|spreewaelder|knax|saure|honig|sandwich|barrel)[ a-z-]*gurken ~ chips
+gewuerzgurken|Gewürzgurken|🥒|vo|360|g|129 ~ gewuerzgurken|cornichons|(?:delikatess|senf|essig|spreewaelder|knax|saure|honig|sandwich|barrel)[ a-z-]*gurken ~ chips|fleischsalat
 sauerkraut|Sauerkraut|🥬|vo|520|g|79 ~ (?:wein-?)?sauerkraut|weinkraut ~ saft|pfanne|mit|wurst|suppe
 rotkohl|Rotkohl|🟣|vo|650|g|99 ~ rotkohl|apfelrotkohl|rotkraut|blaukraut ~ gericht|roulade|braten|salat|mit kl
-erbsen|Erbsen & Möhren (Dose)|🫛|vo|265|g|79 ~ erbsen(?: (?:und|mit|&|,) ?| )?(?:moehren|karotten)|(?:junge |feine |sehr feine )?erbsen\\b|leipziger allerlei ~ kicher|suppe|eintopf|wasabi|snack|chips|\\btk\\b|tiefk|protein|flips|pueree|trocken|brei|mais|brot|hummus|nudel
-weissebohnen|Weiße Bohnen / Baked Beans|🫘|vo|400|g|79 ~ weisse[ a-z]*bohnen|baked beans|riesenbohnen|schwarze bohnen|chilibohnen|bohnen in ~ creme|salat|suppe|eintopf|wuerst
-bohnendose|Grüne Bohnen (Dose)|🫛|vo|360|g|89 ~ (?:brech|schnitt|prinzess|gruene |wachs)-?bohnen ~ suppe|speck|\\btk\\b|salat
+erbsen|Erbsen & Möhren (Dose)|🫛|vo|265|g|79 ~ erbsen(?: (?:und|mit|&|,) ?| )?(?:moehren|karotten)|(?:junge |feine |sehr feine )?erbsen\\b|leipziger allerlei ~ kicher|suppe|eintopf|wasabi|snack|chips|\\btk\\b|tiefk|protein|flips|pueree|trocken|brei|mais|brot|hummus|nudel|drink
+weissebohnen|Weiße Bohnen / Baked Beans|🫘|vo|400|g|79 ~ weisse[ a-z]*bohnen|baked beans|riesenbohnen|schwarze bohnen|chilibohnen|bohnen in ~ creme|salat|suppe|eintopf|wuerst|schwarze|kidney
+bohnendose|Grüne Bohnen (Dose)|🫛|vo|360|g|89 ~ (?:brech|schnitt|prinzess|gruene |wachs)-?bohnen ~ suppe|speck|\\btk\\b|salat|eintopf
 obstkonserve|Obst aus der Dose|🍑|vo|480|g|169 ~ (?:ananas|pfirsich|mandarin|birnen|aprikosen|frucht-?cocktail|kirschen|sauerkirschen|schattenmorellen)[ a-z,/-]*(?:stuecke|scheiben|haelften|halbe|orangen|cocktail|in saft|gezuckert|entsteint|glas|dose)|schattenmorellen|fruchtcocktail|mandarin-orangen ~ joghurt|getrocknet|\\btk\\b|quark
 apfelmus|Apfelmus|🍎|vo|700|g|159 ~ apfel-?(?:mus|mark|kompott) ~ joghurt|quetsch|kaiser|pancake|puffer
 quetschie|Quetschbeutel Obst|🍏|ti|100|g|69 ~ quetsch[a-z]*|fruchtpueree|fruchtmus|quetschies? ~ ketchup
@@ -298,17 +298,17 @@ raviolidose|Ravioli (Dose)|🥫|vo|800|g|199 ~ ravioli[ a-z,-]*(?:in |tomaten|sa
 kartoffelpueree|Kartoffelpüree|🥔|vo|240|g|129 ~ kartoffel-?(?:pueree|brei|stampf)|pueree\\b ~ frucht|gericht|mit |fisch|mango|frucht
 kloesse|Klöße / Knödel|🥔|vo|400|g|149 ~ (?:kartoffel|semmel|kochbeutel)?-?(?:kloess?e|knoedel)\\b|klossteig|knoedelteig ~ gericht|gulasch|hefe|germ|marillen|braten|\\bmit\\b|pflaumen
 bratensauce|Bratensauce / Fix-Tüten|🥣|vo|250|ml|99 ~ braten-?(?:sauce|sosse|saft)|(?:helle|dunkle|jaeger|rahm|pfefferrahm|hollandaise|bechamel)[ -]?(?:sauce|sosse)|hollandaise|\\bfix\\b|fond\\b ~ haehnchen|hackbraten|haarfix|schnitz|wuerst|fondue|vegan pf|spargel|nudel
-paprikapulver|Paprikapulver|🌶️|vo|50|g|79 ~ paprika[ ,-]*(?:edelsuess|rosenscharf|pulver|gewuerz|geraeuchert|scharf)|edelsuess ~ chips|wurst
+paprikapulver|Paprikapulver|🌶️|vo|50|g|79 ~ paprika[ ,-]*(?:edelsuess|rosenscharf|pulver|gewuerz|geraeuchert|scharf)|edelsuess ~ chips|wurst|tomatenmark
 gewuerze|Gewürze|🌿|vo|40|g|89 ~ ^(?:bio-?)?(?:oregano|curry|zimt|kurkuma|muskat|kreuzkuemmel|kuemmel|thymian|rosmarin|majoran|chili|knoblauch|zwiebel|italienische kraeuter|kraeuter der provence)(?:pulver|granulat|gemahlen|, gemahlen| gemahlen|flocken)?$|gewuerz-?(?:mischung|zubereitung|salz)|kraeutersalz|haehnchengewuerz|grillgewuerz ~ creme|schoko|brust|sauce|gericht|knaecke|geschnetz|aufstrich|cashew|erdnuss|kaese|wurst|quark|chips|tee|snack|knoblauch$|zwiebeln?$
 kokosraspel|Kokosraspel|🥥|vo|200|g|119 ~ kokos-?(?:raspeln?|flocken|chips) ~ schoko|pralin|mango|ananas
-chiasamen|Chia- & Leinsamen|🌱|vo|300|g|229 ~ (?:chia|lein|hanf|floh)-?samen|flohsamenschalen|\\bsesam\\b ~ broet|bagel|sauce|sonnenblume|brot|knaecke|drink|joghurt|cracker|riegel
-kerne|Sonnenblumen- & Kürbiskerne|🌻|sn|200|g|159 ~ (?:sonnenblumen|kuerbis|pinien)-?kerne|salat-?kerne|kernemix|kernemischung ~ brot|schoko|knaecke|broet|oel|cracker|hummus
+chiasamen|Chia- & Leinsamen|🌱|vo|300|g|229 ~ (?:chia|lein|hanf|floh)-?samen|flohsamenschalen|\\bsesam\\b ~ broet|bagel|sauce|sonnenblume|brot|knaecke|drink|joghurt|cracker|riegel|tortilla|burger|muesli
+kerne|Sonnenblumen- & Kürbiskerne|🌻|sn|200|g|159 ~ (?:sonnenblumen|kuerbis|pinien)-?kerne|salat-?kerne|kernemix|kernemischung ~ brot|schoko|knaecke|broet|oel|cracker|hummus|dinkel|brot
 bulgur|Bulgur / Quinoa|🌾|vo|500|g|229 ~ bulgur|quinoa ~ knaecke|aufstrich|salat|gericht|mit|riegel|chips|bowl|pfanne|express
 meerrettich|Meerrettich|🌶️|vo|140|g|129 ~ meerrettich ~ frischk|wurst|quark|lachs|kaese|chips|sauce|hering|senf
 nussmus|Nussmus / Tahini|🥜|br|250|g|399 ~ (?:mandel|cashew|haselnuss)-?mus|tahini?|sesammus ~ (?!)
-tkbeeren|Beeren (tiefgekühlt)|🫐|tk|500|g|329 ~ beeren-?(?:mix|mischung|cocktail)|(?:himbeeren|heidelbeeren|erdbeeren|waldbeeren|kirschen|mango)\\b ~ ighurt|beutel|quetsch|scheiben|likoer|joghurt|saft|eis|konf|torte|kuchen|tee|quark|muesli|frisch|schale|getrocknet|schoko|gum
+tkbeeren|Beeren (tiefgekühlt)|🫐|tk|500|g|329 ~ beeren-?(?:mix|mischung|cocktail)|(?:himbeeren|heidelbeeren|erdbeeren|waldbeeren|kirschen|mango)\\b ~ ighurt|beutel|quetsch|scheiben|likoer|joghurt|saft|eis|konf|torte|kuchen|tee|quark|muesli|frisch|schale|getrocknet|schoko|gum|viennetta
 tkerbsen|Erbsen (tiefgekühlt)|🫛|tk|750|g|229 ~ erbsen\\b|edamame ~ kicher|suppe|mit rahm|protein
-tkgemueserein|Brokkoli & Blumenkohl (tiefgekühlt)|🥦|tk|750|g|229 ~ (?:brok?koli|broccoli|blumenkohl|rosenkohl|bohnen|suppengruen|kaisergemuese|zwiebeln|paprika)[ a-z,-]* ~ suppe|matjes|erdnuss|chips|nugget|auflauf|rahm|gratin|suppe|pizza|pfanne|kaese|huhn|ringe|gefuellt|nudel|taler|haehn|reis|salami
+tkgemueserein|Brokkoli & Blumenkohl (tiefgekühlt)|🥦|tk|750|g|229 ~ (?:brok?koli|broccoli|blumenkohl|rosenkohl|bohnen|suppengruen|kaisergemuese|zwiebeln|paprika)[ a-z,-]* ~ suppe|matjes|erdnuss|chips|nugget|auflauf|rahm|gratin|suppe|pizza|pfanne|kaese|huhn|ringe|gefuellt|nudel|taler|haehn|reis|salami|zwiebel
 tkkraeuter|Kräuter (tiefgekühlt)|🌿|tk|50|g|79 ~ (?:8-?kraeuter|petersilie|basilikum|dill|schnittlauch|italienische kraeuter|kraeuter)[ a-z,-]* ~ creme|tee|zahn|wurst|kaese|schinken|butter|baguette|quark|fisch|filet|haehn|kartoff|frites|lachs|sauce
 kroketten|Kroketten|🥔|tk|750|g|199 ~ kroketten|herzoginkartoffeln?|pommes duchesse|rosti-?ecken ~ hund|katze|fisch|kaese|gemuese
 wedges|Kartoffelecken / Wedges|🥔|tk|750|g|199 ~ wedges|kartoffel-?(?:ecken|spalten|twister)|country potatoes|bratkartoffeln|rosmarinkartoffeln ~ gewuerz|dip|pfanne
@@ -322,11 +322,11 @@ pfannengericht|Fertiggericht Pfanne|🍳|tk|750|g|299 ~ (?:gyros|nudel|reis|haeh
 tktorte|Torte / Kuchen (tiefgekühlt)|🍰|tk|1000|g|499 ~ torte\\b|(?:apfel|kaese|kirsch|blech|streusel|mandarinen|donauwelle)[ a-z-]*kuchen|apfelstrudel|\\bstrudel\\b|windbeutel|donuts? ~ flamm|eis|zwiebel|fisch
 kuchen|Kuchen (fertig)|🍰|sn|400|g|279 ~ (?:marmor|zitronen|nuss|schoko|sand|ruehr|kasten|napf|apfel|kaese|rosinen|biskuit)[ a-z-]*kuchen|muffins?|brownies?|biskuitrolle|donuts?|berliner|stollen\\b|gugelhupf ~ teig|backmisch|protein|form|eis|english|toast
 waffeln|Waffeln|🧇|sn|250|g|229 ~ (?:herz|butter|belgische|brussel|bruessel|frische|mini|vollei|neapolitaner|schoko|milch|haselnuss)[ a-z-]*(?:waffeln|schnitten)|\\bwaffeln\\b|\\bhanuta\\b|knoppers|manner ~ reis|mais|eis|linsen|protein|teig|becher|chips|riegel
-schokoriegel|Schokoriegel|🍫|sn|250|g|299 ~ snickers|\\bmars\\b|\\btwix\\b|bounty|kitkat|kit kat|\\blion\\b|kinder (?:riegel|bueno|country)|schoko-?riegel|milky way|duplo|\\bcorny schoko|balisto ~ \\beis\\b|protein|drink|pudding|ice|creme|joghurt|getraenk
+schokoriegel|Schokoriegel|🍫|sn|250|g|299 ~ snickers|\\bmars\\b|\\btwix\\b|bounty|kitkat|kit kat|\\blion\\b|kinder (?:riegel|bueno|country)|schoko-?riegel|milky way|duplo|\\bcorny schoko|balisto ~ \\beis\\b|protein|drink|pudding|ice|creme|joghurt|getraenk|cereal|crush|croissant
 mueslieriegel|Müsliriegel|🌾|sn|150|g|149 ~ mues?li-?riegel|\\bcorny\\b|hafer-?riegel|frucht-?(?:schnitte|riegel)|nuss-?riegel ~ protein|hund
-pralinen|Pralinen|🍬|sn|200|g|349 ~ pralinen?|\\bmerci\\b|\\braffaello\\b|ferrero rocher|toffifee|lindor|celebrations|mon cheri|trueffel|schokobons|dragees|weinbrand-? ?bohnen|after eight ~ \\beis\\b|oel|sauce|creme|kaese|salami|leberwurst|pasta|chips|dessert
+pralinen|Pralinen|🍬|sn|200|g|349 ~ pralinen?|\\bmerci\\b|\\braffaello\\b|ferrero rocher|toffifee|lindor|celebrations|mon cheri|trueffel|schokobons|dragees|weinbrand-? ?bohnen|after eight ~ \\beis\\b|oel|sauce|creme|kaese|salami|leberwurst|pasta|chips|dessert|kaubonbon|lakritz
 bonbons|Bonbons|🍬|sn|200|g|129 ~ bonbons?|lutscher|lollis?|hustenbonbons|campino|werthers|toffees?|karamellen|maoam|kaubonbon ~ schoko|konfetti|bade|shampoo
-kaugummi|Kaugummi|🫧|sn|70|g|249 ~ kaugummi|wrigley|airwaves|\\bmentos\\b|\\borbit\\b ~ (?!)
+kaugummi|Kaugummi|🫧|sn|70|g|249 ~ kaugummi|wrigley|airwaves|\\bmentos\\b|\\borbit\\b ~ (?!)|kaubonbon|mentos fruit
 lakritz|Lakritz|⚫|sn|200|g|129 ~ lakritz|salmiak ~ tee|likoer|eis
 schokokuesse|Schokoküsse|🟤|sn|250|g|199 ~ schoko-?kuess?e?|schaumkuess?e?|dickmanns ~ (?!)
 marshmallows|Marshmallows|☁️|sn|300|g|199 ~ marsh-?mallows? ~ creme|muesli|eis|kakao
@@ -336,10 +336,10 @@ tortillachips|Tortilla-Chips / Nachos|🌮|sn|200|g|119 ~ (?:tortilla|mais|nacho
 flips|Erdnussflips|🥜|sn|200|g|99 ~ (?:erdnuss-?)?flips\\b|erdnuss-?locken ~ protein|linsen|baby|schoko
 reiswaffeln|Reiswaffeln|🍘|sn|100|g|69 ~ (?:reis|mais|linsen)-?waffeln? ~ baby|hund
 walnuesse|Walnüsse|🌰|sn|200|g|249 ~ walnuss?-?kerne?|walnuesse ~ brot|eis|oel|schoko|kaese|creme
-cashews|Cashewkerne|🥜|sn|200|g|279 ~ cashew(?:-?kerne|s|bruch|-?nuesse)?\\b ~ mix|bite|erdnuss|cranberr|mus|drink|creme|curry|riegel|haehn|schoko|frischk|dip
-pistazien|Pistazien|🥜|sn|250|g|399 ~ pistazien\\b ~ mix|lyoner|halva|creme|eis|schoko|pudding|wurst|mortadella|gebaeck|keks|dessert|likoer|pralin|joghurt|pesto
-haselnuesse|Haselnüsse|🌰|sn|200|g|279 ~ haselnuss-?kerne|haselnuesse ~ cantucc|gebaeck|schoko|gemahlen|creme
-rosinen|Rosinen & Trockenfrüchte|🍇|sn|250|g|149 ~ rosinen|sultaninen|cranberr(?:y|ies)|aprikosen|datteln|feigen|trockenpflaumen|trockenfruechte|soft-?(?:pflaumen|aprikosen|fruechte)|mangostreifen|bananenchips ~ riegel|biscuit|panettone|cashew|nuss|pralin|keks|cookie|brot|broet|schoko|stollen|joghurt|saft|muesli|speck|nektar|frisch|kuchen|konf|drink|kaese|tomate|creme|likoer|senf|eis
+cashews|Cashewkerne|🥜|sn|200|g|279 ~ cashew(?:-?kerne|s|bruch|-?nuesse)?\\b ~ mix|bite|erdnuss|cranberr|mus|drink|creme|curry|riegel|haehn|schoko|frischk|dip|granola
+pistazien|Pistazien|🥜|sn|250|g|399 ~ pistazien\\b ~ mix|lyoner|halva|creme|eis|schoko|pudding|wurst|mortadella|gebaeck|keks|dessert|likoer|pralin|joghurt|pesto|cantuccini
+haselnuesse|Haselnüsse|🌰|sn|200|g|279 ~ haselnuss-?kerne|haselnuesse ~ cantucc|gebaeck|schoko|gemahlen|creme|cookie|lindt|schoko
+rosinen|Rosinen & Trockenfrüchte|🍇|sn|250|g|149 ~ rosinen|sultaninen|cranberr(?:y|ies)|aprikosen|datteln|feigen|trockenpflaumen|trockenfruechte|soft-?(?:pflaumen|aprikosen|fruechte)|mangostreifen|bananenchips ~ riegel|biscuit|panettone|cashew|nuss|pralin|keks|cookie|brot|broet|schoko|stollen|joghurt|saft|muesli|speck|nektar|frisch|kuchen|konf|drink|kaese|tomate|creme|likoer|senf|eis|mark\\b|mus\\b|haelften|stuten|brot
 lebkuchen|Lebkuchen & Spekulatius|🍪|sn|400|g|299 ~ lebkuchen|spekulatius|dominosteine|pfeffernuesse|printen|zimtsterne ~ gewuerz|creme|haus|eis|tee|likoer|pudding
 apfelschorle|Apfelschorle|🧃|ge|1500|ml|99 ~ apfel-?(?:saft)?-?schorle|fruchtsaft-?schorle|\\blift\\b ~ gin
 multisaft|Multivitaminsaft|🧃|ge|1000|ml|159 ~ multi-?vitamin|multi-?frucht|(?:vitamin|fruehstuecks)-?saft ~ tablette|brause|bonbon|gummi|joghurt|kapsel|eis|dusch|shampoo|sirup|quetsch
@@ -363,18 +363,18 @@ rotwein|Rotwein|🍷|ge|750|ml|299 ~ rot-?wein\\b|merlot|dornfelder|primitivo|te
 weisswein|Weißwein|🥂|ge|750|ml|299 ~ weiss-?wein\\b|riesling|grau-?burgunder|chardonnay|sauvignon blanc|pinot grigio|mueller-thurgau|weissburgunder|silvaner|bacchus|soave|lugana ~ essig|sauce|creme|glas|kaese|sekt|frizz|sauerkraut|hering|alkoholfrei|secco
 gluehwein|Glühwein|🍷|ge|1000|ml|249 ~ glueh-?wein|punsch ~ gewuerz|tee|gelee|fix|becher|kind|pralin
 sekt|Sekt / Secco|🍾|ge|750|ml|349 ~ \\bsekt\\b|prosecco|\\bcava\\b|cremant|secco\\b|rotkaeppchen|champagner|frizzante|freixenet|mumm ~ 0,0|glas|kaese|essig|pralin|gummi|trueffel|gelee|mandel
-spritz|Aperitif / Spritz|🍹|ge|750|ml|499 ~ \\baperol|\\bspritz\\b|\\bhugo\\b|\\blillet|campari|limoncello ~ prosecco|0,0|gebaeck|gummi|eis\\b|pistole|boss|dusch|sekt|chips
-wodka|Wodka|🍸|ge|700|ml|699 ~ (?:w|v)odka ~ energy|sauce|mix|lemon|gummi|dose|penne|cola|maracuja
+spritz|Aperitif / Spritz|🍹|ge|750|ml|499 ~ \\baperol|\\bspritz\\b|\\bhugo\\b|\\blillet|campari|limoncello ~ prosecco|0,0|gebaeck|gummi|eis\\b|pistole|boss|dusch|sekt|chips|rockstar|energy
+wodka|Wodka|🍸|ge|700|ml|699 ~ (?:w|v)odka ~ energy|sauce|mix|lemon|gummi|dose|penne|cola|maracuja|effect|sprite
 gin|Gin|🍸|ge|700|ml|899 ~ \\bgin\\b ~ tonic|gummi|dose|alkoholfrei|likoer|fizz
-whisky|Whisky|🥃|ge|700|ml|1199 ~ whiske?y|bourbon|jack daniels|jim beam|johnnie walker|ballantines ~ cola|vanille|sauce|bbq|marmelade|gummi|pralin|dose|likoer|ginger|zucker|mixgetr|mischgetr|black cherry
-rum|Rum|🥃|ge|700|ml|999 ~ \\brum\\b|havana club|bacardi|captain morgan ~ mix|0,0|alkoholfrei|cola|kugel|pralin|aroma|traube|topf|dose|gummi|stollen|truef|mojito|razz
+whisky|Whisky|🥃|ge|700|ml|1199 ~ whiske?y|bourbon|jack daniels|jim beam|johnnie walker|ballantines ~ cola|vanille|sauce|bbq|marmelade|gummi|pralin|dose|likoer|ginger|zucker|mixgetr|mischgetr|black cherry|lemonade|cocktail
+rum|Rum|🥃|ge|700|ml|999 ~ \\brum\\b|havana club|bacardi|captain morgan ~ mix|0,0|alkoholfrei|cola|kugel|pralin|aroma|traube|topf|dose|gummi|stollen|truef|mojito|razz|spezi|rosine
 likoer|Likör|🍸|ge|700|ml|799 ~ likoer|jaegermeister|baileys|amaretto|ouzo|korn\\b|weinbrand|obstler|raki|tequila|sambuca|berentzen ~ pralin|bohnen|eis\\b|brot|cola|kirsch-?|gebaeck|vollkorn|torte|dose|reis|kuchen|harry|korn an korn
 zahnbuerste|Zahnbürste|🪥|dr|2|st|119 ~ zahn-?buersten?\\b ~ elektr|aufsteck|kinder|halter|schall|oral-b pro
 mundspuelung|Mundspülung|🦷|dr|500|ml|249 ~ mund-?(?:spuelung|wasser)|listerine|zahnspuelung ~ (?!)
 spuelung|Haarspülung|🧴|dr|300|ml|249 ~ (?:haar|pflege|intensiv|glanz)?-?(?:spuelung|conditioner)\\b|haarkur ~ shampoo|mund|zahn|toil
 haarspray|Haarspray & Styling|💇|dr|250|ml|199 ~ haar-?(?:spray|lack|gel|wachs)|schaumfestiger|styling-?(?:gel|spray) ~ (?!)
 bodylotion|Bodylotion|🧴|dr|400|ml|249 ~ body-?(?:lotion|milk|butter)|koerper-?(?:lotion|milch|creme) ~ dusch
-handcreme|Handcreme|🧴|dr|100|ml|99 ~ hand-?(?:creme|balsam|pflege)|\\bnivea creme|pflegecreme ~ seife|wasch|spuel
+handcreme|Handcreme|🧴|dr|100|ml|99 ~ hand-?(?:creme|balsam|pflege)|\\bnivea creme|pflegecreme ~ seife|wasch|spuel|dusche
 gesichtscreme|Gesichtscreme|🧴|dr|50|ml|299 ~ (?:tages|nacht|gesichts|feuchtigkeits|anti-?falten|augen)-?(?:creme|pflege|fluid) ~ tuch|maske|wasser|wasch
 wattepads|Wattepads & Wattestäbchen|⚪|dr|120|st|79 ~ watte-?(?:pads|staebchen|kugeln)|ohrenstaebchen ~ (?!)
 rasierschaum|Rasierschaum|🪒|dr|250|ml|129 ~ rasier-?(?:schaum|gel|creme) ~ (?!)
@@ -386,18 +386,18 @@ wcreiniger|WC-Reiniger|🚽|ha|750|ml|129 ~ \\bwc-?[ a-z-]*(?:reiniger|gel|stein
 badreiniger|Badreiniger|🛁|ha|750|ml|129 ~ bad-?reiniger|kalk-?(?:reiniger|ex)|entkalker|antikal|viss|schimmel-?(?:entferner|ex)|essig-?reiniger|\\bcillit ~ kaffee|wasch
 glasreiniger|Glasreiniger|🪟|ha|750|ml|89 ~ glas-?reiniger|fenster-?reiniger|sidolin ~ tuch|tuecher|sauger|abzieher
 fleckenentferner|Fleckenentferner|🧺|ha|750|g|299 ~ flecken?-?(?:entferner|salz|spray|zwerg|loeser)|vanish|entfaerber|farb-?(?:schmutz)?fang ~ (?!)
-schwaemme|Spülschwämme & Tücher|🧽|ha|10|st|99 ~ (?:topf|spuel|haushalts|reinigungs|putz|glitzi)[ a-z-]*(?:schwaemme?|reiniger$|tuecher|tuch|lappen)|schwammtuecher|mikrofasertue?che?r?|topfkratzer|glitzi ~ haushaltsreiniger|buerste|geschirrtuch|wisch|feucht|kosmetik
+schwaemme|Spülschwämme & Tücher|🧽|ha|10|st|99 ~ (?:topf|spuel|haushalts|reinigungs|putz|glitzi)[ a-z-]*(?:schwaemme?|reiniger$|tuecher|tuch|lappen)|schwammtuecher|mikrofasertue?che?r?|topfkratzer|glitzi ~ haushaltsreiniger|buerste|geschirrtuch|wisch|feucht|kosmetik|pflegende|brillen|erfrischende|neutrogena
 gefrierbeutel|Gefrierbeutel|📦|ha|40|st|99 ~ gefrier-?beutel|zip-?(?:beutel|per)|allzweckbeutel|fruehstuecksbeutel|butterbrot-?(?:beutel|tueten|papier) ~ (?!)
 kaffeefilter|Kaffeefilter|☕|ha|100|st|129 ~ (?:kaffee)?-?filter-?tueten|kaffeefilter ~ (?!)
-teelichter|Teelichter & Kerzen|🕯️|ha|50|st|299 ~ teelichte?r?|(?:duft|stumpen|spitz|tafel)-?kerzen? ~ halter|led|glas|staender
-raumduft|Lufterfrischer|🌸|ha|300|ml|349 ~ luft-?erfrischer|raum-?(?:duft|spray)|air ?wick|febreze|duftstecker|glade|textil-?erfrischer ~ fahrzeug|auto|kerze
+teelichter|Teelichter & Kerzen|🕯️|ha|50|st|299 ~ teelichte?r?|(?:duft|stumpen|spitz|tafel)-?kerzen? ~ halter|led|glas|staender|duftkerze
+raumduft|Lufterfrischer|🌸|ha|300|ml|349 ~ luft-?erfrischer|raum-?(?:duft|spray)|air ?wick|febreze|duftstecker|glade|textil-?erfrischer ~ fahrzeug|auto|kerze|toilettenpapier
 babybrei|Babybrei|🍼|ti|190|g|119 ~ baby-?(?:brei|menue|glaeschen)|(?:abend|milch|getreide|griess|obst|gute-?nacht)-?brei|\\bhipp\\b|\\balete\\b|bebivita|junior-?menue ~ milchnahrung|pre\\b|folgemilch|anfangsmilch|shampoo|tuecher|creme|quetsch|dusch|combiotik|windel|snack
 babymilch|Babymilch|🍼|ti|600|g|999 ~ (?:folge|anfangs|kinder|pre)-?(?:milch|nahrung)|milchnahrung|\\baptamil|\\bmilasan|\\bcombiotik|humana ~ brei|riegel|schokolade
 katzentrocken|Katzenfutter trocken|🐱|ti|1000|g|249 ~ katzen-?(?:trocken-?(?:futter|nahrung|voll[a-z]*))|trocken-?(?:futter|nahrung)[ a-z-]*katze|(?:whiskas|felix|purina|perfect fit|one)[ a-z-]*trocken ~ hund
 hundetrocken|Hundefutter trocken|🐶|ti|3000|g|499 ~ hundenahrung kroketten|hunde-?(?:trocken-?(?:futter|nahrung|voll[a-z]*))|trocken-?(?:futter|nahrung)[ a-z-]*hund ~ katze
 tiersnack|Tiersnacks|🦴|ti|100|g|169 ~ (?:hunde|katzen)-?(?:snacks?|leckerli|kuchen|sticks|milch|biskuits?)|dentastix|dreamies|kau-?(?:knochen|stangen|rollen|streifen|snack)|leckerlis? ~ (?!)
 fleischsalat|Fleisch- & Feinkostsalat|🥗|fl|400|g|199 ~ (?:fleisch|eier|gefluegel|nudel|kartoffel|kraut|farmer|gurken|thunfisch|feinkost|budapester|krabben)-?salat\\b|cole ?slaw ~ gewuerz|dressing|vegan|creme|mayo|aufstrich
-kasseler|Kasseler|🥩|fl|600|g|499 ~ kasseler|kassler ~ aufschnitt|pfanne|gericht
+kasseler|Kasseler|🥩|fl|600|g|499 ~ kasseler|kassler ~ aufschnitt|pfanne|gericht|gruenkohl
 geschnetzeltes|Hähnchen- / Putengeschnetzeltes|🍗|fl|400|g|449 ~ (?:haehnchen|puten|gefluegel)-?(?:geschnetzeltes|mini-?steaks|steaks|minuten-?schnitzel|schnitzel)|geschnetzeltes ~ vegan|veget|fix|gericht|pfanne|nudeln|reis|paniert|spaetzle|fertig|zuercher
 cordonbleu|Cordon bleu|🍗|fl|500|g|399 ~ cordons?[ -]*bleus? ~ vegan|veget
 ente|Ente / Gans|🦆|fl|2000|g|1299 ~ enten?-?(?:brust|keulen?|filet)?\\b|gaense?-?(?:brust|keulen?|brustfilet)?\\b|barbarie ~ wc|sauce|nudel|suppe|schmalz|asia|chips|gericht|katze|hund|gebratene|bade|knusper|fond
@@ -411,19 +411,19 @@ cheddar|Cheddar|🧀|mi|200|g|229 ~ cheddar ~ reibe|sandwich|sauce|chips|nacho|b
 harzer|Harzer / Handkäse|🧀|mi|200|g|139 ~ harzer|handkaese|bauernhandkaese|mainzer ~ salami|wurst
 ofenkaese|Ofenkäse|🧀|mi|300|g|279 ~ ofen-?kaese|kaese fuer den ofen|back-?camembert|backkaese|kaese-?fondue ~ (?!)
 burrata|Burrata / Büffelmozzarella|🧀|mi|125|g|179 ~ burrata|bueffel-?mozzarella|mozzarella di bufala|bufala ~ pizza|ravioli
-dessert|Dessert / Grütze|🍮|mi|400|g|129 ~ dessert\\b|gruetze|goetterspeise|mousse|tiramisu|panna cotta|\\bmonte\\b|griess-?pudding|\\bdany ~ sauce|pulver|eis|wein|protein|schokolade|tafel|creme pul|geschmack|topping|riegel
+dessert|Dessert / Grütze|🍮|mi|400|g|129 ~ dessert\\b|gruetze|goetterspeise|mousse|tiramisu|panna cotta|\\bmonte\\b|griess-?pudding|\\bdany ~ sauce|pulver|eis|wein|protein|schokolade|tafel|creme pul|geschmack|topping|riegel|rosato|wein\\b
 proteindrink|Proteindrink|💪|mi|330|ml|149 ~ (?:high[ -]?)?protein[a-z -]*(?:drink|shake|milch|kaffeegetraenk) ~ reis|pulver
-butterschmalz|Butterschmalz|🧈|vo|250|g|349 ~ butterschmalz|\\bghee\\b|schweineschmalz|griebenschmalz ~ (?!)
+butterschmalz|Butterschmalz|🧈|vo|250|g|349 ~ butterschmalz|\\bghee\\b|schweineschmalz|griebenschmalz ~ (?!)|grieben|schweineschmalz
 frittieroel|Frittieröl|🛢️|vo|2000|ml|499 ~ (?:frittier|brat)-?(?:oel|fett) ~ (?!)
 leinoel|Leinöl & andere Öle|🫒|vo|250|ml|299 ~ (?:lein|walnuss|sesam|kuerbiskern|erdnuss|trauben-?kern)-?oel ~ (?!)
 sossenbinder|Soßenbinder|🥣|vo|250|g|129 ~ (?:sossen|saucen)-?binder ~ (?!)
-suessstoff|Süßstoff / Erythrit|🍬|vo|300|g|299 ~ suessstoff|erythrit|xylit|stevia|birkenzucker|suessungsmittel ~ kaugummi|drink
-sahnesteif|Sahnesteif & Backzutaten|🧁|vo|40|g|79 ~ sahnesteif|gelatine|agar|tortenguss|natron\\b|backaroma|marzipan-?rohmasse|streusel\\b|zuckerstreusel|raspelschokolade ~ kuchen
-roestzwiebeln|Röstzwiebeln|🧅|vo|150|g|99 ~ roest-?zwiebeln? ~ brot|chips|wurst|leber|kaese|creme|baguette|broet
-kapern|Kapern / Antipasti|🫒|vo|100|g|149 ~ \\bkapern|antipasti|peperoni\\b|artischocken|jalapenos? ~ creme|salami|pizza|chips|kaese|wurst
+suessstoff|Süßstoff / Erythrit|🍬|vo|300|g|299 ~ suessstoff|erythrit|xylit|stevia|birkenzucker|suessungsmittel ~ kaugummi|drink|ketchup
+sahnesteif|Sahnesteif & Backzutaten|🧁|vo|40|g|79 ~ sahnesteif|gelatine|agar|tortenguss|natron\\b|backaroma|marzipan-?rohmasse|streusel\\b|zuckerstreusel|raspelschokolade ~ kuchen|backmischung
+roestzwiebeln|Röstzwiebeln|🧅|vo|150|g|99 ~ roest-?zwiebeln? ~ brot|chips|wurst|leber|kaese|creme|baguette|broet|pueree|terrine|brei
+kapern|Kapern / Antipasti|🫒|vo|100|g|149 ~ \\bkapern|antipasti|peperoni\\b|artischocken|jalapenos? ~ creme|salami|pizza|chips|kaese|wurst|senf|brunch|made for meat
 getrocknetetomaten|Getrocknete Tomaten|🍅|vo|280|g|229 ~ getrocknete tomaten|tomaten[ ,a-z-]*getrocknet ~ pesto|creme|brot
 rotebeteglas|Rote Bete (Glas)|🟣|vo|330|g|99 ~ rote bee?te[ a-z-]*(?:kugeln|scheiben|glas|eingelegt) ~ (?!)
-spargel|Spargel|🥬|og|500|g|499 ~ (?:stangen)?-?spargel\\b ~ suppe|sauce|schinken|creme|glas
+spargel|Spargel|🥬|og|500|g|499 ~ (?:stangen)?-?spargel\\b ~ suppe|sauce|schinken|creme|glas|pastete
 silberzwiebeln|Silberzwiebeln / Mixed Pickles|🧅|vo|190|g|99 ~ silberzwiebeln|mixed pickles|maiskoelbchen ~ (?!)
 beutelsuppe|Beutelsuppe|🥣|vo|60|g|79 ~ beutelsuppen?|feinschmeckersuppe|instant-?suppe|quick soup|heisse tasse|suppenliebe ~ (?!)
 expressreis|Express-Reis|🍚|vo|250|g|119 ~ express-?reis|(?:reis|basmati)[ a-z,-]*(?:express|2 minuten|mikrowelle)|minuten-?reis ~ (?!)
@@ -431,7 +431,7 @@ pinsa|Pinsa|🍕|tk|230|g|199 ~ \\bpinsa ~ (?!)
 backfisch|Backfisch & Fischfrikadellen|🐟|tk|400|g|329 ~ back-?fisch|fisch-?frikadellen?|knusper-?(?:filets?|fisch)|fish ?(?:&|and|n) ?chips|calamar[a-z]* ~ (?!)
 suesskartoffelpommes|Süßkartoffel-Pommes|🍟|tk|500|g|249 ~ sue?ss-?kartoffel-?(?:pommes|frites|fries) ~ (?!)
 eiswuerfel|Eiswürfel|🧊|tk|2000|g|149 ~ eiswuerfel|crushed ice ~ form|maschine|zange
-cerealien|Schoko-Cerealien|🥣|br|375|g|199 ~ cerealien|(?:schoko|choco|choko)[ -]?(?:chips|balls|pops|kissen|flakes|krispies)|nougat (?:bits|kissen)|cini minis|smacks|frosties|nesquik fruehst|honey (?:wheat|balls)|caramel crisps|zimt-?chips|cookie crisp|lion cereals ~ cookie\\b(?! crisp)|eis|keks|tafel|riegel
+cerealien|Schoko-Cerealien|🥣|br|375|g|199 ~ cerealien|(?:schoko|choco|choko)[ -]?(?:chips|balls|pops|kissen|flakes|krispies)|nougat (?:bits|kissen)|cini minis|smacks|frosties|nesquik fruehst|honey (?:wheat|balls)|caramel crisps|zimt-?chips|cookie crisp|lion cereals ~ cookie\\b(?! crisp)|eis|keks|tafel|riegel|joghurt
 porridge|Porridge|🥣|br|350|g|199 ~ porridge|overnight oats|hafer-?brei ~ baby|riegel
 agavendicksaft|Agavendicksaft|🍯|br|350|ml|299 ~ agaven-?(?:dicksaft|sirup)|dattel-?sirup|zuckerrueben-?sirup|ruebenkraut|grafschafter ~ sandwich|brot
 broetchenfrisch|Brötchen (Backstation)|🥯|br|1|st|29 ~ (?:weltmeister|baecker|fitness|rosen|vollkorn|koerner|kuerbiskern|roggen|walnuss|dinkel|kaiser|mehrkorn|weizen|chia)[a-z -]*broetchen(?: hell| dunkel)? ~ aufback|toast|protein|burger|\\b\\d+ g|knack|tk
@@ -442,7 +442,7 @@ malzbier|Malzbier|🍺|ge|500|ml|89 ~ malz-?(?:trunk|bier|getraenk)|vitamalz|kar
 nektar|Fruchtnektar|🧃|ge|1000|ml|129 ~ \\bnektar\\b|(?:orangen|maracuja|mango|johannisbeer|cranberry|pfirsich|bananen|kirsch)[a-z -]*nektar|fruchtsaftgetraenk|capri-? ?sun|durstloescher ~ (?!)
 vitaminwasser|Wasser mit Geschmack|💧|ge|750|ml|79 ~ vitamin-?wasser|wasser (?:mit|plus)[ a-z]*|near water|apfelspritzer|(?:apfel|zitrone|himbeer|limette)[ a-z-]*(?:wasser|near) ~ baby|kocher|melone
 ingwershot|Ingwer-Shot|🫚|ge|350|ml|249 ~ ingwer-?shot|\\bshots?\\b ~ glas|gummi|likoer|energy|wodka
-espresso|Espresso|☕|ge|1000|g|1199 ~ espresso\\b ~ kapsel|pads|macchiato|drink|loeslich|maschine|kocher|tasse|becher|martini|schoko|likoer|bohne[nr]? 125|latte|ml|eis|tafel
+espresso|Espresso|☕|ge|1000|g|1199 ~ espresso\\b ~ kapsel|pads|macchiato|drink|loeslich|maschine|kocher|tasse|becher|martini|schoko|likoer|bohne[nr]? 125|latte|ml|eis|tafel|iced
 servietten|Servietten|🧻|ha|50|st|149 ~ servietten ~ ring|halter
 kosmetiktuecher|Kosmetiktücher|🤧|dr|100|st|99 ~ kosmetik-?tuecher|taschentuecher[ a-z]*box ~ (?!)
 grillanzuender|Grillkohle & Anzünder|🔥|ha|3000|g|499 ~ grill-?(?:kohle|briketts?)|anzuend(?:er|wuerfel)|kaminholz ~ (?!)
@@ -450,7 +450,7 @@ rohrreiniger|Rohrreiniger|🧴|ha|1000|ml|149 ~ rohr-?(?:reiniger|frei) ~ (?!)
 handschuhe|Einmalhandschuhe|🧤|ha|50|st|299 ~ (?:einmal|haushalts|gummi|einweg)-?handschuhe ~ (?!)
 zahnseide|Zahnseide|🦷|dr|1|st|149 ~ zahnseide|interdental ~ (?!)
 rasierklingen|Rasierklingen|🪒|dr|4|st|699 ~ rasier-?klingen|ersatz-?klingen|systemklingen ~ (?!)
-vitamine|Vitamine & Brausetabletten|💊|dr|20|st|99 ~ brause-?tabletten|magnesium|vitamin (?:c|d|d3|b12|b)\\b|multivitamin-?(?:brause|tabletten)|\\bzink\\b|calcium|elektrolyte ~ shampoo|creme|serum|saft|wasser|drink|bonbon
+vitamine|Vitamine & Brausetabletten|💊|dr|20|st|99 ~ brause-?tabletten|magnesium|vitamin (?:c|d|d3|b12|b)\\b|multivitamin-?(?:brause|tabletten)|\\bzink\\b|calcium|elektrolyte ~ shampoo|creme|serum|saft|wasser|drink|bonbon|\\bdeo
 babypflege|Babypflegetücher|👶|ti|80|st|129 ~ baby-?pflege-?tuecher|wasser-?tuecher ~ (?!)
 babysnack|Baby-Snacks|👶|ti|35|g|99 ~ (?:baby|mini)-?(?:reis-?waffeln|snack)|mais-?stangen|fruechteriegel ~ hund|katze
 trinkmahlzeit|Trinkmahlzeit|🥤|ge|500|ml|299 ~ trinkmahlzeit|\\byfood\\b ~ riegel|pulver

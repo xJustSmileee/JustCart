@@ -86,8 +86,9 @@ function preiseIn(a, k, o) {
   const eig = (o.eigene || []).filter(e => e.k === k && gleicherArtikel(e, a)).map(e => ({...e, eigen: 1}));
   let l = treffer(a).filter(x => x.k === k && gilt(x, o.tag) && zuzahlen(x, o.app)); if (eig.length) l = l.filter(x => !x.d).concat(eig);
   let q = l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; });
-  // Der Online-Shop kann andere Preise haben als die Filiale: zählt nur, wenn sonst nichts bekannt ist
-  if (q.some(z => !z.x.u)) q = q.filter(z => !z.x.u);
+  // Der Online-Shop kann andere Preise haben als die Filiale: zählt nur, wenn sonst nichts bekannt ist (u: 1).
+  // Von Rewe ist fast das ganze Sortiment bekannt (u: 2): zählt neben Angeboten und geht fremden Kassenbons vor
+  if (q.some(z => z.x.u === 2)) q = q.filter(z => !z.x.r); else if (q.some(z => !z.x.u)) q = q.filter(z => !z.x.u);
   // Fremde Kassenbons füllen vor allem Lücken. Neben anderen Preisen zählen nur Eigenmarken, ohne Menge nur, wenn sonst keine einzelne Packung bekannt ist
   const sonst = q.filter(z => !z.x.r); if (sonst.length) q = q.filter(z => !z.x.r || (z.x.b && (z.x.m || !sonst.some(s => s.st === 1))));
   return q.sort((x, y) => x.p - y.p || (y.x.m || 0) - (x.x.m || 0));
