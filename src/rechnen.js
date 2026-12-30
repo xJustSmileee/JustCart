@@ -1,0 +1,80 @@
+/* ---------- Preisvergleich ---------- */
+let P = [];            // alle geladenen Preise
+const merk = new Map(); // Artikel -> passende Preise
+/** Neue Preise übernehmen. quellen = {name: {z, l}} */
+function preiseSetzen(quellen) {
+  P = []; merk.clear();
+  for (const q of Object.values(quellen)) for (const x of q.l) { x.f = falten(x.b + ' ' + x.n); P.push(x); }
+}
+const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
+const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander
+/** Textsuche: ganze Wörter zuerst („milka“ soll nicht „Milkana“ finden), sonst auch Wortteile */
+function textSuche(t, l) {
+  const q = woerter(t); if (!q.length) return []; const r = q.map(w => new RegExp('(?<![a-z0-9])' + w.replace(/[.+]/g, '\\$&') + '(en|er|n|s|e)?(?![a-z0-9])')), g = l.filter(x => r.every(r => r.test(x.f)));
+  return g.length ? g : l.filter(x => q.every(w => x.f.includes(w)));
+}
+/** Alle Preise, die zu einem Listeneintrag passen (alle Läden, ohne Datum) */
+function treffer(a) {
+  const s = a.w ? 'w' + a.w : a.c ? 'c' + a.c : 't' + falten(a.t); let l = merk.get(s); if (l) return l;
+  if (a.w) {
+    const w = WAREN[a.w]; l = P.filter(x => (!x.g || ERLAUBT[w.g].includes(x.g)) && w.ja.test(x.f) && !(w.nein && w.nein.test(x.f)) && !(w.g === 'og' && OG_NEIN.test(x.f)));
+    if (['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
+    const klein = /^(bier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
+    // Unplausibles raus: Grundpreis weit weg vom Üblichen heißt fast immer, dass es ein anderes Produkt ist
+    l = l.filter(x => { const p = x.p || x.x; if (x.m && gleichE(x.e, w.e)) { if (x.m < w.m * klein) return false; const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
+  } else {
+    l = textSuche(a.t, P);
+    if (a.c) { const g = P.filter(x => x.c === a.c); if (g.length) l = [...new Set([...g, ...l])]; }
+  }
+  merk.set(s, l); return l;
+}
+const gilt = (x, tag) => (!x.v || x.v <= tag) && (!x.t || x.t >= tag);
+const zuzahlen = (x, app) => app && x.x ? (x.p ? Math.min(x.p, x.x) : x.x) : x.p;
+/** Gewünschte Menge eines Eintrags: {m, e}; ohne Angabe einfach eine Packung */
+const wunsch = a => a.w ? {m: WAREN[a.w].m * a.q, e: WAREN[a.w].e} : {m: 0, e: ''};
+/** Wie viele Packungen braucht man? Fehlt am Ende höchstens eine Viertelpackung, reicht es trotzdem. */
+function packungen(x, a) {
+  const w = wunsch(a); if (!w.m || !x.m || !gleichE(x.e, w.e)) return a.q;
+  return Math.max(1, Math.ceil(w.m / x.m - .2501));
+}
+const mitte = l => { const s = [...l].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 0; };
+/** Was kostet der Eintrag normalerweise, wenn ein Laden keinen Preis zeigt? */
+function schaetzung(a) {
+  // Je Laden der günstigste Normalpreis, davon die Mitte: so wird ein Laden ohne Daten weder bevorzugt noch benachteiligt
+  const l = treffer(a), je = {}; for (const x of l) if (!x.a && x.p) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k]) je[x.k] = p; }
+  const fest = Object.values(je); if (fest.length) return mitte(fest);
+  if (a.w) return WAREN[a.w].r * a.q;
+  const alt = l.filter(x => x.s).map(x => x.s * packungen(x, a)); if (alt.length) return mitte(alt);
+  return l.length ? Math.round(mitte(l.map(x => (x.p || x.x) * packungen(x, a))) * 1.25) : 0; // nur Angebote bekannt: der Normalpreis liegt darüber
+}
+const gleicherArtikel = (e, a) => a.w ? e.w === a.w : a.c && e.c ? e.c === a.c : !e.w && falten(e.t) === falten(a.t);
+/** Alle Preise eines Eintrags in einem Laden, günstigster zuerst: [{p gesamt, st Packungen, x Preis}] */
+function preiseIn(a, k, o) {
+  const eig = (o.eigene || []).filter(e => e.k === k && gleicherArtikel(e, a)).map(e => ({...e, eigen: 1}));
+  let l = treffer(a).filter(x => x.k === k && gilt(x, o.tag) && zuzahlen(x, o.app)); if (eig.length) l = l.filter(x => !x.d).concat(eig);
+  return l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; }).sort((x, y) => x.p - y.p || (y.x.m || 0) - (x.x.m || 0));
+}
+/** Bester Preis in einem Laden: {p, st, x} echt, {p, ca} geschätzt oder null. `stattdessen` = teureres echtes Angebot */
+function besterPreis(a, k, o) {
+  const [b] = preiseIn(a, k, o), ca = schaetzung(a); if (!b) return ca ? {p: ca, ca: 1} : null;
+  // Zeigt der Laden nur ein teureres Markenangebot, hat er trotzdem die einfache Variante im Regal (von ALDI Süd ist das ganze Sortiment bekannt)
+  if (a.w && k !== 'sued' && b.x.a && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
+  return b;
+}
+/** Vergleicht eine Liste in allen Läden: {laeden: [...], mix: {1: ..., 2: ..., 3: ...}, ohne: [...]} */
+function vergleichen(liste, laeden, o) {
+  const ohne = [], tab = []; 
+  for (const a of liste) { const r = {}; for (const k of laeden) r[k] = besterPreis(a, k, o); if (Object.values(r).some(Boolean)) tab.push({a, r}); else ohne.push(a); }
+  const plan = ks => {
+    let p = 0, ca = 0; const je = {}; ks.forEach(k => je[k] = []);
+    for (const {a, r} of tab) {
+      let b = null, bk = null; for (const k of ks) { const q = r[k]; if (q && (!b || q.p < b.p || (q.p === b.p && b.ca && !q.ca))) { b = q; bk = k; } }
+      p += b.p; if (b.ca) ca += b.p; je[bk].push({a, ...b});
+    }
+    return {ks, p, ca, echt: tab.length - Object.values(je).flat().filter(x => x.ca).length, je, n: ks.filter(k => je[k].length).length};
+  };
+  const besser = (x, y) => !y || x.p < y.p || (x.p === y.p && (x.n < y.n || (x.n === y.n && x.echt > y.echt)));
+  const einzeln = laeden.map(k => plan([k])).sort((x, y) => x.p - y.p || y.echt - x.echt), mix = {1: einzeln[0]};
+  for (const g of [2, 3]) { let b = mix[g - 1]; const geh = (i, ks) => { if (ks.length === g) { const p = plan(ks); if (besser(p, b)) b = p; return; } for (let j = i; j < laeden.length; j++) geh(j + 1, [...ks, laeden[j]]); }; if (tab.length > 1) geh(0, []); mix[g] = b; }
+  return {laeden: einzeln, mix, ohne, anzahl: tab.length};
+}

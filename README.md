@@ -1,0 +1,36 @@
+# JustCart
+
+Einkaufslisten-App für Android: Artikel aufschreiben oder anklicken, und JustCart rechnet aus, wo der ganze Einkauf am wenigsten kostet und wo ein einzelner Artikel gerade am günstigsten ist.
+
+**Installieren:** Unter [Releases](https://github.com/xJustSmileee/JustCart/releases/latest) die Datei `JustCart.apk` aufs Handy laden und antippen. Danach holt sich die App neue Versionen der Oberfläche selbst.
+
+## Woher die Preise kommen
+
+| Laden | Quelle |
+|---|---|
+| ALDI Süd | Sortiment und Angebote der Webseite |
+| ALDI Nord, Penny, Kaufland | Angebotsseiten |
+| Edeka, Marktkauf | Angebote der gewählten Filiale auf edeka.de |
+| Lidl | Teil des Sortiments auf lidl.de, dazu gemeldete Preise |
+| Netto | nur gemeldete Preise |
+
+Gemeldete Preise stammen von [Open Prices](https://prices.openfoodfacts.org) (Open Food Facts, Lizenz ODbL). Das Handy lädt alles direkt bei der Quelle, hier im Repo liegen keine Preise. Fehlende Preise werden geschätzt und mit „ca.“ gezeigt. Preise können je Filiale abweichen. JustCart gehört zu keinem dieser Läden.
+
+Liste, eigene Preise und Kassenbon-Fotos bleiben auf dem Gerät.
+
+## Aufbau
+
+- `src/`: Oberfläche. `quellen.js` liest die Preisseiten, `waren.js` ist der Warenkatalog, `rechnen.js` vergleicht, `bon.js` liest Kassenbons
+- `justcart.update`: unterschriebene Oberfläche, die sich die App selbst holt
+- `projekt/`: Android-App
+- `test/`: `node test/bon.mjs` prüft die Rechenregeln, `node test/holen.mjs` prüft alle Preisquellen echt
+
+## Neue Version veröffentlichen
+
+1. In `src/` ändern und `app-version` in `src/index.html` erhöhen
+2. `python src/bauen.py` ausführen (braucht den Signaturschlüssel, der nicht hier liegt)
+3. Hochladen. Die Apps holen sich das Update beim nächsten Öffnen
+
+Eine neue APK ist nur nötig, wenn sich `projekt/`, `src/ocr/` oder `src/zxing/` ändert. Dann `app-native` in `src/index.html` und `NATIV` in `Update.kt` erhöhen.
+
+Fremde Bausteine: Tesseract.js und ZXing (beide Apache-2.0), Lizenztexte in `src/ocr/` und `src/zxing/`.

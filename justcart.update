@@ -1,0 +1,778 @@
+NTprzf1aaE2TzDQm0jSPQYNEB1m/bfUZrZFVyymjsmLBYStV4qc1VfrYqLMTg62h5YFGEy9uSEfYlTmyMWM94p0vndb4u/Z4PUHvLfbFQQx+ZojZIl83ULKBMSVpsM7TN675AtzmZDvmsGaC2UmaHd5yNl2IHb0H+giB532QroQh6RpaIJ/lParMJLjvB1RaGuijygjqFkhrKXMcyjPF+MA2pRqZIDyXYMWqTsiaU2106IU7fRxT33lfMiYge+QXM5tpmjfhm6R5HYBzRqaTYT8BSMp9gC6kywwax48Wd4Q4cUuFmk4PDeo+8t2eTxqvKTN7aKVrH1/S+exaZlmWNkI44NCnIJSKJTI9gQR2XVbqYhRsDJ4dcelBQYUbj8E52n8QCnSHCSD7H1phlvmUYt/wtsO3NQrrEpXtAx/23sx5/FOdJLPSQwu5Q6XFD7S2u1C84/5e9/3D9uYm6O7ZeaFHs1Mu4ES80yw4wOT74uPg/Wl+KpHDgJANY0cM/YrQVP2bGAQ7+lqGDkX6d8EVfKJm5vnZGkH/mhfNIc6cQB0fc2tUB0bo1cUpbm9ujvXmNHu92qMupGbBTM1U79q1p18ah3JYqLb2msR+x0xLCfLZFmwj8ewajH53DMJ8H8Da3lNm8LNfm9Ll7PTChWOEJScxqG61c2DVyckQ9ZI3O9k=
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:">
+<meta name="app-version" content="1.0.0">
+<meta name="app-native" content="1">
+<title>JustCart</title>
+<style>:root{--grund:#E9EDF2;--karte:#fff;--tinte:#17213A;--leise:#5C6880;--linie:#D5DCE6;--gelb:#FFD426;--rot:#C92A1E;--gruen:#0E7A4B;--bon:#FFFEF8;--schatten:0 1px 2px #17213a14,0 6px 18px #17213a0f;--zahl:ui-monospace,"Roboto Mono",Consolas,monospace;color-scheme:light}
+:root[data-d=dunkel]{--grund:#10162A;--karte:#1B2440;--tinte:#EEF2FA;--leise:#A3AEC6;--linie:#303B5C;--rot:#FF8375;--gruen:#5FD6A0;--bon:#232D4C;--schatten:none;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font:16px/1.4 system-ui,Roboto,sans-serif;background:var(--grund);color:var(--tinte);user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;overflow:hidden}
+input,textarea{user-select:text;-webkit-user-select:text}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+[hidden]{display:none!important}
+#lade{height:3px;background:var(--linie);flex:none}#lade i{display:block;height:100%;width:5%;background:var(--gruen);transition:width .3s}
+header{padding:14px 16px 8px;flex:none}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+h1 small{margin-left:auto;font-size:13px;font-weight:500;color:var(--leise);letter-spacing:0}
+main{flex:1;overflow-y:auto;padding:4px 16px 24px;overscroll-behavior:contain;min-width:0}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--karte);border-top:1px solid var(--linie);flex:none}
+nav button{padding:9px 0 10px;font-size:12px;color:var(--leise);display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600}
+nav button svg{width:24px;height:24px}
+nav button[aria-current]{color:var(--tinte)}nav button[aria-current] svg{background:var(--gelb);color:#17213A;border-radius:12px;padding:2px 14px;width:52px;height:28px;margin:-2px 0}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+h2{font-size:14px;font-weight:700;color:var(--leise);margin:20px 2px 8px}
+.karte{background:var(--karte);border-radius:16px;box-shadow:var(--schatten);overflow:hidden}
+.zeile{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:58px;width:100%;text-align:left}
+.zeile+.zeile{border-top:1px solid var(--linie)}
+.zeile .txt{flex:1;min-width:0}.zeile b{font-weight:650;display:block;overflow-wrap:anywhere}.zeile small,.klein{color:var(--leise);font-size:13.5px;display:block}
+.emo{font-size:25px;width:32px;text-align:center;flex:none}
+.haken{width:28px;height:28px;border:2px solid var(--leise);border-radius:9px;display:grid;place-items:center;flex:none;color:transparent;margin:6px 2px 6px 0}
+.weg .haken{background:var(--gruen);border-color:var(--gruen);color:var(--karte)}.weg b{text-decoration:line-through;color:var(--leise);font-weight:500}
+.preis{font-family:var(--zahl);font-weight:700;font-size:15.5px;white-space:nowrap;text-align:right}
+.preis.ca{color:var(--leise);font-weight:500}
+.schild{background:var(--gelb);color:#17213A;border-radius:6px;padding:3px 8px}
+.laden{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:2px 7px;white-space:nowrap;line-height:1.35}
+.menge{display:flex;align-items:center;border-radius:12px;background:var(--grund)}
+.menge button{width:40px;height:44px;font-size:21px;font-weight:600}.menge span{min-width:18px;text-align:center;font-weight:700}
+.such{display:flex;gap:8px;margin-bottom:10px}
+.feld{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--linie);background:var(--karte);min-width:0}
+.feld:focus{outline:none;border-color:var(--tinte)}
+.rund{width:50px;height:50px;border-radius:14px;background:var(--karte);border:1.5px solid var(--linie);display:grid;place-items:center;flex:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:12px 18px;border-radius:14px;font-weight:700;background:var(--tinte);color:var(--grund);width:100%;margin-top:12px;text-align:center}
+.btn.hell{background:var(--karte);color:var(--tinte);border:1.5px solid var(--linie)}.btn.gelb{background:var(--gelb);color:#17213A}
+.leer{text-align:center;padding:34px 18px;color:var(--leise)}.leer b{display:block;color:var(--tinte);font-size:19px;margin:10px 0 4px}.leer .gross{font-size:52px}
+#leiste button{display:flex;width:100%;align-items:center;gap:10px;background:var(--tinte);color:var(--grund);padding:12px 16px;text-align:left}
+#leiste .txt{flex:1;min-width:0}#leiste small{opacity:.78;display:block;font-size:13px}#leiste b{font-size:16px}
+.wahl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--linie);border-radius:13px;padding:3px;margin-bottom:14px}
+.wahl button{padding:11px 4px;border-radius:10px;font-weight:650;font-size:14.5px;color:var(--leise)}.wahl button[aria-pressed=true]{background:var(--karte);color:var(--tinte)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;margin:0 -16px;scrollbar-width:none}
+.chip{padding:9px 14px;border-radius:99px;background:var(--karte);border:1.5px solid var(--linie);white-space:nowrap;font-weight:600;font-size:14px;flex:none}.chip[aria-pressed=true]{background:var(--tinte);color:var(--grund);border-color:var(--tinte)}
+/* Der Kassenbon: Papier mit gezackter Kante, Zahlen wie gedruckt */
+.bon{background:var(--bon);padding:20px 16px 26px;filter:drop-shadow(0 3px 7px #17213a22);clip-path:none;--z:9px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(2*var(--z)) 100%;border-radius:10px 10px 0 0}
+.bon .summe{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.bon .summe b{font:800 34px/1.1 var(--zahl);letter-spacing:-.05em}
+.bon hr{border:0;border-top:2px dashed var(--linie);margin:14px 0}
+.bon .kopf{display:flex;justify-content:space-between;align-items:center;margin:4px 0 4px}
+.bonz{display:flex;gap:10px;width:100%;padding:8px 0;text-align:left;align-items:center;min-height:44px}
+.bonz .haken{width:22px;height:22px;border-radius:6px;margin:0}.bonz .haken svg{width:15px;height:15px}
+.bonz .txt{flex:1;min-width:0}.bonz small{color:var(--leise);font-size:13px;display:block}.bonz b{font-weight:600}
+.spar{color:var(--gruen);font-weight:700}
+.rang{position:relative}.rang .balken{height:6px;border-radius:3px;background:var(--linie);margin-top:7px;overflow:hidden}.rang .balken i{display:block;height:100%;background:var(--leise);border-radius:3px}.rang.erst .balken i{background:var(--gruen)}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.kachel{background:var(--karte);border:2px solid transparent;border-radius:15px;padding:11px 5px 9px;font-size:13px;font-weight:600;text-align:center;position:relative;box-shadow:var(--schatten);line-height:1.25;hyphens:auto;overflow-wrap:anywhere}
+.kachel i{display:block;font-style:normal;font-size:28px;line-height:1.3}.kachel[aria-pressed=true]{border-color:var(--gruen)}.kachel em{position:absolute;top:5px;right:5px;background:var(--gruen);color:var(--karte);border-radius:9px;min-width:22px;padding:1px 5px;font-style:normal;font-weight:800}
+.schalt{width:50px;height:30px;border-radius:15px;background:var(--linie);position:relative;flex:none;transition:.15s}.schalt:after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 3px #0004}[aria-checked=true] .schalt{background:var(--gruen)}[aria-checked=true] .schalt:after{left:23px}
+#ov:not(:empty){position:fixed;inset:0;z-index:20;background:#0a1020a6;display:flex;align-items:flex-end}
+.blatt{background:var(--grund);width:100%;max-height:94%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;animation:hoch .2s ease-out}
+.blatt.voll{height:94%}
+.blatt>.oben{display:flex;align-items:center;gap:10px;padding:14px 8px 8px 18px;font-size:20px;font-weight:800;line-height:1.25}.blatt>.oben span{flex:1;min-width:0;overflow-wrap:anywhere}
+.blatt>.innen{overflow-y:auto;padding:4px 16px 24px;overscroll-behavior:contain}
+@keyframes hoch{from{transform:translateY(60px)}}
+.zu{width:46px;height:46px;display:grid;place-items:center;flex:none}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--tinte);color:var(--grund);padding:12px 18px;border-radius:13px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:40;width:max-content;max-width:88%;text-align:center}#toast.an{opacity:1}
+.kamera{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:3/4;max-height:62vh;width:100%}.kamera video{width:100%;height:100%;object-fit:cover}.kamera:after{content:"";position:absolute;inset:32% 9%;border:3px solid var(--gelb);border-radius:14px;box-shadow:0 0 0 999px #0006}
+.hin{background:var(--karte);border-left:4px solid var(--gelb);border-radius:4px 12px 12px 4px;padding:11px 14px;font-size:14px;margin:12px 0}
+label.klein{margin:12px 2px 5px}
+.rot{color:var(--rot)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(min-width:720px){main,header{max-width:720px;width:100%;margin:0 auto}.blatt{max-width:720px;margin:0 auto}}
+</style>
+</head>
+<body>
+<div id="lade" hidden><i></i></div>
+<header id="kopf"></header>
+<main id="seite"></main>
+<div id="leiste"></div>
+<nav id="nav" aria-label="Menü"></nav>
+<div id="ov"></div><div id="toast" role="status"></div>
+<script>"use strict";
+/* ---------- Preise lesen: jede Quelle liefert eine Liste von Preisen ----------
+   {k Laden, n Name, b Marke, m Menge, e g|ml|st, p Cent, a Angebot, v ab, t bis, s alter Preis, x nur mit App/Karte: Cent, c Barcode, d gemeldet am} */
+const LAEDEN = {
+  lidl: {n: 'Lidl', f: '#0050AA', t: '#FFF000'}, penny: {n: 'Penny', f: '#CD1414', t: '#fff'}, sued: {n: 'ALDI Süd', f: '#001E5F', t: '#6BD6F5'}, nord: {n: 'ALDI Nord', f: '#1D3C8F', t: '#fff'},
+  netto: {n: 'Netto', f: '#FFE100', t: '#D0021B'}, kauf: {n: 'Kaufland', f: '#E10915', t: '#fff'}, edeka: {n: 'Edeka', f: '#FFE500', t: '#1B4B9B'}, markt: {n: 'Marktkauf', f: '#D9541E', t: '#fff'}
+};
+const tagIso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+/** Nächster Wochentag ab heute (0 = Sonntag) */
+const naechster = (tag, ab = new Date()) => { const d = new Date(ab); d.setDate(d.getDate() + (tag - d.getDay() + 7) % 7); return tagIso(d); };
+const TEXT = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß', eacute: 'é', egrave: 'è', ndash: '–', reg: '®'};
+const klar = t => String(t == null ? '' : t).replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&(#x?[0-9a-f]+|\w+);/gi, (g, x) => x[0] === '#' ? String.fromCodePoint(/^#x/i.test(x) ? parseInt(x.slice(2), 16) : +x.slice(1)) : TEXT[x] || g).replace(/[\s\u00a0\u00ad]+/g, ' ').trim();
+const cent = p => { const z = typeof p === 'number' ? p : parseFloat(String(p == null ? '' : p).replace(/[^\d.,-]/g, '').replace(',', '.')); return isFinite(z) && z > 0 ? Math.round(z * 100) : 0; };
+const zahl = s => parseFloat(String(s).replace(',', '.'));
+const FAKTOR = {kg: ['g', 1000], g: ['g', 1], gr: ['g', 1], l: ['ml', 1000], liter: ['ml', 1000], ml: ['ml', 1], cl: ['ml', 10]};
+/** „je 4 x 75 ml (1 l = 16.63)“ -> {m: 300, e: 'ml'} */
+function mengeAus(text, preis) {
+  const t = String(text || '').toLowerCase().replace(/\u00a0/g, ' '), ohne = t.replace(/\([^)]*=[^)]*\)|\b1\s?(kg|l|liter)\s*=\s*[\d.,]+/g, ' ');
+  let m = ohne.match(/(\d+)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*-?\s*(kg|gr|g|ml|cl|liter|l)(?![a-zäöü])/);
+  if (m) { const [e, f] = FAKTOR[m[3]]; return {m: Math.round(m[1] * zahl(m[2]) * f), e}; }
+  m = ohne.match(/(?<![\d.,])(\d+(?:[.,]\d+)?)\s*-?\s*(kg|gr|g|ml|cl|liter|l)(?![a-zäöü])/);
+  if (m && zahl(m[1]) > 0) { const [e, f] = FAKTOR[m[2]]; return {m: Math.round(zahl(m[1]) * f), e}; }
+  m = t.match(/\b(1|100)\s?-?(kg|g|l|liter|ml)\s*=\s*(?:€\s*)?(\d+(?:[.,]\d+)?)/);
+  if (m && preis) { const [e, f] = FAKTOR[m[2]]; return {m: Math.round(preis / (zahl(m[3]) * 100) * m[1] * f), e}; }
+  m = ohne.match(/(?:^|\s|je\s?|per\s)(100\s?-?\s?)?(kg|g)(?:[\s,.-]|$)/); if (m && (m[1] || m[2] === 'kg')) return {m: m[1] ? 100 : 1000, e: 'g'};
+  m = ohne.match(/(?<![\d.,])(\d+)\s*(?:-?\s*(?:stück|stk|st\b|rollen|blatt|tabs|beutel|wl|anwendungen|waschladungen|eier)|er\b)/);
+  if (m && +m[1]) return {m: +m[1], e: 'st'};
+  return {m: 0, e: ''};
+}
+const satz = (k, n, b, groesse, p, r = {}) => {
+  n = klar(n).replace(/[®™*]+/g, '').trim(); b = klar(b).replace(/[®™*]+/g, '').trim(); if (!n || !p) return null;
+  if (b && n.toLowerCase().startsWith(b.toLowerCase() + ' ')) n = n.slice(b.length).trim();
+  const o = {k, n: n.slice(0, 90), b: b.slice(0, 40), p, ...mengeAus(groesse, p)};
+  for (const [s, w] of Object.entries(r)) if (w) o[s] = w;
+  if (o.s && o.s <= p) delete o.s;
+  return o;
+};
+const nurEinmal = l => { const da = new Set(); return l.filter(x => { if (!x) return false; const s = [x.k, x.b, x.n, x.m, x.p, x.v].join('|').toLowerCase(); return da.has(s) ? false : da.add(s); }); };
+const nextDaten = h => { const m = h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/); if (!m) throw new Error('format'); const a = JSON.parse(m[1]).props.pageProps.apiData; return typeof a === 'string' ? JSON.parse(a) : a; };
+
+const SUED_GRUPPE = {tiefkuehlung: 'tk', 'fleisch-fisch': 'fl', wurst: 'fl', 'milchprodukte': 'mi', kaese: 'mi', backwaren: 'br', suessigkeiten: 'sn', getraenke: 'ge', saucen: 'vo', konserven: 'vo', nudeln: 'vo', backzutaten: 'vo', drogerie: 'dr', haushalts: 'ha', tierbedarf: 'ti', babyartikel: 'ti'};
+
+const LESER = {
+  penny(h) {
+    const l = [];
+    for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+      let d; try { d = JSON.parse(m[1]); } catch (e) { continue; }
+      for (const q of d['@graph'] || []) if (q['@type'] === 'OfferCatalog') for (const {item: i} of q.itemListElement || []) {
+        const o = i && i.offers; if (!o) continue;
+        const app = /app/i.test(o.description || ''), p = cent(+o.price), marke = (i.name.match(/^(?:[A-ZÄÖÜ0-9&’'.-]{2,}\s+)+(?=\S)/) || [''])[0].trim();
+        const s = satz('penny', i.name, marke, i.description || i.name, p, {a: 1, v: o.validFrom, t: o.validThrough});
+        if (s) { if (app) { s.x = p; s.p = 0; } l.push(s); }
+      }
+    }
+    return l;
+  },
+  nord(h) {
+    const l = [];
+    for (const [art, x] of nextDaten(h)) if (art === 'OFFER_GET' && x.res && x.res.algoliaDataMap) for (const i of Object.values(x.res.algoliaDataMap)) {
+      const q = i.currentPrice || (i.promotionPrices || [])[0]; if (!q) continue;
+      const tag = z => z ? tagIso(new Date(z * 1000)) : '', bp = (q.basePrice || [])[0], p = cent(q.priceValue);
+      const gr = [i.salesUnit, bp ? `1 ${bp.basePriceScale} = ${bp.basePriceValue}` : '', i.shortDescription].filter(Boolean).join(' ');
+      l.push(satz('nord', i.name, i.brandName, gr, p, {a: 1, v: tag(q.validFrom), t: tag(q.validUntil), s: q.strikePrice && cent(q.strikePrice.strikePriceValue)}));
+    }
+    return l;
+  },
+  kauf(h) {
+    const feld = (x, c) => { const m = x.match(new RegExp('class="k-product-tile__' + c + '">([\\s\\S]*?)</div>')); return m ? klar(m[1]) : ''; };
+    return h.split('class="k-product-tile"').slice(1).map(x => {
+      const t = feld(x, 'title'), u = feld(x, 'subtitle'), [normal, karte = ''] = x.split('k-product-tile__pricetags-loyalty');
+      const preis = y => { const m = y.match(/k-price-tag__price">\s*([\d.,]+)/); return m ? cent(m[1]) : 0; };
+      const alt = normal.match(/old-price-line-through">\s*([\d.,]+)/), ean = x.match(/\/schwarz\/(\d{8,13})_/), p = preis(normal), kp = preis(karte);
+      const s = satz('kauf', u || t, u ? t : '', feld(x, 'unit-price') + ' ' + feld(x, 'base-price'), p || kp, {a: 1, t: naechster(3), s: alt && cent(alt[1]), x: kp, c: ean && ean[1]});
+      if (s && !p) s.p = 0; return s;
+    });
+  },
+  markt: h => LESER.edeka(h, 'markt'),
+  edeka(h, k = 'edeka') {
+    const g = h.match(/ltig vom\s*<strong>([\d.]+)<\/strong>\s*bis zum\s*<strong>([\d.]+)</), iso = d => d.split('.').reverse().join('-');
+    return (h.match(/<article[\s\S]*?<\/article>/g) || []).map(a => {
+      const m = a.match(/data-tracking-event="(\[&quot;show_promotion[^"]*)"/); if (!m) return null;
+      let e; try { e = JSON.parse(klar(m[1]))[1]; } catch (_) { return null; }
+      const t = klar(a), app = t.match(/App Preis von ([\d.,]+)/), fest = t.match(/(?:Rabattierter Preis|Festpreis) von ([\d.,]+)/), pr = t.match(/Insgesamt -(\d+)%/);
+      const text = klar((a.match(/<p class="line-clamp-2">([\s\S]*?)<\/p>/) || [])[1]), p = fest ? cent(fest[1]) : app ? 0 : cent(e.promotion_item_price), x = app ? cent(app[1]) : 0;
+      const s = satz(k, String(e.promotion_item_name || '').replace(/^(?:[A-ZÄÖÜ][\wäöüß/., ]{2,30} - )+(?=\S)/, ''), e.promotion_item_brand, text || e.promotion_item_name, p || x, {a: 1, v: g && iso(g[1]), t: g ? iso(g[2]) : (e.promotion_item_expiration_date || '').slice(0, 10), s: p && pr ? Math.round(p / (1 - pr[1] / 100)) : 0, x, c: /^(?!99999)\d{8,13}$/.test((e.promotion_item_included_products || [])[0]) && e.promotion_item_included_products[0]});
+      if (s && !p) s.p = 0; return s;
+    });
+  },
+  lidl(h) {
+    return [...h.matchAll(/data-grid-data="([^"]*)"/g)].map(m => {
+      let d; try { d = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')); } catch (e) { return null; }
+      const q = d.price; if (!q || !q.price || !/food|drogerie|getr|tiernahrung|wein, bier/i.test([d.category, (d.keyfacts || {}).wonCategoryPrimary].join(' ')) || q.price > 40) return null;
+      return satz('lidl', d.fullTitle || d.title, d.brand && d.brand.name, [q.packaging && q.packaging.text, q.basePrice && q.basePrice.text, d.fullTitle].filter(Boolean).join(' '), cent(+q.price), {a: q.discount ? 1 : 0, s: q.discount && cent(+q.discount.deletedPrice), v: q.discount && q.startDate && q.startDate.slice(0, 10), t: q.discount && q.endDate && q.endDate.slice(0, 10)});
+    });
+  },
+  sued(j) {
+    const d = JSON.parse(j);
+    return d.data.map(i => {
+      const q = i.price, kat = (i.categories || []).map(c => c.urlSlugText).join(' '); if (!q || !q.amount || i.discontinued) return null;
+      if (/technik|kleidung|garten|heimwerken|einrichtung|outdoor|spielzeug|sport-|autozub|bettw|silvester|schreibwaren|kueche-backen|blumen/.test(kat)) return null;
+      const g = (Object.entries(SUED_GRUPPE).find(([w]) => kat.includes(w)) || [])[1];
+      const aktion = /angebot/.test(kat), heute = tagIso(new Date()), ab = i.onSaleDate || '';
+      return satz('sued', i.name, i.brandName, [i.sellingSize, i.name, q.comparison && i.contentUnit ? `1 ${i.contentUnit} = ${q.comparison / 100}` : ''].join(' '), cent(q.amount / 100), {a: aktion ? 1 : 0, t: aktion ? naechster(6, ab > heute ? new Date(ab) : new Date()) : '', v: ab > heute ? ab : '', s: q.wasPriceDisplay && cent(q.wasPriceDisplay), g});
+    });
+  },
+  /** Open Prices: von Freiwilligen gemeldete Regalpreise (Lizenz ODbL) */
+  offen(j) {
+    const WER = {'netto marken-discount': 'netto', 'netto city': 'netto', kaufland: 'kauf', lidl: 'lidl', edeka: 'edeka', penny: 'penny', 'aldi süd': 'sued', 'aldi nord': 'nord', marktkauf: 'markt'};
+    return JSON.parse(j).items.map(i => {
+      const o = i.location || {}, k = WER[String(o.osm_brand || o.osm_name || '').toLowerCase()], w = i.product; if (!k || !w || !w.product_name || i.duplicate_of) return null;
+      const p = i.price_is_discounted ? i.price_without_discount : i.price;
+      const s = satz(k, w.product_name, String(w.brands || '').split(',')[0], '', cent(p), {c: w.code, d: i.date});
+      const e = {g: 'g', ml: 'ml', kg: 'g', l: 'ml'}[String(w.product_quantity_unit || 'g').toLowerCase()];
+      if (s && w.product_quantity > 0 && e) { s.m = Math.round(w.product_quantity); s.e = e; }
+      return s;
+    });
+  }
+};
+/** Welche Adressen gehören zu einer Quelle? `weiter` liefert bei mehrseitigen Quellen die übrigen Seiten. */
+const QUELLEN = {
+  penny: {std: 12, l: ['penny'], u: () => ['https://www.penny.de/angebote']},
+  nord: {std: 12, l: ['nord'], u: () => ['https://www.aldi-nord.de/angebote.html']},
+  kauf: {std: 12, l: ['kauf'], u: () => ['https://filiale.kaufland.de/angebote/uebersicht.html']},
+  edeka: {std: 12, l: ['edeka'], u: e => [e.edeka && /^\d{4,8}$/.test(e.edeka.id) ? `https://www.edeka.de/maerkte/${e.edeka.id}/angebote/` : 'https://www.edeka.de/angebote/']},
+  markt: {std: 12, l: ['markt'], braucht: e => e.markt && /^\d{4,8}$/.test(e.markt.id), u: e => [`https://www.edeka.de/maerkte/${e.markt.id}/angebote/`]},
+  lidl: {std: 24, l: ['lidl'], u: () => ['suesswaren-snacks/h10096205', 'alkoholfreies/h10067585', 'bier/h10067586', 'beauty-koerperpflege/h10067563', 'tiernahrung/h10071025'].map(x => 'https://www.lidl.de/h/' + x)},
+  sued: {std: 48, l: ['sued', 'nord', 'lidl', 'penny', 'netto', 'kauf', 'edeka', 'markt'], u: () => ['https://api.aldi-sued.de/v3/product-search?currency=EUR&serviceType=walk-in&limit=60&offset=0'],
+    weiter: j => { const n = Math.min(6000, JSON.parse(j).meta.pagination.totalCount), l = []; for (let o = 60; o < n; o += 60) l.push('https://api.aldi-sued.de/v3/product-search?currency=EUR&serviceType=walk-in&limit=60&offset=' + o); return l; }},
+  offen: {std: 168, l: Object.keys(LAEDEN), u: () => { const d = new Date(); d.setDate(d.getDate() - 150); return ['https://prices.openfoodfacts.org/api/v1/prices?currency=EUR&location__osm_address_country_code=DE&order_by=-date&size=100&date__gte=' + tagIso(d) + '&page=1']; },
+    weiter: (j, u) => { const n = Math.min(60, JSON.parse(j).pages), l = []; for (let s = 2; s <= n; s++) l.push(u.replace(/page=1$/, 'page=' + s)); return l; }}
+};
+/** Lädt eine Quelle. holen(url) -> Text */
+async function quelleLesen(q, einst, holen, stand = () => {}) {
+  const Q = QUELLEN[q], erste = Q.u(einst), l = []; let fertig = 0, fehler = 0, gesamt = erste.length;
+  const eine = async u => { const t = await holen(u); const r = LESER[q](t); l.push(...r); stand(++fertig / gesamt); return t; };
+  const kopf = await Promise.allSettled(erste.map(eine)); fehler += kopf.filter(x => x.status === 'rejected').length;
+  if (fehler === erste.length) throw kopf[0].reason;
+  if (Q.weiter && kopf[0].status === 'fulfilled') {
+    const rest = Q.weiter(kopf[0].value, erste[0]); gesamt += rest.length; let i = 0;
+    await Promise.all([0, 1, 2, 3].map(async () => { while (i < rest.length) { const u = rest[i++]; try { await eine(u); } catch (e) { fehler++; } } }));
+    if (fehler > gesamt / 3) throw new Error('unvollständig');
+  }
+  let aus = nurEinmal(l);
+  if (q === 'offen') { const neu = new Map(); aus.sort((a, b) => a.d < b.d ? 1 : -1).forEach(x => { const s = x.k + x.c; if (!neu.has(s)) neu.set(s, x); }); aus = [...neu.values()]; }
+  if (!aus.length) throw new Error('leer');
+  return aus;
+}
+/** Filialen von Edeka und Marktkauf einer Stadt: [{id, n}] */
+function filialenLesen(h) {
+  const l = []; for (const x of h.split('<disclosure-panel').slice(1)) { const n = x.match(/market_name&quot;:&quot;([\s\S]*?)&quot;/), i = x.match(/\/maerkte\/(\d{4,8})\/angebote/), o = x.match(/<address[^>]*>([\s\S]*?)<\/address>/); if (n && i && !l.some(y => y.id === i[1])) l.push({id: i[1], n: klar(n[1]), o: o ? klar(o[1]) : ''}); }
+  return l;
+}
+const staedteLesen = h => [...new Set([...h.matchAll(/\/maerkte\/ballungsgebiete\/([a-z0-9-]+)\//g)].map(m => m[1]))];
+
+/* ---------- Warenkatalog: id|Name|Symbol|Gruppe|Menge|Einheit|Richtwert in Cent ~ passt ~ passt nicht ----------
+   Geprüft wird „Marke Name“ in Kleinbuchstaben, Umlaute als ae/oe/ue/ss. */
+const GRUPPEN = {og: 'Obst & Gemüse', br: 'Brot & Frühstück', mi: 'Milch, Käse & Eier', fl: 'Fleisch & Fisch', vo: 'Vorrat', tk: 'Tiefkühl', sn: 'Süßes & Snacks', ge: 'Getränke', dr: 'Drogerie', ha: 'Haushalt', ti: 'Tier & Baby'};
+const WAREN_ROH = `
+banane|Bananen|🍌|og|1000|g|119 ~ bananen?\\b ~ chips|saft|milch|quetsch|trocken|schoko|brot|joghurt|smoothie|drink
+apfel|Äpfel|🍎|og|1000|g|199 ~ aepfel|tafelaepfel|\\bapfel (rot|elstar|braeburn|jonagold|gala|pink) ~ saft|mus|chips|kuchen|ring|kompott|granat|strudel|tasche
+birne|Birnen|🍐|og|1000|g|249 ~ birnen?\\b ~ dose|saft|abate|led |gluehb|getrocknet|halbe
+orange|Orangen|🍊|og|2000|g|299 ~ orangen\\b ~ saft|nektar|marmelade|limo|schoko|kuchen|tee|drink|bluete|mandarin|tiramisu
+mandarine|Mandarinen|🍊|og|750|g|199 ~ mandarinen|clementinen|satsumas ~ dose|konserve|saft|quark|joghurt|abgetropft
+zitrone|Zitronen|🍋|og|500|g|129 ~ zitronen\\b ~ saft|limonade|tee|kuchen|reiniger|joghurt|gras|\\bduft|backmisch|rolle
+trauben|Trauben|🍇|og|500|g|199 ~ trauben\\b ~ saft|zucker|wein|schoko|rosinen|kern
+erdbeere|Erdbeeren|🍓|og|500|g|299 ~ erdbeeren\\b ~ joghurt|tiefk|konf|quark|schoko|getrock|gefriergetr|\\btk\\b|saft|frucht|mix
+heidelbeere|Heidelbeeren|🫐|og|300|g|279 ~ heidelbeeren|blaubeeren ~ joghurt|tiefk|konf|quark|saft|\\btk\\b|glas|gefrier|getrock|schoko|kultur-?joghurt
+avocado|Avocado|🥑|og|1|st|99 ~ avocados?\\b ~ oel|creme|guac|dip|aufstrich|shampoo|maske|handcreme
+kartoffel|Kartoffeln|🥔|og|2000|g|229 ~ kartoffeln\\b|drillinge ~ suess|chips|salat|puffer|brat|kloss|kroketten|suppe|sticks|ecken|gratin|puree|ofen|schael|stampf|rosmarin|fertig|wedges
+suesskartoffel|Süßkartoffeln|🍠|og|1000|g|199 ~ suesskartoffeln?\\b ~ pommes|chips|fries|suppe|puree
+zwiebel|Zwiebeln|🧅|og|1000|g|129 ~ zwiebeln\\b ~ roest|ringe|brot|mett|suppe|silber|baguette|gewuerfelt|wurst|perl|blumen|granul|lauch|frueh
+knoblauch|Knoblauch|🧄|og|200|g|149 ~ knoblauch\\b ~ brot|baguette|sauce|pulver|butter|granul|dip|wurst|oel|creme|kraeuter|pfeffer|oliven|garnelen|salz|gewuerz|presse
+tomate|Tomaten|🍅|og|500|g|149 ~ (rispen|strauch|roma|cherry|datteln?|cocktail|mini|honig|snack|kirsch|fleisch|pflaumen|cherryrispen)?tomaten\\b ~ gehackt|getrocknet|passiert|geschaelt|stueckig|dose|suppe|mark|sauce|ketchup|ganze|mozz|saft|pesto|oel|kidney|feta|reis|creme|pulpo|thunfisch|hering|makrele|sardine
+gurke|Salatgurke|🥒|og|1|st|69 ~ (salat|bio-|schlangen|mini)gurken?\\b|^gurken?\\b ~ gewuerz|glas|essig|senf|cornichon|gewuerzgurken|snack|salz|relish|eingelegt|maske|topf
+paprika|Paprika|🫑|og|500|g|179 ~ paprika( mix| rot| spitz|mix| tricolore|, )|^(gemuese|spitz|rote |bio )?paprika$|spitzpaprika|gemuesepaprika|paprikaschoten ~ chips|pulver|gewuerz|sauce|edelsuess|creme|gefuellt|dip|frischkaese|salami|wurst|streifen|flips|geroestet|gegrillt|nuss
+moehre|Möhren|🥕|og|1000|g|99 ~ (speise|bio-?|bund|snack)?(moehren|karotten)\\b ~ saft|erbsen|salat|dose|brei|kuchen|suppe|glas|puree|brot
+salat|Kopfsalat / Eisberg|🥬|og|1|st|99 ~ eisbergsalat|kopfsalat|romana ?(salat|herzen)|mini-?romana|salatherzen ~ dressing|mix|geschnitten
+brokkoli|Brokkoli|🥦|og|500|g|129 ~ brok?koli\\b|broccoli ~ tiefk|\\btk\\b|suppe|rahm|auflauf|nugget|gefroren|gemuesemix|roeschen
+zucchini|Zucchini|🥒|og|500|g|119 ~ zucchini\\b ~ gegrillt|puffer|antipasti|nudeln|suppe
+champignon|Champignons|🍄|og|400|g|169 ~ champignons?\\b ~ dose|glas|rahm|konserve|geschnitten|suppe|sauce|gefuellt|scheiben|abgetropft|\\btk\\b|backteig|pizza|1\\. wahl
+ingwer|Ingwer|🫚|og|250|g|99 ~ ^(bio |speise)?-?ingwer$ ~ tee|shot|saft|keks
+toast|Toastbrot|🍞|br|500|g|79 ~ (butter|vollkorn|weizen|american|super|sandwich|mehrkorn|dreikorn|golden|buttermilch)[ -]?toast|toastbrot|^toast\\b ~ kaese|schmelz|toaster|broetchen|schinken|hawaii|geschmack
+brot|Brot (geschnitten)|🍞|br|500|g|129 ~ (misch|vollkorn|roggen|bauern|mehrkorn|korn|dinkel|krusten|schwarz|eiweiss|land|sonnenblumen|kuerbiskern|weizen|saaten|protein|haus)[a-z-]*brot\\b|pumpernickel ~ knaecke|back|aufstrich|abend|broetchen|toast|messer|mischung|chips|butter
+broetchen|Brötchen zum Aufbacken|🥖|br|450|g|79 ~ (aufback|weizen|baguette|bauern|mehrkorn|roggen|laugen|ofen|krusten|kaiser|sonntags|knack|frische)[ a-z-]*(broetchen|semmeln|brezeln) ~ milch|burger|mett|hot|rosinen|schoko|frikadelle|toast
+nudeln|Nudeln|🍝|vo|500|g|79 ~ spaghetti\\b|penne\\b|fusilli|\\bnudeln\\b|farfalle|spirelli|rigatoni|makkaroni|bandnudeln|\\bpasta\\b ~ sauce|gericht|bolognese|carbonara|instant|sugo|salat|auflauf|mac|suppe|pfanne|snack|asia|mie|gefuellt|linsen|kichererbsen|reis|cup|frisch|pesto|gericht|\\bmit\\b|glasnudel|tiefk|schoko|konjak|gebraten|zucchini|creme|\\bin\\b|geschirr|topf|teller
+reis|Reis|🍚|vo|1000|g|149 ~ (langkorn|basmati|parboiled|spitzen|jasmin|risotto|natur|duft|sushi|kochbeutel|milch)[ -]?reis\\b|^reis\\b ~ milchreis mit|dessert|waffel|gericht|fertig|drink|express|topping|minute|becher|vanille|zimt|schoko|muellermilch|kokos|pfanne|express|snack
+mehl|Weizenmehl|🌾|vo|1000|g|59 ~ weizenmehl|^mehl\\b ~ vollkorn|mandel|kokos|panier|tortilla
+zucker|Zucker|🍚|vo|1000|g|89 ~ (raffinade|fein|kristall|weiss|ruebe?n|haushalts)[ a-z-]*zucker|^zucker\\b ~ puder|vanill|gelier|braun|wuerfel|ohne|rohr|watte|kokos|trauben|hagel|frei|reduziert|ersatz|\\brohr
+salz|Salz|🧂|vo|500|g|29 ~ (jod|speise|tafel|meer|stein|siede)[ a-z-]*salz\\b|geschirr ~ brezel|butter|stange|spuelm|regenerier|karamell|erdnu|cracker|maschinen|chips|gebaeck|nuss|kern|mandel|bad|auftau|streu|waffel
+haferflocken|Haferflocken|🥣|br|500|g|69 ~ haferflocken ~ keks|schoko|riegel|drink|brot
+muesli|Müsli|🥣|br|750|g|229 ~ muesli ~ riegel|joghurt|schale|drink|fries|erdnuss
+cornflakes|Cornflakes|🥣|br|500|g|149 ~ corn ?flakes ~ schoko|riegel|panier
+marmelade|Marmelade|🍓|br|450|g|149 ~ konfituere|marmelade|fruchtaufstrich ~ glas leer|gelierzucker|kuchen
+nusscreme|Nuss-Nougat-Creme|🍫|br|400|g|199 ~ nuss-? ?nougat|nutella|nusspli|haselnuss-?creme|schokocreme ~ eis|riegel|waffel|b ready|biscuit|keks|croissant|kugel|praline|tafel|protein|marzipan|gebaeck|muffin|pudding|berliner|\\bgo\\b|ei\\b|hoernchen
+honig|Honig|🍯|br|500|g|349 ~ honig\\b ~ melone|tomate|senf|muesli|nuss|bonbon|lebkuchen|tee|drink|whisk|shampoo|brust|duft|huhn|marinade|bbq|dusch|likoer|creme|wein|salz|milch|tortell
+oel|Speiseöl|🫒|vo|1000|ml|159 ~ (sonnenblumen|raps|speise|pflanzen|brat)oel ~ kern|creme|thunfisch|makrele|spray|\\bin\\b|tomaten|sardine
+olivenoel|Olivenöl|🫒|vo|750|ml|599 ~ olivenoel ~ \\bin\\b|\\bmit\\b|thunfisch|seife|creme|sardine|antipasti|chips|dusch|shampoo|cracker|margarine|butter|streich
+essig|Essig|🍶|vo|750|ml|79 ~ (tafel|weinbrand|apfel|branntwein|kraeuter|weisswein|rotwein)[ -]?essig ~ reiniger|essenz|chips|gurk|creme|zwiebel
+tomatenmark|Tomatenmark|🥫|vo|200|g|69 ~ tomatenmark ~ 
+tomatendose|Tomaten (Dose/passiert)|🥫|vo|400|g|49 ~ (gehackte|passierte|geschaelte|stueckige|ganze)[ a-z-]*tomaten|passata|tomaten (gehackt|passiert|stueckig|geschaelt) ~ sugo|sauce|getrocknet
+kidney|Kidneybohnen|🫘|vo|400|g|59 ~ kidney-?bohnen ~ chili|salat|eintopf
+mais|Mais (Dose)|🌽|vo|300|g|69 ~ gemuesemais|zuckermais|goldmais|sonnenmais|mais\\b ~ chips|waffel|flips|kolben|snack|popcorn|kidney|griess|staerke|tortilla|mehl|thunfisch|salat|nachos|gebaeck|cracker|frisch|baby|knabber|brot|taco|gebaeck|mix
+thunfisch|Thunfisch (Dose)|🐟|vo|195|g|109 ~ thunfisch\\b ~ pizza|salat|steak|creme|katze|wrap|sushi|tatar|aufstrich|snack|brotaufstrich|pasta|\\btk\\b|kaese|sandwich|baguette|felix|whiskas|vegan|dip|\\btopic|gigante
+ketchup|Ketchup|🍅|vo|500|ml|149 ~ ketchup ~ chips|snack|flips
+mayo|Mayonnaise|🥚|vo|500|ml|179 ~ mayonnaise|\\bmayo\\b ~ salat|thunfisch|chips|hering
+senf|Senf|🌭|vo|200|ml|59 ~ senf\\b ~ gurk|hering|sauce|dressing|rouladen|honig|eier|kruste|braten|filet|brezel|cracker|matjes|frikadelle|steak|ei\\b
+bruehe|Gemüsebrühe|🍲|vo|120|g|129 ~ bruehe\\b|bouillon ~ fertig|suppentopf|wurst|bohne
+milch|Milch|🥛|mi|1000|ml|99 ~ (voll|h-|weide|frische|haltbare|fettarme|alpen|land|heu|frisch|bio-?|protein)[ a-z0-9,%-]*milch\\b|^milch\\b ~ butter|kokos|mandel|hafer|soja|reis|schoko|kondens|dose|laktosefrei|kakao|schnitte|pulver|kaffee|joghurt|kefir|dessert|creme|getraenk|shake|eis|ziege|schaf|bonbon|koerper|kaese|mozzarella|sauer|dick|banane|erdbeer|quark|likoer|butterkeks|vanille|brot|condensed|tafel|sahne|lotion|reinigung|muellermilch|geschmack|broetchen
+hafermilch|Haferdrink|🌾|mi|1000|ml|99 ~ hafer-?(drink|milch) ~ barista|kakao|schoko|vanille|banane
+butter|Butter|🧈|mi|250|g|149 ~ (marken|suessrahm|sauerrahm|weide|irische|mild|deutsche)[a-z -]*butter\\b|^butter\\b|kerrygold (original|butter|ungesalzen) ~ keks|milch|kraeuter|toast|erdnuss|gebaeck|croissant|hoernchen|koerper|streichzart|mit rapsoel|brezel|schmalz|spekulatius|mandel|nuss|kuchen|koch|back|zubereitung|geschmack|stollen|bohnen|butterkaese|chicken|laktosefrei|blaetterteig|body|gipfel|spritz
+margarine|Margarine|🧈|mi|500|g|119 ~ margarine|\\brama\\b|lätta|laetta|becel|sanella ~ cremefine|kochcreme|culinaire
+eier|Eier (10 Stück)|🥚|mi|10|st|199 ~ \\beier\\b|(freiland|bio-?|bodenhaltungs?|huehner|frische)-?eier ~ likoer|nudeln|salat|schoko|ostern|spaetzle|gefuellt|gekocht|bunt|farbe|kocher|ueberrasch|pfann|waffel|stich|hering|senf
+joghurt|Joghurt Natur|🥣|mi|500|g|79 ~ (natur-?|griechischer |fettarmer |cremiger |milder |sahne)[ a-z]*joghurt|joghurt (natur|mild|pur|griechischer)|naturjoghurt ~ frucht|erdbeer|drink|honig|vanille|dressing|schoko|muesli|dip|kirsch|pfirsich|hafer|soja|kokos|tzatziki|eis|protein|gums|pflanz|vegan
+fruchtjoghurt|Fruchtjoghurt|🍓|mi|500|g|99 ~ (frucht|erdbeer|kirsch|vanille|pfirsich|sahne|rahm)[ a-z-]*joghurt|joghurt[ a-z]* (erdbeer|frucht|kirsch|vanille|pfirsich|himbeer)|almighurt ~ fruchtzwerge|drink|eis|riegel|schoko|gums|muesli|getrocknet|natur|bonbon|tafel
+quark|Quark|🥣|mi|500|g|119 ~ (speise|mager)?quark\\b ~ baellchen|kuchen|dessert|kraeuter|erdbeer|frucht|creme|stollen|tasche|vanille|protein|broetchen|mit |strudel|himbeer|keul|ini
+sahne|Schlagsahne|🥛|mi|200|g|89 ~ (schlag|frische )-?sahne|^sahne\\b|schlagsahne ~ sprueh|joghurt|likoer|torte|sauce|hering|steif|kaese|festiger|pudding|bonbon|vegan|kaffee|geschnetz|vollmilch|eis
+schmand|Schmand / Crème fraîche|🥣|mi|200|g|69 ~ schmand|creme fraiche|saure sahne ~ kuchen|kraeuter|flamm|chips
+frischkaese|Frischkäse|🧀|mi|200|g|109 ~ frischkaese|philadelphia|miree ~ torte|gefuellt|ravioli|brot|taler|dip|milka|vegan
+kaese|Käse in Scheiben|🧀|mi|250|g|189 ~ (gouda|emmentaler|edamer|butterkaese|tilsiter|maasdamer|leerdammer)|schnittkaese|kaesescheiben|kaeseaufschnitt ~ gerieben|reibe|streukaese|salami|vegan|sandwich|toast|snack|cracker|wuerfel|schmelz|pizza|stueck|ziege|chips|schaf|wurst|burger|gebaeck|stange|panier|baellchen|gebrieben
+reibekaese|Geriebener Käse|🧀|mi|200|g|169 ~ gerieben(er|e|)\\b.*|reibekaese|streukaese|pizzakaese|kaese gerieben ~ parmes|padano|grana|hartkaese|vegan|apfel|kartoffel|mandel|nuss|pecorino|zitrone|knoblauch|meerrettich
+mozzarella|Mozzarella|🧀|mi|125|g|79 ~ mozzarella ~ gerieben|sticks|pizza|panini|tomaten|baguette|gefuellt|snack|tortelloni|gnocchi|vegan|burger|schnitzel|salat|teig|buffel|bueffel|di bufala|flammk|streif|ravioli
+feta|Feta / Hirtenkäse|🧀|mi|200|g|149 ~ \\bfeta\\b|hirtenkaese|salakis|patros ~ creme|oliven|gefuellt|gewuerfelt|dip|wuerfel|tasche|vegan|\\bmit\\b|spinat|burek|pide|salat|krainer
+hack|Hackfleisch|🥩|fl|500|g|449 ~ hackfleisch|rinderhack|schweinehack|\\bhack\\b ~ vegan|vegetar|like|sauce|baellchen|gewuerz|topf|braten|pflanz|soja|erbsen|wurzer|steak|puten|veg|suppe|nudel
+haehnchen|Hähnchenbrust|🍗|fl|600|g|599 ~ haehnchen-?(brust|innen)[ a-z-]*|haehnchenbrustfilet ~ aufschnitt|hauchzart|wurst|nugget|geraeuch|gebrat|gegart|in scheiben|salat|snack|paniert|schnitzel|curry|minuten|gewuerz|streifen gebr|hauch|spiess|gefuellt|\\bbrustscheiben|delikatess|vegan|trocken|pfanne|wrap|baguette|sandwich
+lachs|Lachsfilet|🐟|fl|250|g|499 ~ lachsfilets?\\b|lachs-?(filet|portion) ~ geraeuchert|raeucher|kasseler|schinken|burger|katze|sahne|creme|spinat|pfanne|wuerfel|gratin|blaetterteig|stremel|graved|alaska|pastete|salat|seelachs
+fischstaebchen|Fischstäbchen|🐟|tk|450|g|249 ~ fischstaebchen ~ vegan|vegetar|burger
+salami|Salami|🥓|fl|200|g|189 ~ salami\\b ~ pizza|baguette|snack|vegan|piccolini|sticks|mini|kaese|flammk|vegetar|panini|brot|cabanossi|croissant|stange|chips|taler|bifi|steinofen|mühlen|sandwich|style|wheaty|aufschnitt
+schinken|Kochschinken|🥓|fl|200|g|199 ~ (koch|hinter|form|delikatess|vorder|saftig)[ a-z-]*schinken\\b ~ nudel|pizza|baguette|wuerfel|wurst|vegan|toast|roh|vegetar|schwarzw|salat|kaese|croissant|kruste|schinkenbraten
+speck|Speckwürfel|🥓|fl|250|g|199 ~ speck-?wuerfel|schinken-?wuerfel|bacon-?wuerfel|baconwuerfel ~ vegan|vegetar
+wuerstchen|Wiener Würstchen|🌭|fl|400|g|299 ~ wiener\\b|wuerstchen|bockwurst|frankfurter ~ vegan|vegetar|schlafrock|kranz|kaffee|walzer|snack|dose|glas|mini|kaese|hund|kartoffel|katze|eintopf|suppe|boden|sauce|schnitzel|gruene
+pommes|Pommes|🍟|tk|1000|g|229 ~ pommes|backofen ?frites ~ suess|chips|sauce|snack|gewuerz|salz|dino|flips|sticks|gemuese|schneider
+pizza|Tiefkühlpizza|🍕|tk|350|g|249 ~ (steinofen|holzofen|ristorante|stein|salami|tk|tradizionale|die ofenfrische|unsere natur|big city|margherita|speciale|mozzarella)[ a-z-]*pizza|pizza (salami|margherita|speciale|mozzarella|tonno|hawaii|prosciutto|funghi|spinaci|thunfisch|verdura|4|vier|diavolo)|dr\\.? oetker (ristorante|die ofenfrische|tradizionale)|wagner (big|steinofen|original|die backfrische) ~ teig|snack|broetchen|sauce|gewuerz|baguette|flammk|kaese\\b|schneider|mini|piccolini|chips|stein$|cracker|schnecke|dog|cup|kuchen|tasche|suppe
+spinat|Rahmspinat|🥬|tk|450|g|139 ~ (rahm|blatt)?-?spinat\\b ~ gnocchi|tortell|pizza|lachs|tasche|baby|ravioli|feta|ricotta|schupf|lasagne|maultasche|burek|quiche|kaese|pide|borek|nugget|pelmeni
+tkgemuese|Buttergemüse / Gemüsemix|🥦|tk|750|g|199 ~ (butter|pfannen|kaiser|suppen|sommer|wok|asia|rahm)[ -]?gemuese|gemuese-?(mix|pfanne|mischung) ~ maultasche|chips|konserve|reis|haehnchen|glas|dose|frites|snack|bruehe|gyoza
+eis|Eis (Becher)|🍨|tk|900|ml|299 ~ (vanille|schoko|erdbeer|sahne|familien|eis|cremissimo)[ a-z-]*eis\\b|eiscreme|cremissimo|landliebe eis ~ kaffee|tee|maschine|wuerfel|reis\\b|waffel|schokolinsen|preis|hoernchen|konfekt|stiel|riegel|bergsalat|mix|likoer|weiss|sandwich|protein
+schokolade|Schokolade (Tafel)|🍫|sn|100|g|129 ~ schokolade\\b|\\bmilka\\b|ritter sport|tafelschokolade|alpenmilch ~ heiss|trink|keks|eis|pudding|riegel|kuchen|likoer|drink|pralin|getraenk|osterh|weihn|figur|mousse|dragee|banane|croissant|creme|zarte momente|nuss-|kugel|broetchen|waffel|mandeln|loeffel|snack|nikol|brezel|kakao|herzen|linsen|joghurt|dessert|cookie|philadelphia|adventsk|dose|bonbon|lebkuch|muffin|fondue|wuerfel|kuvert|block|back|toffee|spritz|muellermilch|milbona alpenmilch
+chips|Chips|🥔|sn|150|g|129 ~ chips\\b|chipsfrisch|crunchips|pringles|stapelchips ~ gemuese|tortilla|linsen|banane|kokos|nacho|protein|mais|apfel|cookie|schoko|lauch|kichererb|brot|holz|fish|raeucher|salsa|pita|shrimps|krabben|tomatenchips|poppadom|raffinierte|rote bete
+kekse|Kekse|🍪|sn|300|g|149 ~ \\bkekse?\\b|butterkeks|cookies|leibniz|prinzenrolle|doppelkeks ~ eis|teig|riegel|hund|dose$|glueck|backmisch|ausstech|katze|baby|protein|crunch|creme$|cookie dough|aufstrich
+gummi|Fruchtgummi|🍬|sn|200|g|99 ~ fruchtgummis?|haribo|gummibaer|katjes|trolli|weingummi ~ vitamin|handsch|hustenb|calcium
+nuesse|Erdnüsse / Nüsse|🥜|sn|200|g|149 ~ erdnuesse|erdnuss-?kerne|nussmix|nuss-? ?mix|cashew(kerne|s)\\b|studentenfutter ~ schoko|flips|creme|butter|riegel|eis|mus|nougat|drink|keks|locken|wasabi|dragee|sauce|m&m
+wasser|Mineralwasser (6 × 1,5 l)|💧|ge|9000|ml|174 ~ mineralwasser|sprudel\\b|(stilles|medium|classic|natuerliches)[ a-z]* ?(mineral)?wasser ~ \\+|mit geschmack|zitrone|koch|badezusatz|flavou?r|aroma|himbeere|spender|sprudler|apfel|gurke
+cola|Cola|🥤|ge|1500|ml|139 ~ \\bcola\\b|coca-? ?cola|\\bpepsi\\b ~ gummi|schnaps|bonbon|kracher|whisk|rum\\b|mix$|flaschen haribo|eis|fanta oder$|dose haribo|jack|lutsch|sirup|vodka|korn
+limo|Limonade|🥤|ge|1500|ml|89 ~ limonade|\\bfanta\\b|\\bsprite\\b|orangenlimo|zitronenlimo ~ schwip|gummi|sirup|cola|bonbon|eis|tonic|gin|wodka|vodka|bier
+apfelsaft|Apfelsaft|🧃|ge|1000|ml|129 ~ apfelsaft ~ schorle|essig|kirsch|punsch|gelee
+osaft|Orangensaft|🧃|ge|1000|ml|199 ~ orangensaft|orangen-?direktsaft ~ nektar|limo|sirup|sekt|campari|multi
+eistee|Eistee|🧊|ge|1500|ml|119 ~ eistee|ice ?tea ~ pulver|gummi|likoer|vodka|long island|granulat|sirup
+energy|Energydrink|⚡|ge|250|ml|89 ~ energy ?-?drink|red bull|\\bmonster\\b|rockstar energy ~ gel|riegel|gummi|pulver|shot|vodka
+kaffee|Kaffee (gemahlen)|☕|ge|500|g|599 ~ (filter|roest|crema|gemahlener|bohnen|melitta|jacobs|dallmayr|tchibo|eduscho)[ a-z-]*(kaffee|kroenung|prodomo|bohnen|auslese|crema)\\b|kaffee gemahlen ~ ganze bohnen|kaffeebohnen|caffe crema|pads?\\b|kapsel|loeslich|instant|weisser|becher|tasse|drink|milch|likoer|eis|maschine|latte|cappuccino|kaffeefilter|tabs|filtertuet|creamer|getraenk|muehle|classic mild 3|schoko|bueffel|sahne|3in1|2in1|gold
+tee|Tee|🍵|ge|40|g|99 ~ (kraeuter|pfefferminz|fruechte|schwarz|gruen|kamillen|fenchel|rooibos|ingwer|earl)[ a-z-]*tee\\b|teebeutel ~ eistee|ei\\b|licht|tasse|drink|kanne|glas|likoer|kombucha|pulver
+bier|Bier (Kasten 20 × 0,5 l)|🍺|ge|10000|ml|1299 ~ \\bpils(e?ner)?\\b|\\bbier\\b|export\\b|\\bhelles\\b|weissbier|krombacher|bitburger|veltins|warsteiner|becks|hasseroeder|radeberger|paulaner|oettinger ~ teig|schinken|wurst|brot|glas|gulasch|shampoo|cola|alkoholfrei|radler|limo|kaese|senf|knacker|spezi|bierfass
+wein|Wein|🍷|ge|750|ml|299 ~ (rot|weiss|rose)-?wein\\b|merlot|riesling|grauburgunder|dornfelder|chardonnay|primitivo|tempranillo ~ gluehwein|essig|gummi|sauce|hefe|alkoholfrei|schorle|weinpaket|rinder|creme|braten|glas|gulasch|kaese|sekt|frizz|sauerkraut|salami|hering|sprizz|entrecote
+klopapier|Toilettenpapier|🧻|dr|10|st|395 ~ toilettenpapier|klopapier|toilettentissue ~ feucht|halter|staender|reiniger
+kuechenrolle|Küchenrolle|🧻|ha|4|st|249 ~ kuechenrollen?|kuechentuecher|haushaltsrolle|zewa wisch ~ halter|staender|alu
+taschentuch|Taschentücher|🤧|dr|30|st|199 ~ taschentuecher|\\btempo\\b ~ box|feucht|toilett|kuechen|kosmetik
+zahnpasta|Zahnpasta|🪥|dr|125|ml|99 ~ zahn(pasta|creme|gel) ~ buerste|spuel|kinder|prothes|haft|junior|dose
+duschgel|Duschgel|🚿|dr|300|ml|99 ~ dusch(gel|e|bad|creme)?\\b|cremedusch|duschgel ~ vorhang|kopf|gutschein|schaumbad|matte|stange|abzieher|korb|haube|kabine|armatur|haltegriff|schlauch|system|hocker|regal|tuch
+shampoo|Shampoo|🧴|dr|300|ml|129 ~ shampoo\\b ~ trocken|hund|auto|teppich|baby|katze|tier|festes
+seife|Handseife|🧼|dr|500|ml|99 ~ (fluessig|hand|creme)-?seife|handwasch ~ spender|nachfuellbeutel gross|no-?touch|buerste
+deo|Deo|🧴|dr|150|ml|149 ~ \\bdeo\\b|deodorant|deospray|antitranspirant ~ stein|wc|raum|schuh|duschgel
+waschmittel|Waschmittel|🧺|ha|20|st|399 ~ (voll|color|fein|fluessig|universal|bunt)?waschmittel|waschpulver|\\bpersil\\b|\\bariel\\b|\\bspee\\b|\\blenor\\b.*wasch|weisser riese|waschgel ~ hygiene|tablett reini|weichsp|entfaerb|maschinen|wollwasch|duftperl|hand$
+spuelmittel|Spülmittel|🧽|ha|500|ml|89 ~ spuelmittel|\\bpril\\b|\\bfairy\\b|handspuel ~ tabs|maschinen|klarspuel|caps|all in|platinum|geschirrreiniger|salz|platin|power
+spueltabs|Spülmaschinentabs|🧽|ha|40|st|349 ~ (geschirr|spuel|maschinen)[ a-z-]*(tabs|caps)|\\bsomat\\b|finish (quantum|ultimate|power|all) ~ tabs all in|pfleger|klarspuel|salz|deo|reiniger ?gel|wasch|fairy konzentrat
+muellbeutel|Müllbeutel|🗑️|ha|20|st|129 ~ muellbeutel|muellsaecke|abfallbeutel ~ kosmetik|bio-?muell|hund|eimer
+putzmittel|Allzweckreiniger|🧽|ha|1000|ml|129 ~ (allzweck|universal|neutral|haushalts)[ -]?reiniger|\\bajax\\b|meister proper|der general ~ tuecher|glas|bad|wc|teppich|backofen|schwamm|pistole
+windeln|Windeln|👶|ti|40|st|599 ~ windeln?\\b|pampers|babydream ~ feucht|eimer|schwimm|unterlagen|beutel|wipes|inkontinenz
+feuchttuch|Feuchttücher (Baby)|👶|ti|80|st|99 ~ (baby-?)?feuchttuecher ~ toilett|boden|allzweck|moebel|brillen|kosmetik|glas|hygiene|bildschirm|swiffer
+katzenfutter|Katzenfutter nass|🐱|ti|1200|g|349 ~ katzen-?(futter|nahrung|nass)|whiskas|\\bfelix\\b|\\bsheba\\b|kitekat|\\bcat\\b.*(nass|futter|gelee) ~ trocken|snack|streu|milch|sticks|crunch|dreamies|temptations|kissen|fiitz|broet
+hundefutter|Hundefutter|🐶|ti|800|g|149 ~ hunde-?(futter|nahrung|nass)|pedigree|\\bcesar\\b|frolic|\\brinti\\b ~ snack|kau|stick|dentastix|leckerli|bett|salat|dressing|matte|biskuit|trocken|spielzeug
+`;
+const falten = t => String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'´`®™*]/g, '').replace(/[^a-z0-9%&+.,\- ]/g, ' ').replace(/\s+/g, ' ').trim();
+const WAREN = {};
+// Frisches Obst und Gemüse: alles Verarbeitete ausschließen
+const OG_NEIN = /saft|smoothie|joghurt|muesli|schoko|\beis\b|mus\b|kuchen|haribo|junior|brei|rotkohl|sahne|riegel|nektar|sirup|\btee\b|dressing|pesto|gnocchi|schupfnudel|ravio|tortell|aufstrich|sortiment|baguette|aufschnitt|filet|rolle|ritter sport|kania|dose|konserve|\btk\b|gewuerz|reiniger|duft|kerze|dusch|shampoo|fruehlingsrolle|suelze|variation|gefuellt|mucci|gourmet|kapern|bake|tofu|tiefgefr|burrito|limo|drink|gin\b|likoer|vodka|aroma/;
+/** Welche Warengruppen von ALDI Süd zu welchen eigenen Gruppen passen */
+const ERLAUBT = {og: '', br: 'br vo', mi: 'mi', fl: 'fl tk', vo: 'vo br fl', tk: 'tk', sn: 'sn', ge: 'ge', dr: 'dr ha', ha: 'ha dr', ti: 'ti dr'};
+for (const z of WAREN_ROH.trim().split('\n')) {
+  const [kopf, ja, nein] = z.split(' ~ '), [id, n, i, g, m, e, r] = kopf.split('|');
+  WAREN[id] = {id, n, i, g, m: +m, e, r: +r, ja: new RegExp('(?<![a-z])(?:' + ja + ')'), nein: nein ? new RegExp(nein) : null};
+}
+
+/* ---------- Preisvergleich ---------- */
+let P = [];            // alle geladenen Preise
+const merk = new Map(); // Artikel -> passende Preise
+/** Neue Preise übernehmen. quellen = {name: {z, l}} */
+function preiseSetzen(quellen) {
+  P = []; merk.clear();
+  for (const q of Object.values(quellen)) for (const x of q.l) { x.f = falten(x.b + ' ' + x.n); P.push(x); }
+}
+const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
+const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander
+/** Textsuche: ganze Wörter zuerst („milka“ soll nicht „Milkana“ finden), sonst auch Wortteile */
+function textSuche(t, l) {
+  const q = woerter(t); if (!q.length) return []; const r = q.map(w => new RegExp('(?<![a-z0-9])' + w.replace(/[.+]/g, '\\$&') + '(en|er|n|s|e)?(?![a-z0-9])')), g = l.filter(x => r.every(r => r.test(x.f)));
+  return g.length ? g : l.filter(x => q.every(w => x.f.includes(w)));
+}
+/** Alle Preise, die zu einem Listeneintrag passen (alle Läden, ohne Datum) */
+function treffer(a) {
+  const s = a.w ? 'w' + a.w : a.c ? 'c' + a.c : 't' + falten(a.t); let l = merk.get(s); if (l) return l;
+  if (a.w) {
+    const w = WAREN[a.w]; l = P.filter(x => (!x.g || ERLAUBT[w.g].includes(x.g)) && w.ja.test(x.f) && !(w.nein && w.nein.test(x.f)) && !(w.g === 'og' && OG_NEIN.test(x.f)));
+    if (['og', 'sn', 'br', 'fl'].includes(w.g)) l = l.filter(x => x.e !== 'ml');
+    const klein = /^(bier|wasser|katzenfutter|hundefutter|energy)$/.test(w.id) ? .05 : .2;
+    // Unplausibles raus: Grundpreis weit weg vom Üblichen heißt fast immer, dass es ein anderes Produkt ist
+    l = l.filter(x => { const p = x.p || x.x; if (x.m && gleichE(x.e, w.e)) { if (x.m < w.m * klein) return false; const v = p / x.m / (w.r / w.m); return v > .3 && v < 8; } return p > w.r * .35 && p < w.r * 4; });
+  } else {
+    l = textSuche(a.t, P);
+    if (a.c) { const g = P.filter(x => x.c === a.c); if (g.length) l = [...new Set([...g, ...l])]; }
+  }
+  merk.set(s, l); return l;
+}
+const gilt = (x, tag) => (!x.v || x.v <= tag) && (!x.t || x.t >= tag);
+const zuzahlen = (x, app) => app && x.x ? (x.p ? Math.min(x.p, x.x) : x.x) : x.p;
+/** Gewünschte Menge eines Eintrags: {m, e}; ohne Angabe einfach eine Packung */
+const wunsch = a => a.w ? {m: WAREN[a.w].m * a.q, e: WAREN[a.w].e} : {m: 0, e: ''};
+/** Wie viele Packungen braucht man? Fehlt am Ende höchstens eine Viertelpackung, reicht es trotzdem. */
+function packungen(x, a) {
+  const w = wunsch(a); if (!w.m || !x.m || !gleichE(x.e, w.e)) return a.q;
+  return Math.max(1, Math.ceil(w.m / x.m - .2501));
+}
+const mitte = l => { const s = [...l].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : 0; };
+/** Was kostet der Eintrag normalerweise, wenn ein Laden keinen Preis zeigt? */
+function schaetzung(a) {
+  // Je Laden der günstigste Normalpreis, davon die Mitte: so wird ein Laden ohne Daten weder bevorzugt noch benachteiligt
+  const l = treffer(a), je = {}; for (const x of l) if (!x.a && x.p) { const p = x.p * packungen(x, a); if (!je[x.k] || p < je[x.k]) je[x.k] = p; }
+  const fest = Object.values(je); if (fest.length) return mitte(fest);
+  if (a.w) return WAREN[a.w].r * a.q;
+  const alt = l.filter(x => x.s).map(x => x.s * packungen(x, a)); if (alt.length) return mitte(alt);
+  return l.length ? Math.round(mitte(l.map(x => (x.p || x.x) * packungen(x, a))) * 1.25) : 0; // nur Angebote bekannt: der Normalpreis liegt darüber
+}
+const gleicherArtikel = (e, a) => a.w ? e.w === a.w : a.c && e.c ? e.c === a.c : !e.w && falten(e.t) === falten(a.t);
+/** Alle Preise eines Eintrags in einem Laden, günstigster zuerst: [{p gesamt, st Packungen, x Preis}] */
+function preiseIn(a, k, o) {
+  const eig = (o.eigene || []).filter(e => e.k === k && gleicherArtikel(e, a)).map(e => ({...e, eigen: 1}));
+  let l = treffer(a).filter(x => x.k === k && gilt(x, o.tag) && zuzahlen(x, o.app)); if (eig.length) l = l.filter(x => !x.d).concat(eig);
+  return l.map(x => { const st = packungen(x, a); return {p: zuzahlen(x, o.app) * st, st, x}; }).sort((x, y) => x.p - y.p || (y.x.m || 0) - (x.x.m || 0));
+}
+/** Bester Preis in einem Laden: {p, st, x} echt, {p, ca} geschätzt oder null. `stattdessen` = teureres echtes Angebot */
+function besterPreis(a, k, o) {
+  const [b] = preiseIn(a, k, o), ca = schaetzung(a); if (!b) return ca ? {p: ca, ca: 1} : null;
+  // Zeigt der Laden nur ein teureres Markenangebot, hat er trotzdem die einfache Variante im Regal (von ALDI Süd ist das ganze Sortiment bekannt)
+  if (a.w && k !== 'sued' && b.x.a && ca && b.p > ca * 1.15) return {p: ca, ca: 1, stattdessen: b};
+  return b;
+}
+/** Vergleicht eine Liste in allen Läden: {laeden: [...], mix: {1: ..., 2: ..., 3: ...}, ohne: [...]} */
+function vergleichen(liste, laeden, o) {
+  const ohne = [], tab = []; 
+  for (const a of liste) { const r = {}; for (const k of laeden) r[k] = besterPreis(a, k, o); if (Object.values(r).some(Boolean)) tab.push({a, r}); else ohne.push(a); }
+  const plan = ks => {
+    let p = 0, ca = 0; const je = {}; ks.forEach(k => je[k] = []);
+    for (const {a, r} of tab) {
+      let b = null, bk = null; for (const k of ks) { const q = r[k]; if (q && (!b || q.p < b.p || (q.p === b.p && b.ca && !q.ca))) { b = q; bk = k; } }
+      p += b.p; if (b.ca) ca += b.p; je[bk].push({a, ...b});
+    }
+    return {ks, p, ca, echt: tab.length - Object.values(je).flat().filter(x => x.ca).length, je, n: ks.filter(k => je[k].length).length};
+  };
+  const besser = (x, y) => !y || x.p < y.p || (x.p === y.p && (x.n < y.n || (x.n === y.n && x.echt > y.echt)));
+  const einzeln = laeden.map(k => plan([k])).sort((x, y) => x.p - y.p || y.echt - x.echt), mix = {1: einzeln[0]};
+  for (const g of [2, 3]) { let b = mix[g - 1]; const geh = (i, ks) => { if (ks.length === g) { const p = plan(ks); if (besser(p, b)) b = p; return; } for (let j = i; j < laeden.length; j++) geh(j + 1, [...ks, laeden[j]]); }; if (tab.length > 1) geh(0, []); mix[g] = b; }
+  return {laeden: einzeln, mix, ohne, anzahl: tab.length};
+}
+
+/* ---------- Kassenbon lesen (läuft ganz auf dem Gerät, das Foto wird nirgends hochgeladen) ---------- */
+const BON_LADEN = [[/kaufland/i, 'kauf'], [/marktkauf/i, 'markt'], [/netto/i, 'netto'], [/penny/i, 'penny'], [/\blidl\b/i, 'lidl'], [/e\s?center|edeka/i, 'edeka'], [/aldi\s*s[uü]d|aldi\s*gmbh.*s[uü]d/i, 'sued'], [/aldi\s*nord/i, 'nord'], [/\baldi\b/i, 'aldi']];
+const BON_ENDE = /^\W*(?:summe|gesamt|total|zu zahlen|betrag|zwischensumme|endsumme|sum\b|bar\b|karte|ec-|girocard|kartenzahlung|gegeben|r[uü]ckgeld|mwst|steuer)/i;
+const BON_NICHT = /pfand|leergut|rabatt|coupon|gutschein|nachlass|preisvorteil|lidl plus|payback|ersparnis|storno|treuepunkt|tragetasche|^\W*(?:eur|€|tel|ust|datum|bon|kasse|filiale|str\.)\b/i;
+const BON_PREIS = /(-?\s?\d{1,3}\s?[.,]\s?\d{2})\s*(?:€|EUR)?\s*(?:[A-Ea-e12]|AW|BW|4|8)?\s*\*?\s*$/;
+/** Zeilen eines Bons -> {k: Laden oder '', l: [{n, p}]}, p = Preis je Stück in Cent */
+function bonZerlegen(zeilen) {
+  const alles = zeilen.join('\n'), k = (BON_LADEN.find(([r]) => r.test(alles)) || [])[1] || '', l = []; let vor = null;
+  const geld = s => Math.round(parseFloat(s.replace(/\s/g, '').replace(',', '.')) * 100);
+  for (let z of zeilen) {
+    z = z.replace(/[|_~»«]/g, ' ').replace(/\s+/g, ' ').trim(); if (!z) continue;
+    if (BON_ENDE.test(z) && l.length) { if (/zwischensumme/i.test(z)) continue; break; }
+    // „2 x 0,99“ / „3 Stk x 1,29“ / „0,532 kg x 1,99 EUR/kg“ als eigene Zeile
+    const m = z.match(/^(\d{1,2}(?:[.,]\d{1,3})?)\s*(kg|stk\.?|st\.?|stück)?\s*[x×*]\s*(\d{1,3}\s?[.,]\s?\d{2})(?!\d)/i);
+    if (m) {
+      const nach = z.slice(m[0].length).replace(/^\s*(?:€|eur)?(?:\/\s?kg)?\s*/i, ''), r = nach.match(/^([^\d].*?[a-zäöüß]{2}.*?)\s+(-?\d{1,3}\s?[.,]\s?\d{2})/i), s = {p: geld(m[3]), kg: /kg/i.test(z)};
+      if (r) l.push({n: r[1].trim(), ...s}); // Menge und Name in einer Zeile
+      else if (l.length && (/^\W*$/.test(nach) || BON_PREIS.test(nach)) && l[l.length - 1].roh === Math.round(parseFloat(m[1].replace(',', '.')) * s.p)) Object.assign(l[l.length - 1], s);
+      else vor = s;
+      continue;
+    }
+    const r = z.match(BON_PREIS); if (!r) continue;
+    let n = z.slice(0, r.index).trim(), p = geld(r[1]); if (p <= 0 || BON_NICHT.test(n)) { vor = null; continue; }
+    const mal = n.match(/\s(\d{1,3}[.,]\d{2})\s*(?:€|EUR)?\s*[x×*]\s*(\d{1,2})$/i), roh = p; let kg = false; // Lidl: „Milch 0,99 x 2   1,98 A“
+    if (mal) { n = n.slice(0, mal.index).trim(); p = geld(mal[1]); } else if (vor) { p = vor.p; kg = vor.kg; }
+    vor = null; n = n.replace(/^\d{4,}\s+/, '').replace(/[\s.,:*-]+$/, '');
+    if (!/[a-zäöüß]{3}/i.test(n)) continue;
+    l.push({n: n.slice(0, 60), p, kg, roh});
+  }
+  return {k, l: l.map(({n, p, kg}) => { const w = wareRaten(n), r = w && !kg ? WAREN[w].r : 0; return {n, p, kg: !!kg, w, f: !!r && (p > r * 4 || p < r / 5)}; })}; // f = Preis wirkt verlesen (0,79 -> 9,79)
+}
+const BON_KURZ = [[/\bh-?\s?milch|\bmilch\b|vollm\b|fr\.? ?milch|weidemilch/i, 'milch'], [/butter\b/i, 'butter'], [/\beier\b|bodenh|freiland/i, 'eier'], [/toast/i, 'toast'], [/hackfl/i, 'hack'], [/toil|wc-?papier/i, 'klopapier'], [/mineralw|\bminw/i, 'wasser'], [/h[aä]hnch?.*(?:brust|filet)/i, 'haehnchen'], [/kartof/i, 'kartoffel'], [/speiseq|magerq/i, 'quark'], [/s\.?sahne|schmand/i, 'schmand'], [/sahne/i, 'sahne'], [/moz?zar/i, 'mozzarella'], [/bananen?\b/i, 'banane'], [/tomat/i, 'tomate'], [/gurke/i, 'gurke'], [/zwiebel/i, 'zwiebel'], [/spagh|penne|fusilli|nudeln/i, 'nudeln']];
+function wareRaten(n) {
+  const f = falten(n), w = Object.values(WAREN).find(w => w.ja.test(f) && !(w.nein && w.nein.test(f)) && !(w.g === 'og' && OG_NEIN.test(f))); if (w) return w.id;
+  const g = BON_KURZ.find(([r, id]) => r.test(n) && !(WAREN[id].nein && WAREN[id].nein.test(f))); return g ? g[1] : '';
+}
+let ocrDa = null;
+function skript(u) { return new Promise((ok, nein) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = () => { e.remove(); nein(new Error('laden')); }; document.head.append(e); }); }
+function ocrLaden() { return ocrDa || (ocrDa = Promise.all(['leser', 'kern', 'deutsch'].map(n => skript('ocr/' + n + '.js'))).catch(e => { ocrDa = null; throw e; })); }
+/** Schatten ausgleichen und auf eine gut lesbare Größe bringen */
+async function fotoVorbereiten(datei) {
+  const b = new Image(), u = URL.createObjectURL(datei);
+  try { await new Promise((ok, nein) => { b.onload = ok; b.onerror = () => nein(new Error('bild')); b.src = u; }); } finally { URL.revokeObjectURL(u); }
+  const f = Math.min(2, 2800 / Math.max(b.width, b.height)), w = Math.round(b.width * f), h = Math.round(b.height * f), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, w, h);
+  const bild = x.getImageData(0, 0, w, h), d = bild.data, n = w * h, g = new Uint8ClampedArray(n); for (let i = 0; i < n; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+  const gw = Math.max(8, Math.round(w / 50)), gh = Math.max(8, Math.round(h / 50)), hell = new Float32Array(gw * gh), z = new Uint32Array(256);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    z.fill(0); let k = 0; const xe = Math.floor((gx + 1) * w / gw), ye = Math.floor((gy + 1) * h / gh);
+    for (let yy = Math.floor(gy * h / gh); yy < ye; yy += 2) for (let xx = Math.floor(gx * w / gw); xx < xe; xx += 2) { z[g[yy * w + xx]]++; k++; }
+    let r = k * .15, v = 255; while (v > 0 && (r -= z[v]) > 0) v--; hell[gy * gw + gx] = Math.max(v, 40);
+  }
+  for (let yy = 0; yy < h; yy++) {
+    const fy = Math.min(gh - 1, Math.max(0, (yy + .5) * gh / h - .5)), y0 = Math.floor(fy), y1 = Math.min(gh - 1, y0 + 1), ay = fy - y0;
+    for (let xx = 0; xx < w; xx++) {
+      const fx = Math.min(gw - 1, Math.max(0, (xx + .5) * gw / w - .5)), x0 = Math.floor(fx), x1 = Math.min(gw - 1, x0 + 1), ax = fx - x0, i = yy * w + xx;
+      const hg = (hell[y0 * gw + x0] * (1 - ax) + hell[y0 * gw + x1] * ax) * (1 - ay) + (hell[y1 * gw + x0] * (1 - ax) + hell[y1 * gw + x1] * ax) * ay;
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = Math.min(255, g[i] * 245 / hg); d[i * 4 + 3] = 255;
+    }
+  }
+  x.putImageData(bild, 0, 0); return c;
+}
+async function bonLesen(datei, stand) {
+  stand(0); await ocrLaden();
+  const blob = URL.createObjectURL(new Blob(['self.fetch=async()=>({ok:true,arrayBuffer:async()=>Uint8Array.from(atob("', OCR_DEUTSCH, '"),c=>c.charCodeAt(0)).buffer});\n', OCR_KERN], {type: 'text/javascript'})); let w = null;
+  try {
+    let kaputt; const fehler = new Promise((_, n) => { kaputt = n; setTimeout(() => n(new Error('start')), 60000); }); fehler.catch(() => {});
+    // Die Sprachdaten stecken im Arbeitsprogramm selbst, „fetch“ gibt dort nur sie zurück. So geht nichts ins Internet.
+    w = await Promise.race([Tesseract.createWorker('deu', 1, {errorHandler: () => kaputt(new Error('start')), workerPath: blob, workerBlobURL: false, corePath: 'kern.js', cacheMethod: 'none', logger: m => { if (m.status === 'recognizing text') stand(m.progress); }}), fehler]);
+    const c = await fotoVorbereiten(datei);
+    let best = null;
+    for (const art of ['6', '4']) { // 6 = ein Textblock, 4 = eine Spalte: der bessere Versuch zählt
+      await w.setParameters({tessedit_pageseg_mode: art, preserve_interword_spaces: '1'});
+      const {data} = await w.recognize(c, {rotateAuto: true}, {text: true}), r = bonZerlegen(data.text.split('\n'));
+      if (!best || r.l.length > best.l.length) best = {...r, k: r.k || (best && best.k) || ''}; if (best.l.length >= 3 && best.k) break;
+    }
+    return best;
+  } finally { if (w) w.terminate(); URL.revokeObjectURL(blob); }
+}
+
+/* ---------- Grundlagen ---------- */
+const N = window.JustCartNative || null, VERSION = document.querySelector('meta[name=app-version]').content;
+const $ = (s, o = document) => o.querySelector(s), esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const euro = c => (c / 100).toFixed(2).replace('.', ',') + ' €', heute = () => tagIso(new Date());
+const datum = d => d ? d.slice(8, 10).replace(/^0/, '') + '.' + d.slice(5, 7).replace(/^0/, '') + '.' : '';
+const IC = {liste: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>', bon: '<path d="M5 3v18l2.3-1.6L9.7 21l2.3-1.6 2.3 1.6 2.4-1.6L19 21V3zM9 8h6M9 12h6"/>', lupe: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', mehr: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', ok: '<path d="m5 12 5 5 9-10"/>', zu: '<path d="M6 6l12 12M18 6 6 18"/>', scan: '<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M12 9v6M16 9v6"/>', plus: '<path d="M12 5v14M5 12h14"/>', teil: '<circle cx="6" cy="12" r="2.5"/><circle cx="17" cy="6" r="2.5"/><circle cx="17" cy="18" r="2.5"/><path d="m8.3 11 6.4-3.8M8.3 13l6.4 3.8"/>', glocke: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>', foto: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', neu: '<path d="M20 11a8 8 0 1 0-1 5M20 5v6h-6"/>', muell: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', kacheln: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M17 14v6M14 17h6"/>'};
+const ic = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`, schild = k => `<span class="laden" style="background:${LAEDEN[k].f};color:${LAEDEN[k].t}">${LAEDEN[k].n}</span>`;
+let toastZ; const melden = t => { const e = $('#toast'); e.textContent = t; e.className = 'an'; clearTimeout(toastZ); toastZ = setTimeout(() => e.className = '', 3200); };
+
+/* ---------- Daten ---------- */
+const lager = {lies: n => { try { return N ? N.lies(n) : localStorage.getItem('jc_' + n) || ''; } catch (e) { return ''; } }, schreib: (n, t) => { try { return N ? N.schreib(n, t) : (localStorage.setItem('jc_' + n, t), true); } catch (e) { return false; } }};
+const LEER = {v: 1, start: false, liste: [], laeden: ['lidl', 'penny', 'sued', 'netto', 'kauf', 'edeka', 'markt'], max: 1, app: false, edeka: null, markt: null, eigene: [], alarm: [], gemeldet: [], oft: {}, design: 'auto'};
+const pruefen = d => { if (!d || d.v !== 1 || !Array.isArray(d.liste)) return null; const n = {...LEER, ...d}; for (const k of ['liste', 'laeden', 'eigene', 'alarm', 'gemeldet']) if (!Array.isArray(n[k])) n[k] = [...LEER[k]]; n.laeden = n.laeden.filter(k => Object.hasOwn(LAEDEN, k)); const gut = a => a && (a.w ? Object.hasOwn(WAREN, a.w) : typeof a.t === 'string' && a.t); n.liste = n.liste.filter(gut).map(a => ({...a, id: +a.id || Math.random(), q: Math.min(99, Math.max(1, Math.round(+a.q) || 1))})); n.alarm = n.alarm.filter(gut); n.eigene = n.eigene.filter(e => gut(e) && Object.hasOwn(LAEDEN, e.k) && +e.p > 0); if (!n.oft || typeof n.oft !== 'object') n.oft = {}; return n; };
+const json = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+let D = pruefen(json(lager.lies('daten'))) || pruefen(json(lager.lies('daten_alt'))) || structuredClone(LEER), Q = json(lager.lies('preise')) || {};
+const sichern = () => { if (!lager.schreib('daten', JSON.stringify(D))) melden('Speichern hat nicht geklappt. Ist der Speicher voll?'); };
+const opt = () => ({tag: heute(), app: D.app, eigene: D.eigene}), offen = () => D.liste.filter(a => !a.ok);
+const nameVon = a => a.w ? WAREN[a.w].n : a.t, emoVon = a => a.w ? WAREN[a.w].i : '🛒';
+const groesse = (m, e) => !m ? '' : e === 'st' ? m + '\u00a0Stück' : m >= 1000 ? String(Math.round(m / 10) / 100).replace('.', ',') + (e === 'g' ? '\u00a0kg' : '\u00a0l') : m + '\u00a0' + e;
+const produkt = x => [x.b, x.n].filter(Boolean).join(' ');
+/** Artikel in den eigenen Läden: günstigster Preis über alle */
+function bester(a) { let b = null; for (const k of D.laeden) { const q = besterPreis(a, k, opt()); if (q && !q.ca && (!b || q.p < b.p)) b = {...q, k}; } return b; }
+
+/* ---------- Preise holen ---------- */
+const warte = {}; let nr = 0;
+window.jcAntwort = (id, status) => { const w = warte[id]; if (!w) return; delete warte[id]; clearTimeout(w.z); status === 200 ? w.ok(N.abholen(id)) : w.nein(new Error('HTTP ' + status)); };
+const holen = u => N ? new Promise((ok, nein) => { const id = 'h' + (++nr); warte[id] = {ok, nein, z: setTimeout(() => { delete warte[id]; nein(new Error('zeit')); }, 60000)}; N.holen(id, u); }) : fetch('/holen?u=' + encodeURIComponent(u)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+const kennung = q => q === 'edeka' || q === 'markt' ? (D[q] || {}).id || '' : '';
+const noetig = q => QUELLEN[q].l.some(k => D.laeden.includes(k)) && !(QUELLEN[q].braucht && !QUELLEN[q].braucht(D));
+const altQ = q => { const s = Q[q]; if (!s || s.i !== kennung(q)) return true; const z = new Date(s.z), j = new Date(); return Date.now() - s.z > QUELLEN[q].std * 36e5 || (QUELLEN[q].std < 24 && z.getDate() !== j.getDate()) || s.v !== VERSION; };
+let laeuft = false; const status = {};
+async function aktualisieren(alles) {
+  if (laeuft) return; const l = Object.keys(QUELLEN).filter(q => noetig(q) && (alles || altQ(q))); if (!l.length) return;
+  laeuft = true; const teil = {}, b = $('#lade'); if (b) b.hidden = false;
+  const zeig = () => { if (b) b.firstChild.style.width = Math.max(5, l.reduce((s, q) => s + (teil[q] || 0), 0) / l.length * 100) + '%'; }; zeig();
+  await Promise.all(l.map(async q => { const i = kennung(q); try { const p = await quelleLesen(q, D, holen, s => { teil[q] = s; zeig(); }); p.forEach(x => delete x.f); Q[q] = {z: Date.now(), i, v: VERSION, l: p}; delete status[q]; } catch (e) { status[q] = e.message; } teil[q] = 1; zeig(); }));
+  lager.schreib('preise', JSON.stringify(Q, (k, v) => k === 'f' ? undefined : v)); preiseSetzen(Q); laeuft = false; if (b) b.hidden = true;
+  if (!ALARM) { malen(); if (blattMalen) blattMalen(); if (l.every(q => status[q])) melden('Keine neuen Preise bekommen. Hast du Internet?'); }
+}
+
+/* ---------- Seiten ---------- */
+let S = 'liste', suche = '', filter = '', blattMalen = null;
+const NAV = [['liste', 'Liste', 'liste'], ['vergleich', 'Vergleich', 'bon'], ['preise', 'Preise', 'lupe'], ['mehr', 'Mehr', 'mehr']];
+function malen() {
+  const o = $('#seite').scrollTop; $('#nav').innerHTML = NAV.map(([s, t, i]) => `<button data-s="${s}" ${S === s ? 'aria-current="page"' : ''}>${ic(i)}${t}</button>`).join('');
+  const alt = Math.max(0, ...Object.values(Q).map(q => q.z || 0)), stand = laeuft ? 'Preise werden geladen …' : alt ? 'Preise von ' + (tagIso(new Date(alt)) === heute() ? 'heute' : datum(tagIso(new Date(alt)))) : 'Noch keine Preise';
+  $('#kopf').innerHTML = `<h1>${{liste: 'Einkaufsliste', vergleich: 'Vergleich', preise: 'Preise', mehr: 'Mehr'}[S]}${S === 'mehr' ? '' : `<small>${stand}</small>`}</h1>`;
+  $('#leiste').innerHTML = S === 'liste' ? unten() : ''; $('#seite').innerHTML = SEITE[S](); $('#seite').scrollTop = o; if (S === 'preise') ergebnis();
+}
+const gehe = s => { S = s; $('#seite').scrollTop = 0; malen(); };
+function unten() {
+  const l = offen(); if (!l.length || !D.laeden.length || !P.length) return ''; const v = vergleichen(l, D.laeden, opt()); if (!v.anzahl) return ''; const e = v.mix[1], z = v.mix[2], s = e.p - z.p;
+  return `<button data-s="vergleich"><span class="txt"><b>${v.laeden[1] && v.laeden[1].p === e.p ? 'Mehrere Läden sind gleich günstig' : LAEDEN[e.ks[0]].n + ' ist am günstigsten'}</b><small>${s >= 50 && z.n > 1 ? `Mit 2 Läden sparst du noch ${z.ca || e.ca ? 'ca. ' : ''}${euro(s)}` : 'Tippe für den ganzen Vergleich'}</small></span><span class="preis" style="font-size:20px">${e.ca ? 'ca. ' : ''}${euro(e.p)}</span></button>`;
+}
+const SEITE = {
+  liste() {
+    const eingabe = `<form class="such" data-f="neu"><input class="feld" id="neu" placeholder="Was brauchst du?" autocomplete="off" enterkeyhint="done" maxlength="60" aria-label="Artikel hinzufügen"><button type="button" class="rund" data-a="scan" aria-label="Barcode scannen">${ic('scan')}</button><button type="button" class="rund" data-a="katalog" aria-label="Aus Bildern auswählen">${ic('kacheln')}</button></form><div id="vor"></div>`;
+    if (!D.liste.length) return eingabe + `<div class="leer"><div class="gross">🛒</div><b>Deine Liste ist leer</b>Tippe oben etwas ein oder wähle aus den Bildern aus.</div><button class="btn gelb" data-a="katalog">${ic('kacheln')}Artikel auswählen</button>`;
+    const z = a => { const b = bester(a), ca = !b && schaetzung(a), e = a.w && WAREN[a.w];
+      return `<div class="zeile ${a.ok ? 'weg' : ''}"><button data-a="ok" data-i="${a.id}" aria-label="${esc(nameVon(a))} abhaken"><span class="haken">${ic('ok')}</span></button><button class="txt" style="text-align:left" data-a="artikel" data-i="${a.id}"><b>${emoVon(a)} ${esc(nameVon(a))}</b><small>${a.ok ? '' : b ? `<span class="preis">${euro(b.p)}</span> bei ${LAEDEN[b.k].n}` : ca ? `ca. ${euro(ca)}` : 'Kein Preis bekannt'}${e && !a.ok ? ' · ' + groesse(e.m * a.q, e.e) : ''}</small></button>${a.ok ? '' : `<span class="menge"><button data-a="minus" data-i="${a.id}" aria-label="Weniger">−</button><span>${a.q}</span><button data-a="mehr" data-i="${a.id}" aria-label="Mehr">+</button></span>`}</div>`; };
+    let h = eingabe; for (const [g, n] of [...Object.entries(GRUPPEN), ['', 'Sonstiges']]) { const l = offen().filter(a => (a.w ? WAREN[a.w].g : '') === g); if (l.length) h += `<h2>${n}</h2><div class="karte">${l.map(z).join('')}</div>`; }
+    const f = D.liste.filter(a => a.ok); if (f.length) h += `<h2>Im Wagen</h2><div class="karte">${f.map(z).join('')}</div><button class="btn hell" data-a="aufraeumen">${ic('muell')}Abgehakte entfernen</button>`;
+    return h + `<button class="btn hell" data-a="teilen">${ic('teil')}Liste teilen</button>`;
+  },
+  vergleich() {
+    const l = D.liste; if (!l.length) return `<div class="leer"><div class="gross">🧾</div><b>Noch nichts zu vergleichen</b>Setz zuerst Artikel auf deine Liste.</div><button class="btn gelb" data-s="liste">Zur Liste</button>`;
+    if (!D.laeden.length) return `<div class="leer"><b>Kein Laden ausgewählt</b>Unter „Mehr“ kannst du deine Läden einschalten.</div>`;
+    if (!P.length) return `<div class="leer"><div class="gross">🧾</div><b>${laeuft ? 'Preise werden geladen' : 'Noch keine Preise'}</b>${laeuft ? 'Beim ersten Mal dauert das einen Moment.' : 'Dafür brauchst du kurz Internet.'}</div>${laeuft ? '' : `<button class="btn gelb" data-a="neu-laden">${ic('neu')}Preise laden</button>`}`;
+    const v = vergleichen(l, D.laeden, opt()), m = v.mix[D.max], e = v.mix[1], teuer = v.laeden[v.laeden.length - 1];
+    const bz = x => `<button class="bonz ${x.a.ok ? 'weg' : ''}" data-a="ok" data-i="${x.a.id}"><span class="haken">${ic('ok')}</span><span class="txt"><b>${esc(nameVon(x.a))}</b><small>${x.ca ? 'geschätzt, ' + (x.a.w ? groesse(WAREN[x.a.w].m * x.a.q, WAREN[x.a.w].e) : 'kein Preis bekannt') : `${x.st > 1 ? x.st + ' × ' : ''}${esc(produkt(x.x))}${x.x.m && !falten(x.x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.x.m, x.x.e) : ''}${!x.x.p || (D.app && x.x.x && x.x.x < x.x.p) ? ', nur mit App oder Karte' : ''}`}</small></span><span class="preis ${x.ca ? 'ca' : ''}"><span class="${x.x && x.x.a ? 'schild' : ''}">${x.ca ? 'ca. ' : ''}${euro(x.p)}</span></span></button>`;
+    const spar = e.p - m.p, weg = teuer ? teuer.p - m.p : 0;
+    return `<div class="wahl">${[1, 2, 3].map(n => `<button data-a="max" data-n="${n}" aria-pressed="${D.max === n}">${n === 1 ? '1 Laden' : 'Bis ' + n + ' Läden'}</button>`).join('')}</div>` + (v.anzahl ? `<div style="filter:drop-shadow(0 4px 8px #17213a26)"><div class="bon" style="filter:none"><div class="summe"><span>${m.ca ? 'Zusammen ca.' : 'Zusammen'}</span><b>${euro(m.p)}</b></div><small class="klein">${m.echt} von ${v.anzahl} Preisen sind echt${m.ca ? ', der Rest ist geschätzt' : ''}.</small>${spar > 0 ? `<div class="spar">${m.ca || e.ca ? 'ca. ' : ''}${euro(spar)} günstiger als alles bei ${LAEDEN[e.ks[0]].n}</div>` : D.max > 1 && m.n === 1 ? '<div class="klein">Mehr Läden bringen heute nichts.</div>' : ''}${m.ks.filter(k => m.je[k].length).map(k => `<hr><div class="kopf">${schild(k)}<span class="preis">${euro(m.je[k].reduce((s, x) => s + x.p, 0))}</span></div>${m.je[k].map(bz).join('')}`).join('')}</div></div>` : '') +
+      (v.ohne.length ? `<div class="hin"><b>Ohne Preis:</b> ${v.ohne.map(a => esc(nameVon(a))).join(', ')}. Diese Artikel fehlen in der Rechnung.</div>` : '') +
+      (v.anzahl ? `<h2>Alles in einem Laden</h2><div class="karte">${v.laeden.map((x, i) => `<button class="zeile rang ${i ? '' : 'erst'}" data-a="laden" data-k="${x.ks[0]}"><span class="txt">${schild(x.ks[0])}<small style="margin-top:4px">${x.echt} von ${v.anzahl} Preisen echt</small><div class="balken"><i style="width:${Math.round(x.p / teuer.p * 100)}%"></i></div></span><span class="preis ${x.ca ? 'ca' : ''}">${x.ca ? 'ca. ' : ''}${euro(x.p)}</span></button>`).join('')}</div>` : '') +
+      (weg > 0 ? `<p class="klein" style="margin:10px 2px">Zum teuersten Laden sparst du ${m.ca || teuer.ca ? 'ca. ' : ''}${euro(weg)}. Gerechnet wird ohne Pfand.</p>` : '') + `<button class="btn hell" data-a="teilen">${ic('teil')}Einkaufsplan teilen</button>`;
+  },
+  preise: () => `<div class="such"><input class="feld" id="such" type="search" placeholder="Artikel oder Marke suchen" value="${esc(suche)}" autocomplete="off" aria-label="Preise suchen"><button class="rund" data-a="scan" aria-label="Barcode scannen">${ic('scan')}</button></div><div class="chips"><button class="chip" data-a="filter" data-k="" aria-pressed="${!filter}">Alle</button>${D.laeden.map(k => `<button class="chip" data-a="filter" data-k="${k}" aria-pressed="${filter === k}">${LAEDEN[k].n}</button>`).join('')}</div><div id="erg"></div>`,
+  mehr() {
+    const z = (a, i, t, u, r = '') => `<button class="zeile" data-a="${a}">${ic(i)}<span class="txt"><b>${t}</b><small>${u}</small></span>${r}</button>`, sch = (a, k, an, t, u) => `<button class="zeile" role="switch" aria-checked="${an}" data-a="${a}" data-k="${k}"><span class="txt">${t}<small>${u}</small></span><span class="schalt"></span></button>`;
+    const U = {sued: 'Normalpreise und Angebote', nord: 'Angebote', penny: 'Angebote', kauf: 'Angebote', lidl: 'Teil des Sortiments, dazu gemeldete Preise', netto: 'Nur gemeldete Preise. Ein Kassenbon-Foto hilft hier am meisten.', edeka: D.edeka ? esc(D.edeka.n) : 'Nur bundesweite Angebote', markt: D.markt ? esc(D.markt.n) : 'Bitte Filiale wählen, sonst wird nur geschätzt'};
+    return `<div class="karte">${z('bon', 'foto', 'Kassenbon fotografieren', 'Echte Preise aus deinem Einkauf merken')}${z('eigene', 'bon', 'Meine Preise', D.eigene.length ? D.eigene.length + ' gemerkt' : 'Noch keine')}${z('alarme', 'glocke', 'Preisalarm', D.alarm.length ? D.alarm.length + ' Artikel beobachtet' : 'Bescheid bekommen, wenn etwas im Angebot ist')}</div>
+    <h2>Meine Läden</h2><div class="karte">${Object.keys(LAEDEN).map(k => sch('laden-an', k, D.laeden.includes(k), schild(k), U[k])).join('')}</div>
+    <div class="karte" style="margin-top:12px">${z('filiale-edeka', 'lupe', 'Edeka-Filiale wählen', 'Dann siehst du alle Angebote deiner Filiale')}${z('filiale-markt', 'lupe', 'Marktkauf-Filiale wählen', 'Nötig für echte Marktkauf-Preise')}</div>
+    <h2>Rechnen</h2><div class="karte">${sch('app', '', D.app, '<b>App- und Kartenpreise mitrechnen</b>', 'Preise, die nur mit Penny App, Edeka App oder Kaufland Card gelten')}</div>
+    <h2>Aussehen</h2><div class="wahl">${[['auto', 'Wie Handy'], ['hell', 'Hell'], ['dunkel', 'Dunkel']].map(([d, t]) => `<button data-a="design" data-k="${d}" aria-pressed="${D.design === d}">${t}</button>`).join('')}</div>
+    <h2>Daten</h2><div class="karte">${z('neu-laden', 'neu', 'Preise neu laden', quellenText())}${z('sichern', 'teil', 'Sicherung speichern', 'Liste, eigene Preise und Einstellungen')}<label class="zeile">${ic('neu')}<span class="txt"><b>Sicherung einlesen</b><small>Ersetzt die jetzigen Daten</small></span><input type="file" id="zurueck" accept=".json,application/json" hidden></label>${z('update', 'neu', 'Nach App-Update suchen', 'Version ' + VERSION)}</div>
+    <div class="hin">Preise können je Filiale abweichen. Fehlende Preise schätzt JustCart aus den Normalpreisen der anderen Läden und zeigt sie mit „ca.“ an.</div><p class="klein">Quellen: Angebotsseiten von Penny, ALDI Nord, ALDI Süd, Kaufland, Lidl und Edeka. Gemeldete Preise: Open Prices von Open Food Facts, Lizenz ODbL. JustCart gehört zu keinem dieser Läden.</p>`;
+  }
+};
+const quellenText = () => { const f = Object.keys(status).filter(noetig); return laeuft ? 'Wird gerade geladen …' : f.length ? 'Nicht erreichbar: ' + f.map(q => q === 'offen' ? 'gemeldete Preise' : LAEDEN[q].n).join(', ') : `${P.length.toLocaleString('de-DE')} Preise geladen`; };
+
+/* ---------- Preise suchen ---------- */
+const kategorieFrei = x => !/weco|feuerwerk|rakete|batterie|parkside|cleanmaxx|staubsaug|wischmop|dampfrein|socken|hose|jacke|shirt|pullover|spielzeug|matratze|pfanne$/.test(x.f);
+function karteX(x) { const p = zuzahlen(x, D.app) || x.x, app = !x.p || (D.app && x.x && x.x < x.p); return `<button class="zeile" data-a="produkt" data-x="${P.indexOf(x)}"><span class="txt"><b>${esc(produkt(x))}</b><small>${schild(x.k)} ${[groesse(x.m, x.e), app ? 'nur mit App oder Karte' : '', x.a ? (x.v > heute() ? 'ab ' + datum(x.v) : x.t ? 'bis ' + datum(x.t) : 'Angebot') : x.d ? 'gemeldet am ' + datum(x.d) : ''].filter(Boolean).join(' · ')}</small></span><span class="preis"><span class="${x.a ? 'schild' : ''}">${euro(p)}</span>${x.s ? `<small style="text-decoration:line-through;font-weight:400">${euro(x.s)}</small>` : ''}</span></button>`; }
+function ergebnis() {
+  const e = $('#erg'); if (!e) return; const tag = heute(), da = x => (filter ? x.k === filter : D.laeden.includes(x.k)) && (!x.t || x.t >= tag);
+  if (!suche.trim()) {
+    const l = P.filter(x => da(x) && x.a && x.s && (!x.v || x.v <= tag) && kategorieFrei(x)).map(x => [1 - (x.p || x.x) / x.s, x]).sort((a, b) => b[0] - a[0]), je = {}, aus = [];
+    for (const [r, x] of l) { je[x.k] = (je[x.k] || 0) + 1; if (filter || je[x.k] <= 8) aus.push(x); if (aus.length >= 40) break; }
+    e.innerHTML = aus.length ? `<h2>Stark reduziert</h2><div class="karte">${aus.map(karteX).join('')}</div>` : `<div class="leer"><b>${P.length ? 'Gerade keine Angebote mit altem Preis' : laeuft ? 'Preise werden geladen' : 'Noch keine Preise'}</b>${P.length ? 'Such oben nach einem Artikel.' : 'Dafür brauchst du kurz Internet.'}</div>`; return;
+  }
+  const f = falten(suche), w = Object.values(WAREN).filter(w => falten(w.n).includes(f)).slice(0, 4);
+  const l = textSuche(suche, P.filter(da)).sort((a, b) => (a.p || a.x) - (b.p || b.x));
+  e.innerHTML = (w.length ? `<h2>Preisvergleich</h2><div class="karte">${w.map(w => { const b = bester({w: w.id, q: 1}); return `<button class="zeile" data-a="ware" data-w="${w.id}"><span class="emo">${w.i}</span><span class="txt"><b>${w.n}</b><small>${groesse(w.m, w.e)}${b ? ' · am günstigsten bei ' + LAEDEN[b.k].n : ''}</small></span>${b ? `<span class="preis">${euro(b.p)}</span>` : ''}</button>`; }).join('')}</div>` : '') + (l.length ? `<h2>${l.length} ${l.length === 1 ? 'Treffer' : 'Treffer, günstigste zuerst'}</h2><div class="karte">${l.slice(0, 80).map(karteX).join('')}</div>` : w.length ? '' : `<div class="leer"><b>Nichts gefunden</b>Versuch es mit einem kürzeren Wort.</div>`);
+}
+
+/* ---------- Fenster ---------- */
+let raus = null; // wird beim Schließen aufgerufen (Kamera aus)
+function blatt(titel, innen, voll) { const neu = !$('.blatt'), o = $('.innen'); const s = o ? o.scrollTop : 0; $('#ov').innerHTML = `<div class="blatt ${voll ? 'voll' : ''}" role="dialog" aria-modal="true" aria-label="${esc(titel)}" ${neu ? '' : 'style="animation:none"'}><div class="oben"><span>${esc(titel)}</span><button class="zu" data-a="zu" aria-label="Schließen">${ic('zu')}</button></div><div class="innen">${innen}</div></div>`; return s; }
+function zu() { if (raus) { raus(); raus = null; } blattMalen = null; $('#ov').innerHTML = ''; malen(); }
+const zeigen = f => { if (raus) { raus(); raus = null; } blattMalen = null; $('#ov').innerHTML = ''; blattMalen = f; f(); };
+const nochmal = () => { if (blattMalen) { const o = $('.innen'), s = o ? o.scrollTop : 0; blattMalen(); const n = $('.innen'); if (n) n.scrollTop = s; } };
+function fragen(titel, text, knopf, ja) { zeigen(() => blatt(titel, `<p>${esc(text)}</p><button class="btn" data-a="ja">${esc(knopf)}</button><button class="btn hell" data-a="zu">Abbrechen</button>`)); $('[data-a=ja]').onclick = e => { e.stopPropagation(); zu(); ja(); }; }
+
+function hinzu(a, still) {
+  const da = D.liste.find(x => !x.ok && gleicherArtikel(x, a)); if (da) da.q = Math.min(99, da.q + 1); else D.liste.push({id: Date.now() + Math.random(), q: 1, ...a});
+  if (a.w) D.oft[a.w] = (D.oft[a.w] || 0) + 1; sichern(); if (!still) melden(nameVon(a) + ' steht auf der Liste');
+}
+/** Eingetippten Text einer Ware zuordnen: „Milch“ -> Milch, „Kerrygold“ bleibt Text */
+const wareZu = t => { const f = falten(t); return Object.values(WAREN).find(w => { const n = falten(w.n), k = n.replace(/ \(?[^ ]*\)?$/, ''); return n === f || falten(w.n.replace(/\s*\(.*\)/, '')) === f || w.id === f || (w.n + '').split(/ \/ | & /).some(s => falten(s.replace(/\s*\(.*\)/, '')) === f) || (k === f && f.length > 3); }); };
+function eintippen(t) {
+  t = t.trim(); if (!t) return; for (let s of t.split(/\s*[,;\n]\s*/)) { const m = s.match(/^(\d{1,2})\s*[x×]?\s+(.+)$/), q = m ? Math.max(1, +m[1]) : 1; if (m) s = m[2]; if (!s) continue; const w = wareZu(s); hinzu(w ? {w: w.id, q} : {t: s.slice(0, 60), q}, true); }
+}
+const katalog = () => blatt('Artikel auswählen', `<input class="feld" id="kat" type="search" placeholder="Suchen" autocomplete="off" aria-label="Katalog durchsuchen"><div id="katl">${katListe('')}</div><button class="btn" data-a="zu" style="position:sticky;bottom:0">Fertig</button>`, true);
+function katListe(f) {
+  const k = w => { const a = D.liste.find(x => !x.ok && x.w === w.id); return `<button class="kachel" data-a="kachel" data-w="${w.id}" aria-pressed="${!!a}"><i>${w.i}</i>${esc(w.n)}${a ? `<em>${a.q}</em>` : ''}</button>`; }, l = Object.values(WAREN).filter(w => !f || falten(w.n).includes(falten(f)));
+  const oft = f ? [] : Object.entries(D.oft).filter(([i, n]) => n > 1 && WAREN[i]).sort((a, b) => b[1] - a[1]).slice(0, 9).map(([i]) => WAREN[i]);
+  return (oft.length ? `<h2>Kaufst du oft</h2><div class="kacheln">${oft.map(k).join('')}</div>` : '') + (Object.entries(GRUPPEN).map(([g, n]) => { const x = l.filter(w => w.g === g); return x.length ? `<h2>${n}</h2><div class="kacheln">${x.map(k).join('')}</div>` : ''; }).join('') || `<div class="leer"><b>Nicht im Katalog</b>Du kannst es auf der Liste einfach eintippen.</div>`);
+}
+/** Preise eines Artikels in allen eigenen Läden */
+function artikel(a) {
+  const o = opt(), r = D.laeden.map(k => ({k, b: besterPreis(a, k, o), l: preiseIn(a, k, o)})).sort((x, y) => (x.b ? x.b.p + (x.b.ca ? .5 : 0) : 1e9) - (y.b ? y.b.p + (y.b.ca ? .5 : 0) : 1e9)), auf = D.liste.find(x => !x.ok && gleicherArtikel(x, a)), al = D.alarm.some(x => gleicherArtikel(x, a));
+  const bald = treffer(a).filter(x => x.v > o.tag && D.laeden.includes(x.k) && zuzahlen(x, o.app)).sort((x, y) => x.p - y.p).slice(0, 3), erst = r.findIndex(x => x.b && !x.b.ca);
+  blatt(nameVon(a), `<p class="klein">${a.w ? 'Für ' + groesse(WAREN[a.w].m * a.q, WAREN[a.w].e) : a.q > 1 ? a.q + ' Packungen' : ''}</p><div class="karte" style="margin-top:8px">${r.map(({k, b}, i) => { const x = b && !b.ca && b.x, st = b && b.stattdessen; return `<div class="zeile"><span class="txt">${schild(k)} ${i === erst ? '<span class="spar klein" style="display:inline">am günstigsten</span>' : ''}<small style="margin-top:4px">${x ? `${b.st > 1 ? b.st + ' × ' : ''}${esc(produkt(x))}${x.m && !falten(x.n).match(/\d ?(g|kg|l|ml)\b/) ? ', ' + groesse(x.m, x.e) : ''}<br>${x.eigen ? 'Dein Preis vom ' + datum(x.d) : x.d ? 'Gemeldet am ' + datum(x.d) : x.a ? 'Angebot' + (x.t ? ' bis ' + datum(x.t) : '') : 'Normalpreis'}${!x.p || (D.app && x.x && x.x < x.p) ? ', nur mit App oder Karte' : ''}` : st ? `Geschätzt. Im Angebot: ${esc(produkt(st.x))} für ${euro(st.p)}` : b ? 'Geschätzt' : 'Kein Preis bekannt'}</small></span><span class="preis ${b && b.ca ? 'ca' : ''}"><span class="${x && x.a ? 'schild' : ''}">${b ? (b.ca ? 'ca. ' : '') + euro(b.p) : '–'}</span></span></div>`; }).join('')}</div>
+  ${bald.length ? `<h2>Bald im Angebot</h2><div class="karte">${bald.map(karteX).join('')}</div>` : ''}
+  <button class="btn gelb" data-a="drauf">${ic('plus')}${auf ? 'Noch einmal auf die Liste (' + auf.q + ' drauf)' : 'Auf die Liste'}</button><button class="btn hell" data-a="alarm-um">${ic('glocke')}${al ? 'Preisalarm ausschalten' : 'Bei Angebot Bescheid sagen'}</button><button class="btn hell" data-a="preis-neu">${ic('bon')}Preis selbst eintragen</button>${auf ? `<button class="btn hell rot" data-a="weg">${ic('muell')}Von der Liste nehmen</button>` : ''}`); jetzt = a;
+}
+let jetzt = null;
+function preisNeu(a) { jetzt = a; blatt('Preis eintragen', `<p>${esc(nameVon(a))}</p><label class="klein" for="pk">Laden</label><select class="feld" id="pk">${D.laeden.map(k => `<option value="${k}">${LAEDEN[k].n}</option>`).join('')}</select><label class="klein" for="pp">Preis pro Packung in Euro</label><input class="feld" id="pp" inputmode="decimal" placeholder="1,29">${a.w && WAREN[a.w].e !== 'st' ? `<label class="klein" for="pm">Inhalt der Packung in ${WAREN[a.w].e}</label><input class="feld" id="pm" inputmode="numeric" value="${WAREN[a.w].m}">` : ''}<button class="btn" data-a="preis-ok">Speichern</button>`); }
+const eigenerPreis = e => { D.eigene = D.eigene.filter(x => !(x.k === e.k && gleicherArtikel(x, e) && x.n === e.n)); D.eigene.unshift({d: heute(), b: '', ...e}); D.eigene.length = Math.min(D.eigene.length, 1500); };
+const eigeneListe = () => blatt('Meine Preise', D.eigene.length ? `<div class="karte">${D.eigene.map((e, i) => `<div class="zeile"><span class="txt"><b>${esc(e.n)}</b><small>${schild(e.k)} vom ${datum(e.d)}</small></span><span class="preis">${euro(e.p)}</span><button class="zu" data-a="eigen-weg" data-i="${i}" aria-label="Löschen">${ic('muell')}</button></div>`).join('')}</div>` : `<div class="leer"><b>Noch keine eigenen Preise</b>Fotografiere einen Kassenbon oder trag bei einem Artikel einen Preis ein.</div>`);
+const alarme = () => blatt('Preisalarm', `<p class="klein">JustCart prüft etwa einmal am Tag die Angebote und meldet sich, wenn einer dieser Artikel in deinen Läden reduziert ist.</p>${D.alarm.length ? `<div class="karte" style="margin-top:12px">${D.alarm.map((a, i) => { const b = bester(a); return `<div class="zeile"><span class="emo">${emoVon(a)}</span><span class="txt"><b>${esc(nameVon(a))}</b><small>${b ? `gerade ${euro(b.p)} bei ${LAEDEN[b.k].n}` : 'Gerade kein Preis bekannt'}</small></span><button class="zu" data-a="alarm-weg" data-i="${i}" aria-label="Löschen">${ic('muell')}</button></div>`; }).join('')}</div>` : `<div class="leer"><b>Noch kein Alarm</b>Öffne einen Artikel und tippe auf „Bei Angebot Bescheid sagen“.</div>`}`);
+function alarmStellen() { if (N) { N.alarm(D.alarm.length > 0); if (D.alarm.length) N.erlaubnis(); } }
+
+/* ---------- Filiale wählen ---------- */
+let fil = null;
+const filialeWahl = () => blatt(fil.k === 'markt' ? 'Marktkauf-Filiale' : 'Edeka-Filiale', fil.lade ? '<div class="leer"><b>Einen Moment …</b></div>' : fil.fehler ? `<div class="leer"><b>Das hat nicht geklappt</b>Prüf dein Internet und versuch es noch einmal.</div>` : fil.l ? `<button class="btn hell" data-a="fil-zurueck" style="margin:0 0 12px">Andere Stadt</button>${fil.l.length ? `<div class="karte">${fil.l.map((f, i) => `<button class="zeile" data-a="fil-ok" data-i="${i}"><span class="txt"><b>${esc(f.n)}</b><small>${esc(f.o)}</small></span></button>`).join('')}</div>` : `<div class="leer"><b>Hier steht kein ${fil.k === 'markt' ? 'Marktkauf' : 'Edeka'}</b>Schau in einer größeren Stadt in der Nähe oder gib die Nummer ein.</div>`}` : `<input class="feld" id="stadt" type="search" placeholder="Stadt suchen" autocomplete="off" value="${esc(fil.f)}" aria-label="Stadt suchen"><div id="staedte" style="margin-top:12px">${staedte()}</div><h2>Deine Stadt fehlt?</h2><p class="klein">Öffne edeka.de/maerkte im Browser und such deine Filiale. In der Adresse steht eine Nummer, zum Beispiel 071236. Die trägst du hier ein.</p><form class="such" data-f="filnr" style="margin-top:8px"><input class="feld" id="filnr" inputmode="numeric" placeholder="Nummer" maxlength="8"><button class="btn" style="margin:0;width:auto">OK</button></form>`, true);
+const staedte = () => { const f = falten(fil.f), l = fil.s.filter(s => !f || s.replace(/-/g, ' ').includes(f)); return l.length ? `<div class="karte">${l.slice(0, 200).map(s => `<button class="zeile" data-a="stadt" data-k="${s}"><b style="text-transform:capitalize">${s.replace(/-/g, ' ')}</b></button>`).join('')}</div>` : '<p class="klein">Nicht dabei.</p>'; };
+async function filialeStart(k) { const ich = fil = {k, s: [], f: '', lade: true}; zeigen(filialeWahl); try { ich.s = staedteLesen(await holen('https://www.edeka.de/maerkte/ballungsgebiete/')); if (!ich.s.length) throw 0; } catch (e) { ich.fehler = true; } ich.lade = false; if (fil === ich && blattMalen === filialeWahl) filialeWahl(); }
+async function filialeStadt(s) { const ich = fil; ich.lade = true; filialeWahl(); try { const l = filialenLesen(await holen('https://www.edeka.de/maerkte/ballungsgebiete/' + s + '/')); ich.l = l.filter(f => /marktkauf/i.test(f.n) === (ich.k === 'markt')); } catch (e) { ich.fehler = true; } ich.lade = false; if (fil === ich && blattMalen === filialeWahl) filialeWahl(); }
+function filialeOk(f) { D[fil.k] = f; if (!D.laeden.includes(fil.k)) D.laeden.push(fil.k); sichern(); zu(); melden(f.n + ' gespeichert'); aktualisieren(); }
+
+/* ---------- Barcode ---------- */
+async function scannen() {
+  zeigen(() => blatt('Barcode scannen', `<div class="kamera"><video id="vid" playsinline muted autoplay></video></div><p class="klein" style="margin-top:12px;text-align:center">Halte den Strichcode in den gelben Rahmen.</p><form class="such" data-f="code" style="margin-top:12px"><input class="feld" id="code" inputmode="numeric" placeholder="Oder Nummer eintippen" maxlength="14"><button class="btn" style="margin:0;width:auto">OK</button></form>`)); blattMalen = null;
+  let strom = null, an = true; raus = () => { an = false; if (strom) strom.getTracks().forEach(t => t.stop()); };
+  try {
+    if (!window.ZXing) await skript('zxing/zxing.js');
+    strom = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 1920}, height: {ideal: 1080}}, audio: false}); if (!an) { strom.getTracks().forEach(t => t.stop()); return; }
+    const v = $('#vid'); v.srcObject = strom; await v.play(); const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}), F = ZXing.BarcodeFormat, h = new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS, [F.EAN_13, F.EAN_8, F.UPC_A]], [ZXing.DecodeHintType.TRY_HARDER, true]]), leser = new ZXing.MultiFormatReader(); leser.setHints(h); let vor = '';
+    while (an) {
+      if (v.videoWidth) {
+        const b = v.videoWidth, g = v.videoHeight, w = Math.min(1280, b), k = w / b, hh = Math.round(g * .5); c.width = w; c.height = Math.round(hh * k); x.drawImage(v, 0, (g - hh) / 2, b, hh, 0, 0, c.width, c.height); let t = '';
+        try { t = leser.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)))).getText(); } catch (e) { /* kein Code im Bild */ }
+        if (t && t === vor) { if (navigator.vibrate) navigator.vibrate(60); return gescannt(t); } vor = t; // zweimal gleich gelesen = sicher
+      }
+      await new Promise(r => setTimeout(r, 110));
+    }
+  } catch (e) { if (!an) return; const k = $('.kamera'); if (k) k.outerHTML = `<div class="leer"><b>Die Kamera geht nicht auf</b>${/NotAllowed|Permission/.test(e.name) ? 'Erlaube JustCart die Kamera in den Handy-Einstellungen.' : 'Du kannst die Nummer unter dem Strichcode eintippen.'}</div>`; }
+}
+async function gescannt(c) {
+  zeigen(() => blatt('Artikel wird gesucht', '<div class="leer"><b>Einen Moment …</b></div>')); const ich = blattMalen; blattMalen = null; const b = $('.blatt');
+  let n = '', x = P.find(x => x.c === c); if (x) n = produkt(x);
+  if (!n) try { const p = JSON.parse(await holen(`https://world.openfoodfacts.org/api/v2/product/${c}.json?fields=product_name,product_name_de,brands`)).product || {}; n = [String(p.brands || '').split(',')[0].trim(), p.product_name_de || p.product_name].filter(Boolean).join(' '); } catch (e) { /* unbekannt */ }
+  if ($('.blatt') !== b) return; const w = n && wareRaten(n);
+  zeigen(() => blatt(n || 'Unbekannter Artikel', `<p class="klein">Barcode ${esc(c)}</p>${n ? '' : '<label class="klein" for="cn">Wie heißt der Artikel?</label><input class="feld" id="cn" maxlength="60" placeholder="Name">'}<button class="btn gelb" data-a="code-genau">${n ? 'Genau dieses Produkt vergleichen' : 'Weiter'}</button>${w ? `<button class="btn hell" data-a="ware" data-w="${w}">${WAREN[w].i} ${esc(WAREN[w].n)} allgemein vergleichen</button>` : ''}`)); blattMalen = null; codeJetzt = {c, n};
+}
+let codeJetzt = null;
+
+/* ---------- Kassenbon ---------- */
+let B = null;
+function bonStart() { zeigen(() => blatt('Kassenbon', `<p>Leg den Bon glatt auf einen dunklen Untergrund und fotografiere ihn gerade von oben. Lange Bons kannst du in zwei Teilen aufnehmen.</p><label class="btn gelb">${ic('foto')}Foto machen<input type="file" id="bonf" accept="image/*" capture="environment" hidden></label><label class="btn hell">Foto aus der Galerie<input type="file" id="bong" accept="image/*" hidden></label><p class="klein" style="margin-top:12px">Das Foto bleibt auf deinem Handy und wird nach dem Lesen gelöscht, außer du hast es aus der Galerie gewählt.</p>`)); blattMalen = null; }
+async function bonDatei(f) {
+  zeigen(() => blatt('Kassenbon', `<p>Ich lese den Bon …</p><div id="lade2" style="height:8px;border-radius:4px;background:var(--linie);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:4%;background:var(--gruen)"></i></div><p class="klein" style="margin-top:10px">Das dauert meist unter einer Minute.</p>`)); blattMalen = null; const b = $('.blatt'); if (N) N.wach(true);
+  try { const r = await bonLesen(f, p => { const i = $('#lade2 i'); if (i) i.style.width = Math.max(4, p * 100) + '%'; }); if ($('.blatt') !== b) return; if (!r.l.length) throw new Error('leer'); B = {k: r.k === 'aldi' ? (D.laeden.includes('nord') && !D.laeden.includes('sued') ? 'nord' : 'sued') : r.k, l: r.l.map(x => ({...x, an: !x.f}))}; zeigen(bonPruefen); }
+  catch (e) { console.warn('Bon: ' + e); if ($('.blatt') !== b) return; bonStart(); melden(e.message === 'leer' ? 'Keine Preise erkannt. Versuch ein helleres, gerades Foto.' : e.message === 'bild' ? 'Dieses Bild kann ich nicht öffnen.' : 'Das Lesen hat nicht geklappt.'); } finally { if (N) { N.wach(false); N.fotoWeg(); } }
+}
+const bonPruefen = () => blatt('Stimmt das?', `<label class="klein" for="bk">Laden</label><select class="feld" id="bk"><option value="">Bitte wählen</option>${Object.entries(LAEDEN).map(([k, l]) => `<option value="${k}" ${B.k === k ? 'selected' : ''}>${l.n}</option>`).join('')}</select><p class="klein" style="margin:12px 2px">Korrigiere falsche Preise und nimm den Haken weg, wenn etwas nicht passt. Mit einer Warengruppe fließt der Preis in den Vergleich ein.</p><div class="karte">${B.l.map((x, i) => `<div class="zeile ${x.an ? 'weg' : ''}" style="align-items:flex-start"><button data-a="bon-an" data-i="${i}" aria-label="Übernehmen"><span class="haken">${ic('ok')}</span></button><span class="txt"><input class="feld" data-b="n" data-i="${i}" value="${esc(x.n)}" maxlength="60" aria-label="Name" style="padding:9px">${x.f ? '<small style="color:var(--gelbt,#d99a00);display:block;margin-top:5px">Preis wirkt falsch gelesen. Bitte prüfen und dann anhaken.</small>' : ''}<span style="display:flex;gap:6px;margin-top:6px"><select class="feld" data-b="w" data-i="${i}" aria-label="Ware" style="padding:9px"><option value="">Nur dieser Name</option>${Object.values(WAREN).map(w => `<option value="${w.id}" ${x.w === w.id ? 'selected' : ''}>${w.i} ${esc(w.n)}</option>`).join('')}</select><input class="feld" data-b="p" data-i="${i}" inputmode="decimal" value="${(x.p / 100).toFixed(2).replace('.', ',')}" aria-label="Preis" style="padding:9px;width:84px;flex:none;font-family:var(--zahl)"></span>${x.kg ? '<small>Preis pro Kilo</small>' : ''}</span></div>`).join('')}</div><button class="btn" data-a="bon-ok">Preise merken</button>`, true);
+
+/* ---------- Teilen, Start ---------- */
+function teilText() {
+  if (S !== 'vergleich') return 'Einkaufsliste\n' + offen().map(a => `☐ ${a.q > 1 ? a.q + ' × ' : ''}${nameVon(a)}`).join('\n');
+  const m = vergleichen(offen(), D.laeden, opt()).mix[D.max]; if (!m) return ''; return `Einkaufsplan (${m.ca ? 'ca. ' : ''}${euro(m.p)})` + m.ks.filter(k => m.je[k].length).map(k => `\n\n${LAEDEN[k].n}\n` + m.je[k].map(x => `☐ ${x.a.q > 1 ? x.a.q + ' × ' : ''}${nameVon(x.a)} ${x.ca ? 'ca. ' : ''}${euro(x.p)}`).join('\n')).join('');
+}
+const willkommen = () => { blatt('Willkommen bei JustCart', `<p>Schreib deine Einkaufsliste, und JustCart rechnet aus, wo der ganze Einkauf am wenigsten kostet.</p><h2>Welche Läden gibt es bei dir?</h2><div class="karte">${Object.keys(LAEDEN).map(k => `<button class="zeile" role="switch" aria-checked="${D.laeden.includes(k)}" data-a="laden-an" data-k="${k}"><span class="txt">${schild(k)}</span><span class="schalt"></span></button>`).join('')}</div><button class="btn gelb" data-a="los">Los geht’s</button>`); $('.blatt .zu').hidden = true; };
+function design() { const d = D.design === 'auto' ? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dunkel' : 'hell') : D.design; document.documentElement.dataset.d = d; if (N) N.farbe(d === 'dunkel' ? '#10162A' : '#E9EDF2', d !== 'dunkel'); }
+
+const TUN = {
+  zu, scan: scannen, katalog: () => zeigen(katalog), bon: bonStart, eigene: () => zeigen(eigeneListe), alarme: () => zeigen(alarme),
+  ok: d => { const a = D.liste.find(a => a.id == d.i); if (a) { a.ok = !a.ok; sichern(); malen(); } }, mehr: d => { const a = D.liste.find(a => a.id == d.i); a.q = Math.min(99, a.q + 1); sichern(); malen(); },
+  minus: d => { const a = D.liste.find(a => a.id == d.i); if (a.q > 1) a.q--; else D.liste = D.liste.filter(x => x !== a); sichern(); malen(); },
+  aufraeumen: () => { D.liste = D.liste.filter(a => !a.ok); sichern(); malen(); }, artikel: d => { const a = D.liste.find(a => a.id == d.i); zeigen(() => artikel(a)); }, ware: d => zeigen(() => artikel({w: d.w, q: 1})),
+  produkt: d => { const x = P[d.x]; if (x) { const a = {t: produkt(x).slice(0, 60), c: x.c || undefined, q: 1}; zeigen(() => artikel(a)); } },
+  kachel: d => { hinzu({w: d.w}, true); $('#katl').innerHTML = katListe($('#kat').value); }, max: d => { D.max = +d.n; sichern(); malen(); }, filter: d => { filter = d.k; malen(); },
+  laden: d => { const v = vergleichen(D.liste, [d.k], opt()).mix[1]; zeigen(() => blatt('Alles bei ' + LAEDEN[d.k].n, `<div class="karte">${v.je[d.k].map(x => `<div class="zeile"><span class="txt"><b>${esc(nameVon(x.a))}</b><small>${x.ca ? 'geschätzt' + (x.stattdessen ? `, im Angebot: ${esc(produkt(x.stattdessen.x))} für ${euro(x.stattdessen.p)}` : '') : (x.st > 1 ? x.st + ' × ' : '') + esc(produkt(x.x))}</small></span><span class="preis ${x.ca ? 'ca' : ''}">${x.ca ? 'ca. ' : ''}${euro(x.p)}</span></div>`).join('')}</div><p class="preis" style="font-size:22px;margin-top:14px">${v.ca ? 'ca. ' : ''}${euro(v.p)}</p>`)); },
+  'laden-an': d => { D.laeden = D.laeden.includes(d.k) ? D.laeden.filter(k => k !== d.k) : [...D.laeden, d.k]; if (filter === d.k) filter = ''; sichern(); malen(); nochmal(); if (D.start) aktualisieren(); }, app: () => { D.app = !D.app; sichern(); malen(); }, design: d => { D.design = d.k; sichern(); design(); malen(); },
+  drauf: () => { hinzu({...jetzt, ok: undefined, q: 1, id: Date.now() + Math.random()}); nochmal(); }, weg: () => { D.liste = D.liste.filter(a => a.ok || !gleicherArtikel(a, jetzt)); sichern(); zu(); },
+  'alarm-um': () => { const da = D.alarm.some(a => gleicherArtikel(a, jetzt)); D.alarm = da ? D.alarm.filter(a => !gleicherArtikel(a, jetzt)) : [...D.alarm, jetzt.w ? {w: jetzt.w, q: 1} : {t: jetzt.t, c: jetzt.c, q: 1}]; if (!da) lager.schreib('gemeldet', JSON.stringify((json(lager.lies('gemeldet')) || []).filter(x => !String(x).startsWith(nameVon(jetzt) + '|')))); sichern(); alarmStellen(); melden(da ? 'Preisalarm ist aus' : 'Ich sage dir Bescheid'); nochmal(); }, 'alarm-weg': d => { D.alarm.splice(d.i, 1); sichern(); alarmStellen(); nochmal(); },
+  'preis-neu': () => { const a = jetzt; zeigen(() => preisNeu(a)); blattMalen = null; }, 'preis-ok': () => { const p = cent($('#pp').value), a = jetzt, m = $('#pm'); if (!p || p > 100000) return melden('Bitte einen Preis eintragen, zum Beispiel 1,29'); eigenerPreis({k: $('#pk').value, w: a.w, t: a.w ? undefined : a.t, c: a.c, n: nameVon(a), p, m: m ? Math.round(zahl(m.value)) || 0 : 0, e: m ? WAREN[a.w].e : ''}); sichern(); melden('Preis gemerkt'); zeigen(() => artikel(a)); }, 'eigen-weg': d => { D.eigene.splice(d.i, 1); sichern(); nochmal(); },
+  'filiale-edeka': () => filialeStart('edeka'), 'filiale-markt': () => filialeStart('markt'), stadt: d => filialeStadt(d.k), 'fil-zurueck': () => { fil.l = null; filialeWahl(); }, 'fil-ok': d => filialeOk(fil.l[d.i]),
+  'code-genau': () => { const n = codeJetzt.n || ($('#cn') ? $('#cn').value.trim() : ''); if (!n) return melden('Bitte einen Namen eintragen'); zeigen(() => artikel({t: n.slice(0, 60), c: codeJetzt.c, q: 1})); },
+  'bon-an': d => { B.l[d.i].an = !B.l[d.i].an; nochmal(); }, 'bon-ok': () => { if (!B.k) return melden('Bitte den Laden auswählen'); const l = B.l.filter(x => x.an && x.p > 0 && x.n.trim()); if (!l.length) return melden('Es ist nichts ausgewählt'); l.reverse().forEach(x => eigenerPreis({k: B.k, w: x.w || undefined, t: x.w ? undefined : x.n, n: x.n, p: x.p, m: x.kg ? 1000 : 0, e: x.kg ? 'g' : ''})); sichern(); zu(); melden(l.length + (l.length === 1 ? ' Preis' : ' Preise') + ' gemerkt'); },
+  teilen: async () => { const t = teilText(); if (!offen().length || !t) return melden('Es ist alles abgehakt'); if (N) N.teilen(t); else if (navigator.share) navigator.share({text: t}).catch(() => {}); else { await navigator.clipboard.writeText(t); melden('Kopiert'); } },
+  'neu-laden': () => { if (laeuft) return melden('Läuft schon'); aktualisieren(true); malen(); }, sichern: () => { const n = `JustCart-${heute()}.json`, t = JSON.stringify(D); if (N) melden(N.sichern(n, t) ? 'Gespeichert unter Dokumente/JustCart' : 'Speichern hat nicht geklappt'); else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t])); a.download = n; a.click(); } },
+  update: () => { if (N) { melden('Ich schaue nach …'); N.updateSuchen(); } else melden('Updates gibt es nur in der App'); }, los: () => { D.start = true; sichern(); $('#ov').innerHTML = ''; blattMalen = null; malen(); aktualisieren(); if (D.laeden.includes('markt') || D.laeden.includes('edeka')) melden('Tipp: Unter „Mehr“ kannst du deine Edeka- und Marktkauf-Filiale wählen'); }
+};
+document.addEventListener('click', e => { if (e.target.id === 'ov' && D.start) return zu(); const b = e.target.closest('[data-a],[data-s]'); if (!b) return; if (b.dataset.s) return gehe(b.dataset.s); const f = TUN[b.dataset.a]; if (f) f(b.dataset); });
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target.dataset.f; if (f === 'neu') { eintippen($('#neu').value); malen(); $('#neu').focus(); } else if (f === 'code') { const c = $('#code').value.replace(/\D/g, ''); if (!/^\d{8}$|^\d{12,14}$/.test(c)) return melden('Ein Barcode hat 8 oder 13 Ziffern'); if (raus) { raus(); raus = null; } gescannt(c); } else if (f === 'filnr') { const n = $('#filnr').value.trim(); if (!/^\d{4,8}$/.test(n)) return melden('Die Nummer hat meist 6 Ziffern'); filialeOk({id: n, n: (fil.k === 'markt' ? 'Marktkauf' : 'Edeka') + ' Nr. ' + n, o: ''}); } });
+document.addEventListener('input', e => { const t = e.target; if (t.id === 'such') { suche = t.value; ergebnis(); } else if (t.id === 'kat') $('#katl').innerHTML = katListe(t.value); else if (t.id === 'stadt') { fil.f = t.value; $('#staedte').innerHTML = staedte(); } else if (t.id === 'neu') { const f = falten(t.value), l = f.length > 1 ? Object.values(WAREN).filter(w => falten(w.n).split(/[ /(-]+/).some(s => s.startsWith(f))).slice(0, 6) : []; $('#vor').innerHTML = l.length ? `<div class="chips">${l.map(w => `<button class="chip" data-a="vor" data-w="${w.id}">${w.i} ${esc(w.n)}</button>`).join('')}</div>` : ''; } else if (t.dataset.b) { const x = B.l[t.dataset.i]; x[t.dataset.b] = t.dataset.b === 'p' ? cent(t.value) : t.value; } else if (t.id === 'bk') B.k = t.value; });
+TUN.vor = d => { hinzu({w: d.w}, true); malen(); $('#neu').focus(); };
+document.addEventListener('change', async e => { const t = e.target; if ((t.id === 'bonf' || t.id === 'bong') && t.files[0]) bonDatei(t.files[0]); else if (t.id === 'zurueck' && t.files[0]) { const d = pruefen(json(await t.files[0].text())); t.value = ''; if (!d) return melden('Das ist keine JustCart-Sicherung'); fragen('Sicherung einlesen?', 'Deine jetzige Liste und Einstellungen werden ersetzt.', 'Ersetzen', () => { D = d; sichern(); design(); alarmStellen(); malen(); aktualisieren(); }); } });
+
+/* ---------- Schnittstelle zur App ---------- */
+window.justcartBack = () => { if (!D.start) return false; if ($('#ov').innerHTML) { zu(); return true; } if (S !== 'liste') { gehe('liste'); return true; } return false; };
+window.justcartFrei = () => !$('#ov').innerHTML && !laeuft && !($('#neu') && $('#neu').value);
+window.justcartUpdate = s => melden({aktuell: 'JustCart ist aktuell', apk: 'Dafür brauchst du die neue APK von GitHub', fehler: 'Keine Verbindung zum Update'}[s] || s);
+/** Läuft einmal am Tag im Hintergrund: Preise holen und Angebote melden */
+async function alarmLauf() {
+  try {
+    await aktualisieren(); const schon = new Set((json(lager.lies('gemeldet')) || []).filter(x => typeof x === 'string')), o = opt(); let n = 0;
+    for (const a of D.alarm) { let b = null; for (const k of D.laeden) for (const q of preiseIn(a, k, o)) if (q.x.a && (!b || q.p < b.p)) b = {...q, k}; const norm = schaetzung(a); if (!b || (norm && b.p >= norm * .95 && !b.x.s)) continue; const s = [nameVon(a), b.k, b.x.n, b.p, tagIso(new Date(Date.now() - 6 * 864e5)).slice(0, 7)].join('|'); if (schon.has(s)) continue; if (N.melde(100 + n++, `${nameVon(a)} im Angebot: ${euro(b.p)}`, `${produkt(b.x)} bei ${LAEDEN[b.k].n}${b.x.t ? ' bis ' + datum(b.x.t) : ''}`) !== false) schon.add(s); }
+    lager.schreib('gemeldet', JSON.stringify([...schon].slice(-300)));
+  } catch (e) { console.warn('Alarm: ' + e); } N.fertig();
+}
+const ALARM = !!N && /[?&]alarm/.test(location.search);
+preiseSetzen(Q);
+if (ALARM) alarmLauf(); else {
+  design(); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', design); malen(); if (!D.start) zeigen(willkommen); else aktualisieren(); if (N) N.alarm(D.alarm.length > 0);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && D.start) aktualisieren(); });
+}
+</script>
+</body>
+</html>
