@@ -56,13 +56,14 @@ function name(b) {
 export function seiteLesen(s) {
   const {preise, weg} = preiseFinden(s.i), bl = bloecke(s.i.filter(a => !weg.has(a))), aus = [], belegt = new Set();
   const fern = (b, q) => { const px = q.x + q.b / 2, dx = Math.max(b.x - px, 0, px - (b.x + b.w)), dy = Math.max(b.y - q.y, 0, q.y - b.u); return Math.hypot(dx, dy); };
-  const weit = Math.min(s.w, s.h) * .36, prozent = s.i.map(a => /^\d\d$/.test(a.t) && s.i.some(c => c.t.trim() === '%' && Math.abs(c.y - a.y) < 2 && c.x > a.x && c.x - a.x < a.g * 1.6) ? {...a, t: '-' + a.t + '%'} : a).map(a => ({m: a.t.match(/^[-–]\s?(\d\d)\s?%$/), x: a.x, y: a.y})).filter(a => a.m).map(a => ({...a, w: +a.m[1]}));
+  const weit = Math.min(s.w, s.h) * .45, prozent = s.i.map(a => /^\d\d$/.test(a.t) && s.i.some(c => c.t.trim() === '%' && Math.abs(c.y - a.y) < 2 && c.x > a.x && c.x - a.x < a.g * 1.6) ? {...a, t: '-' + a.t + '%'} : a).map(a => ({m: a.t.match(/^[-–]\s?(\d\d)\s?%$/), x: a.x, y: a.y})).filter(a => a.m).map(a => ({...a, w: +a.m[1]}));
   // Mehrere Preise passen? Der nächste große gewinnt
   const passend = (b, g, k) => { const soll = [[k.m * g.bis / g.je, k.m], [k.bis * g.von / g.je, k.bis]], tol = k.bis * .55 / g.je + .7; return preise.filter(q => !q.uvp && soll.some(([w]) => Math.abs(q.p - w) <= tol) && fern(b, q) < weit).sort((p, q) => fern(b, p) - fern(b, q) - (p.g - q.g))[0]; };
   for (const b of bl) {
     const t = kleben(b.z.map(z => z.t)), k = packung(t), g = grundpreise(t); if (!k || !g.length) continue; const nm = name(b); if (!nm) continue;
+    const ab = t.match(/abtropf[a-zäöü\s-]*[=:]?\s*(\d{2,4})\s?-?\s?g\b/i) || t.match(/(\d{2,4})\s?-?\s?g\s?-?\s?abtropf/i); if (ab && +ab[1] < k.m) { k.voll = k.m; k.m = k.bis = +ab[1]; } // der Kilopreis gilt hier für das Abtropfgewicht
     const nurE = g.filter(x => x.e === k.e), q = nurE.filter(x => !x.app).map(x => passend(b, x, k)).find(Boolean), x = nurE.filter(x => x.app).map(x => passend(b, x, k)).find(Boolean); if (!q && !x) continue;
-    const o = {...nm, p: q ? q.p : 0, m: Math.round(k.m), e: k.e}, h = q || x; if (x && (!q || x.p < q.p)) o.x = x.p; belegt.add(h);
+    const o = {...nm, p: q ? q.p : 0, m: Math.round(k.voll || k.m), e: k.e}, h = q || x; if (x && (!q || x.p < q.p)) o.x = x.p; belegt.add(h);
     // Alter Preis: steht daneben, ist höher und passt zum Prozentzeichen
     const alt = preise.filter(a => a !== h && a.p > h.p * 1.04 && a.g < h.g && Math.hypot(a.x - h.x, a.y - h.y) < h.g * 1.6 + 25).map(a => ({a, w: prozent.filter(r => Math.hypot(r.x - h.x, r.y - h.y) < h.g * 2 + 40).some(r => Math.abs((1 - h.p / a.p) * 100 - r.w) <= 1.01)})).filter(a => a.w)[0];
     if (alt) { o.s = alt.a.p; if (alt.a.uvp) o.uvp = 1; }

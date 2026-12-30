@@ -3,10 +3,22 @@ let P = [];            // alle geladenen Preise
 let VORBEI = [];       // abgelaufene Angebote aus alten Prospekten, zählen nie in der Rechnung
 const VOLL = new Set(); // Läden, deren ganzes Sortiment bekannt ist
 const merk = new Map(); // Artikel -> passende Preise
+/** Zeigt die Webseite nur den Preis mit App oder Karte, steht der Preis ohne App oft im Prospekt. Marke, Größe, Zeitraum und Preisspanne müssen passen. */
+function ohneApp(web, prospekt) {
+  const w = x => falten(x.b + ' ' + x.n).split(/[\s,-]+/).filter(Boolean), nah = (a, b) => { const p = w(a), q = w(b); return p.filter(x => q.includes(x)).length / Math.max(p.length, q.length); }, preis = new Map();
+  const offen = web.filter(x => x.a && !x.p && x.x);
+  for (const x of offen) {
+    const c = prospekt.filter(y => y.k === x.k && w(y)[0] === w(x)[0] && y.e === x.e && x.m && y.m && Math.max(x.m / y.m, y.m / x.m) <= 1.2 && y.p > x.x && y.p <= x.x * 1.4 && (!x.t || y.v <= x.t) && (!x.v || y.t >= x.v)).map(y => [nah(x, y) + (y.m === x.m ? .2 : 0), y]).filter(([s]) => s >= .5).sort((a, b) => b[0] - a[0])[0];
+    if (c) preis.set(x, c[1].p);
+  }
+  // „Fruchtsecco oder Sekt“ steht im Prospekt zusammen: gleiche Marke, ähnliche Größe und gleicher App-Preis heißt gleicher Preis ohne App
+  for (const x of offen) if (!preis.has(x) && x.b) { const g = [...new Set(offen.filter(y => preis.has(y) && y.k === x.k && y.b === x.b && y.e === x.e && Math.max(x.m / y.m, y.m / x.m) <= 1.4 && y.x === x.x && y.t === x.t).map(y => preis.get(y)))]; if (g.length === 1) preis.set(x, g[0]); }
+  return preis;
+}
 /** Neue Preise übernehmen. quellen = {name: {z, l}} */
 function preiseSetzen(quellen) {
-  P = []; VORBEI = []; merk.clear(); VOLL.clear(); const fest = {};
-  for (const q of Object.values(quellen)) for (const x of q.l) { x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); if (!x.a && !x.d) fest[x.k] = (fest[x.k] || 0) + 1; }
+  P = []; VORBEI = []; merk.clear(); VOLL.clear(); const fest = {}, alle = Object.values(quellen).flatMap(q => q.l), dazu = ohneApp(alle, alle.filter(x => x.y));
+  for (let x of alle) { if (x.y) continue; if (dazu.has(x)) x = {...x, p: dazu.get(x)}; x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); if (!x.a && !x.d) fest[x.k] = (fest[x.k] || 0) + 1; }
   for (const k in fest) if (fest[k] > 400) VOLL.add(k);
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);

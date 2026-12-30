@@ -1,6 +1,6 @@
 import fs from 'fs'; import vm from 'vm'; import assert from 'assert';
 const l = n => fs.readFileSync(new URL('../src/' + n, import.meta.url), 'utf8');
-const c = vm.createContext({console, URL}); vm.runInContext(['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
+const c = vm.createContext({console, URL}); vm.runInContext(['quellen.js', 'waren.js', 'rechnen.js', 'bon.js'].map(l).join('\n') + ';globalThis.X={ohneApp,LESER,bonZerlegen,wareRaten,bonMenge,mengeAus,packungen,preiseSetzen,besterPreis,vergleichen,falten,WAREN,wareZu,treffer,grundpreis,kiloBester}', c); const X = c.X;
 const g = r => JSON.stringify(r.l.map(x => [x.n, x.p, x.w]));
 let r = X.bonZerlegen(['LIDL', 'Hauptstr. 5', 'EUR', 'H-Milch 3,5% 0,99 x 2 1,98 A', 'Bananen 1,07 A', '0,898 kg x 1,19 EUR/kg', 'Pfand 0,25 B', 'Laugenbrezel 0,49 A', 'zu zahlen 3,79', 'Karte 3,79']); assert.equal(r.k, 'lidl'); assert.equal(g(r), JSON.stringify([['H-Milch 3,5%', 99, 'milch'], ['Bananen', 119, 'banane'], ['Laugenbrezel', 49, 'laugenbrezel']]));
 r = X.bonZerlegen(['NETTO Marken-Discount', '2 x 1,49', 'Dt. Markenbutter 2,98 A', 'Eier Bodenhaltung 1,99 A', 'SUMME 4,97', 'MwSt 0,33']); assert.equal(r.k, 'netto'); assert.equal(g(r), JSON.stringify([['Dt. Markenbutter', 149, 'butter'], ['Eier Bodenhaltung', 199, 'eier']]));
@@ -39,4 +39,12 @@ assert.equal(m('x'), '{"m":0,"e":""}'); assert.equal(X.bonMenge({n: 'Spaghetti 5
 { const nx = {props: {pageProps: {page: {'@path': '/germany/sortiment/obst-gemuese/frisch'}, algoliaState: {initialResults: {i: {results: [{hits: [{name: 'Zitronen', brandName: '', salesUnit: '500-g-Netz', currentPrice: {priceValue: 1.29, basePrice: [{basePriceValue: 2.58, basePriceScale: 'kg'}]}}]}]}}}}}}, l = X.LESER.norddauer('<script id="__NEXT_DATA__" type="application/json">' + JSON.stringify(nx) + '</script>'); assert.deepEqual([l[0].k, l[0].n, l[0].p, l[0].m, l[0].g, l[0].a || 0], ['nord', 'Zitronen', 129, 500, 'og', 0]); }
 { const l = X.LESER.norma('<article><strong class="supplier">Haribo</strong><h3 class="produktBox-txt-headline">Fruchtgummi</h3><li class="produktBox-txt-inh">je 150 g</li><li class="produktBox-cont-wrapper-uvp">statt 1,19</li><li class="produktBox-cont-wrapper-price"><span aria-label="0,89 Euro">', 'https://www.norma-online.de/de/angebote/ab-montag,-28.12.26/x-t-1/'); assert.equal(l.length, 0); }
 { const l = X.LESER.norma('<article><strong class="supplier">Haribo</strong><h3 class="produktBox-txt-headline">Fruchtgummi</h3><li class="produktBox-txt-inh">je 150 g</li><li class="produktBox-cont-wrapper-uvp">statt 1,19</li><li class="produktBox-cont-wrapper-price"><span aria-label="0,89 Euro"></span></li></article>', 'https://www.norma-online.de/de/angebote/ab-montag,-28.12.26/x-t-1/'); assert.deepEqual([l[0].k, l[0].p, l[0].s, l[0].m, l[0].v, l[0].t], ['norma', 89, 119, 150, '2026-12-28', '2027-01-02']); }
+// Webseite zeigt nur den App-Preis: der Preis ohne App kommt aus dem Prospekt, aber nur bei passender Größe, Marke, Woche und Preisspanne
+{ const w = (n, m, x) => ({k: 'penny', b: 'GRANINI', n, m, e: 'ml', p: 0, x, a: 1, v: '2026-12-28', t: '2027-01-02'}), y = (n, m, p, v = '2026-12-28', t = '2027-01-02') => ({k: 'penny', b: 'GRANINI', n, m, e: 'ml', p, y: 1, v, t});
+  const web = [w('Selection/Mix it', 750, 149), w('Trinkgenuss', 1000, 149)];
+  const r = l => { const m = X.ohneApp(web, l); return web.map(a => m.get(a) || 0); };
+  assert.deepEqual([...r([y('Selection/Mix it', 750, 169)])], [169, 169]);
+  assert.deepEqual([...r([y('Selection/Mix it', 750, 499)])], [0, 0]);
+  assert.deepEqual([...r([y('Selection/Mix it', 750, 169, '2027-01-04', '2027-01-09')])], [0, 0]);
+  assert.deepEqual([...r([y('Selection/Mix it', 2000, 169)])], [0, 0]); }
 console.log('Alle Tests bestanden');

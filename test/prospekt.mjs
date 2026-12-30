@@ -12,6 +12,8 @@ assert.equal(einer([['MILSANI', 20, 100, 10], ['Butter', 20, 114, 15], ['250-g-P
 assert.deepEqual((o => [o.p, o.m])(einer([["BECK'S", 20, 209, 8], ['Pils oder Gold', 20, 219, 8], ['(+ 3.10 Pfand)', 20, 226, 6], ['je Ka. 20 x', 20, 233, 6], ['0,5-l-Fl.', 20, 241, 6], ['(1 l = 1.00)', 20, 248, 6], ['9.99', 60, 290, 40]])), [999, 10000]);
 // Der falsche Preis nebenan passt nicht zum Grundpreis: lieber nichts als etwas Falsches
 assert.equal(seiteLesen(T([['MILSANI', 20, 100, 10], ['Butter', 20, 114, 15], ['250-g-Packung', 20, 126, 8], ['(kg = 5.96)', 20, 135, 8], ['3.49', 90, 130, 30]])).length, 0);
+// Kilopreis gilt für das Abtropfgewicht (Meica: 190 g × 15,74 = 2,99), gespeichert wird die ganze Packung
+{ const o = einer([['MEICA', 168, 638, 7.5], ['Mini Wini*', 168, 646, 7.5], ['je 380 g,', 168, 654, 7.5], ['Abtropfgewicht', 168, 662, 7.5], ['= 190 g', 168, 670, 7.5], ['(1 kg = 15.74)', 168, 678, 7.5], ['4.99', 260, 640, 22], ['2.99', 110, 740, 22]]); assert.deepEqual([o.p, o.m], [299, 380]); }
 // Zeitraum und Jahreswechsel
 assert.deepEqual(zeitraum([T([['Montag 28.12. – Samstag 02.01.27', 10, 10, 14]])], '2026-12-28'), ['2026-12-28', '2027-01-02']); assert.deepEqual(zeitraum([T([['4.1. bis 9.1.', 10, 10, 14]])], '2027-01-04'), ['2027-01-04', '2027-01-09']);
 assert.deepEqual(woche('kw53_2026_penny_prospekt_1.pdf'), ['2026-12-28', '2027-01-02']); assert.deepEqual(woche('kw01_2027_netto_markendiscount_hz01.pdf'), ['2027-01-04', '2027-01-09']); assert.deepEqual(woche('kw53_2026_lidl_aktionsprospekt_28_12_2026_02_01_2027_e.pdf'), ['2026-12-28', '2027-01-02']);

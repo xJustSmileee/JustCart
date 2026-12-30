@@ -149,7 +149,8 @@ const QUELLEN = {
 function prospektLesen(d, tag = tagIso(new Date())) {
   const l = []; for (const [k, n, b, m, e, p, v, t, tief, oft, s, sd, x] of d.l) {
     if (!LAEDEN[k]) continue; const o = {k, n, b, m, e};
-    if ((k === 'lidl' || k === 'netto') && t >= tag && (p || x)) l.push({...o, p, a: 1, v, t, ...(x ? {x} : {}), ...(s > (p || x) ? {s} : {})}); // die anderen Läden zeigen laufende Angebote selbst
+    if ((k === 'lidl' || k === 'netto') && t >= tag && (p || x)) l.push({...o, p, a: 1, v, t, ...(x ? {x} : {}), ...(s > (p || x) ? {s} : {})}); // die anderen Läden zeigen laufende Angebote selbst,
+    else if (p && t >= tag) l.push({...o, p, y: 1, v, t}); // aber oft nur den App-Preis: dafür den Preis ohne App merken (preiseSetzen)
     else if (p && t < tag) l.push({...o, p, z: 1, t, tief, oft}); // vorbei: nur zum Nachsehen
     if (s) l.push({...o, p: s, d: sd, q: 1});
   }
