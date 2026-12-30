@@ -51,4 +51,14 @@ assert.equal(m('x'), '{"m":0,"e":""}'); assert.equal(X.bonMenge({n: 'Spaghetti 5
 // Stückzahl „1“ oder Blattzahl, Sirup in ml, einzelne Flasche: nicht als unplausibel aussortieren
 X.preiseSetzen({a: {l: [{k: 'nord', n: 'Tampons', b: '', p: 275, m: 1, e: 'st'}, {k: 'nord', n: 'Küchenrollen', b: 'KOKETT', p: 265, m: 64, e: 'st'}, {k: 'nord', n: 'Ahornsirup', b: '', p: 375, m: 250, e: 'ml'}, {k: 'nord', n: 'Naturradler', b: '', p: 49, m: 500, e: 'ml'}]}});
 assert.deepEqual(['tampons', 'kuechenrolle', 'ahornsirup', 'radler'].map(w => (X.besterPreis({w, q: 1}, 'nord', o) || {}).p), [275, 265, 375, 294]); assert.equal(X.besterPreis({w: 'kuechenrolle', q: 2}, 'nord', o).p, 530);
+// Feste Zuordnungen und neue Artikel: anderer Name, andere Warengruppe beim Laden, und was nicht passen darf
+{ const ja = (id, n, g) => X.treffer({w: id, q: 1}).some(x => x.n === n), p = (n, b, m, e, c, g) => ({k: 'nord', n, b, p: c, m, e, g});
+  X.preiseSetzen({a: {l: [p('Weinsauerkraut', 'ALL SEASONS', 520, 'g', 89, 'vo'), p('Kaffeefilter', 'BARISSIMO', 120, 'st', 95, 'ge'), p('Zaziki', 'WONNEMEYER', 500, 'g', 149, 'vo'), p('Kinder Pingui', 'FERRERO', 240, 'g', 329, 'sn'), p('Pflaster', 'VITALIS', 1, 'st', 50, 'dr'), p('Backpulver', '', 5000, 'g', 55), p('Chicken Wings', 'JACK’S FARM', 750, 'g', 449), p('Meeresfrüchte', 'Schokoliebe', 250, 'g', 299), p('Kräuterbutter', '', 125, 'g', 129), p('Sushi Reis', 'VITASIA', 500, 'g', 129), p('Tauschzylinder', 'SODASTAR', 425, 'g', 555, 'ge'), p('Zylinder', 'SODASTAR', 425, 'g', 1955, 'ge')]}});
+  for (const [id, n] of [['sauerkraut', 'Weinsauerkraut'], ['kaffeefilter', 'Kaffeefilter'], ['tzatziki', 'Zaziki'], ['kinderriegel', 'Kinder Pingui'], ['pflaster', 'Pflaster'], ['backpulver', 'Backpulver'], ['chickenwings', 'Chicken Wings'], ['co2zylinder', 'Tauschzylinder']]) assert.ok(ja(id, n), id);
+  for (const [id, n] of [['haehnchenschenkel', 'Chicken Wings'], ['meeresfruechte', 'Meeresfrüchte'], ['tkkraeuter', 'Kräuterbutter'], ['butter', 'Kräuterbutter'], ['sushi', 'Sushi Reis'], ['co2zylinder', 'Zylinder']]) assert.ok(!ja(id, n), 'nicht ' + id);
+  assert.equal(X.besterPreis({w: 'backpulver', q: 1}, 'nord', o).x.m, 0); }
+assert.equal(X.wareRaten('ROMEO Soft-Snacks'), 'tiersnack');
+// Edeka/Marktkauf: „ca. 3 kg Packung, 1 kg“ ist ein Kilopreis, „1 kg Packung“ eine Packung
+{ const a = (n, t, c) => '<article data-tracking-event="' + JSON.stringify(['show_promotion', {promotion_item_name: n, promotion_item_price: c}]).replace(/"/g, '&quot;') + '"><p class="line-clamp-2">' + t + '</p></article>', l = X.LESER.edeka(a('Hähnchenschenkel', 'ca. 3 kg XXL SB-Packung, 1 kg', 3.79) + a('Kaffee', 'ganze Bohnen, verschiedene Sorten, 500 g Packung', 6.49) + a('Knacker', 'zart geräuchert, 100 g', 1.29));
+  assert.deepEqual([...l].map(x => x.m), [1000, 500, 100]); }
 console.log('Alle Tests bestanden');

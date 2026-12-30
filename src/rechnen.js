@@ -15,9 +15,11 @@ function ohneApp(web, prospekt) {
   return preis;
 }
 /** Neue Preise übernehmen. quellen = {name: {z, l}} */
+/** Gibt es nur in kleinen Tütchen: „5000 g Backpulver“ ist ein Lesefehler, die Menge gilt dann als unbekannt */
+const KLEINES = /\b(?:backpulver|trocken(?:back)?hefe|vanille-?zucker|vanillinzucker|sahnesteif|puddingpulver)\b/;
 function preiseSetzen(quellen) {
   P = []; VORBEI = []; merk.clear(); const alle = Object.values(quellen).flatMap(q => q.l), dazu = ohneApp(alle, alle.filter(x => x.y));
-  for (let x of alle) { if (x.y || !LAEDEN[x.k]) continue; if (dazu.has(x)) x = {...x, p: dazu.get(x)}; x.f = falten(x.b + ' ' + x.n); Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); }
+  for (let x of alle) { if (x.y || !LAEDEN[x.k]) continue; if (dazu.has(x)) x = {...x, p: dazu.get(x)}; x.f = falten(x.b + ' ' + x.n); if (x.m > 1000 && x.e === 'g' && KLEINES.test(x.f)) x = {...x, m: 0, e: ''}; Object.defineProperty(x, 'h', {value: falten(x.n), configurable: true}); if (x.z) { VORBEI.push(x); continue; } P.push(x); }
 }
 const woerter = t => falten(t).split(/[\s,-]+/).filter(w => w.length > 1).map(w => w.length > 5 ? w.replace(/(en|er|n|s|e)$/, '') : w);
 const gleichE = (a, b) => a === b || (a !== 'st' && b !== 'st' && !!a && !!b); // 1 g und 1 ml sind hier nah genug beieinander

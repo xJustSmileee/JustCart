@@ -95,7 +95,7 @@ const LESER = {
       let e; try { e = JSON.parse(klar(m[1]))[1]; } catch (_) { return null; }
       const t = klar(a), app = t.match(/App Preis von ([\d.,]+)/), fest = t.match(/(?:Rabattierter Preis|Festpreis) von ([\d.,]+)/), pr = t.match(/Insgesamt -(\d+)%/);
       const text = klar((a.match(/<p class="line-clamp-2">([\s\S]*?)<\/p>/) || [])[1]), p = fest ? cent(fest[1]) : app ? 0 : cent(e.promotion_item_price), x = app ? cent(app[1]) : 0;
-      const s = satz(k, String(e.promotion_item_name || '').replace(/^(?:[A-ZÄÖÜ][\wäöüß/., ]{2,30} - )+(?=\S)/, ''), e.promotion_item_brand, text || e.promotion_item_name, p || x, {a: 1, v: g && iso(g[1]), t: g ? iso(g[2]) : (e.promotion_item_expiration_date || '').slice(0, 10), s: p && pr ? Math.round(p / (1 - pr[1] / 100)) : 0, x, c: /^(?!99999)\d{8,13}$/.test((e.promotion_item_included_products || [])[0]) && e.promotion_item_included_products[0]});
+      const s = satz(k, String(e.promotion_item_name || '').replace(/^(?:[A-ZÄÖÜ][\wäöüß/., ]{2,30} - )+(?=\S)/, ''), e.promotion_item_brand, (text.match(/,\s*(1\s?kg|100\s?g)\s*$/) || [])[1] || text || e.promotion_item_name, p || x, {a: 1, v: g && iso(g[1]), t: g ? iso(g[2]) : (e.promotion_item_expiration_date || '').slice(0, 10), s: p && pr ? Math.round(p / (1 - pr[1] / 100)) : 0, x, c: /^(?!99999)\d{8,13}$/.test((e.promotion_item_included_products || [])[0]) && e.promotion_item_included_products[0]});
       if (s && !p) s.p = 0; return s;
     });
   },

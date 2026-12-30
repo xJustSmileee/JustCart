@@ -72,7 +72,7 @@ const BON_LANG = [[/\b(?:dt|ital|span|holl|niederl|frz|franz|hkl|kl|sb)\. ?/g, '
 /** Viele Kassen drucken keine Umlaute oder lassen die Punkte weg: „HAHNCHEN“, „KASE“ */
 const BON_UMLAUT = [[/hahnch/g, 'haehnch'], [/kase/g, 'kaese'], [/brotchen/g, 'broetchen'], [/mohren/g, 'moehren'], [/apfel\b/g, 'aepfel'], [/(\b|raps|blumen|oliven|speise|sonnen)ol\b/g, '$1oel'], [/gemuse/g, 'gemuese'], [/nusse/g, 'nuesse'], [/musli/g, 'muesli'], [/wurstch/g, 'wuerstch'], [/suss/g, 'suess'], [/gewurz/g, 'gewuerz'], [/fruchte/g, 'fruechte'], [/kuche(?=n(?:rolle|tuch))/g, 'kueche'], [/tucher/g, 'tuecher'], [/spul/g, 'spuel'], [/mull/g, 'muell'], [/bruhe/g, 'bruehe'], [/gefluge/g, 'gefluege'], [/krauter/g, 'kraeuter'], [/knacke/g, 'knaecke'], [/raucher/g, 'raeucher'], [/kurbis/g, 'kuerbis'], [/stabchen/g, 'staebchen'], [/kornig/g, 'koernig'], [/reibekase/g, 'reibekaese']];
 function wareFinden(f) { // die Ware mit dem längsten Treffer ist die genaueste, bei Gleichstand die später eingetragene („cherrytomaten“ vor „tomaten“)
-  let b = '', n = 0; for (const w of Object.values(WAREN)) { if (!passt(w, f)) continue; const g = f.match(w.ja)[0].trim().length; if (g >= n) { n = g; b = w.id; } } return b;
+  let b = '', n = 0; for (const w of Object.values(WAREN)) { if (!passt(w, f)) continue; const g = (f.match(w.ja) || [f])[0].trim().length; if (g >= n) { n = g; b = w.id; } } return b;
 }
 function wareRaten(n) {
   const f = falten(n), kurz = BON_LANG.reduce((t, [r, e]) => t.replace(r, e), f).replace(/\s+/g, ' ').trim(), punkt = BON_UMLAUT.reduce((t, [r, e]) => t.replace(r, e), kurz), zahl = punkt.replace(/(?<=[a-z])0(?=[a-z])/g, 'o').replace(/(?<=[a-z])1(?=[a-z])/g, 'i').replace(/(?<=[a-z])3(?=[a-z])/g, 'e').replace(/(?<=[a-z])5(?=[a-z])/g, 's');
